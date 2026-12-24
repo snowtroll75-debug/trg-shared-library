@@ -5,7 +5,7 @@ import { newSharedId } from "./ids.mjs";
 import { packsFor, parseAssetPath } from "./schema.mjs";
 import { buildPublication, bumpVersion, findSameName, DEFAULT_OPTIONS } from "./publish.mjs";
 import { classifyDependencies, STATUS_LABEL } from "./dependencies.mjs";
-import { services, environment, linkOf, liveMeta, liveState, publishDocuments, readLocalFile } from "./foundry.mjs";
+import { services, environment, linkOf, liveMeta, liveState, publishDocuments, proposeUpdate, readLocalFile } from "./foundry.mjs";
 import { sha256Hex } from "./ids.mjs";
 import { log, redact } from "./log.mjs";
 
@@ -19,11 +19,11 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "TRGSL.publish.title", icon: "fa-solid fa-cloud-arrow-up", resizable: true },
     position: { width: 860, height: 680 },
     form: { handler: PublishDialog.#noSubmit, submitOnChange: false, closeOnSubmit: false },
-    actions: { publish: PublishDialog.#publish, saveDraft: PublishDialog.#saveDraft, cancel: PublishDialog.#cancel, refresh: PublishDialog.#refresh }
+    actions: { publish: PublishDialog.#publish, saveDraft: PublishDialog.#saveDraft, cancel: PublishDialog.#cancel, refresh: PublishDialog.#refresh, resolve: PublishDialog.#resolve, switchMode: PublishDialog.#switchMode }
   };
   static PARTS = { body: { template: `modules/${MODULE_ID}/templates/publish.hbs`, scrollable: [".trgsl-publish-form", ".trgsl-publish-preview"] } };
 
-  /** @param {Document} doc  @param {"new"|"update"|"variant"} mode */
+  /** @param {Document} doc  @param {"new"|"update"|"variant"|"propose"} mode */
   constructor(doc, mode = "new", options = {}) {
     super({ id: `trgsl-publish-${doc.id}`, ...options });
     this.doc = doc; this.mode = mode; this.link = linkOf(doc);
@@ -32,11 +32,11 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     this.packs = packsFor(doc.documentName, doc.type, source);
     const facts = liveMeta(doc);
     this.values = {
-      pack: (mode === "update" && this.link?.pack) || draft?.pack || this.packs[0]?.key,
+      pack: ((mode === "update" || mode === "propose") && this.link?.pack) || draft?.pack || this.packs[0]?.key,
       description: draft?.meta?.description ?? "", source: draft?.meta?.source ?? String(source.system?.source ?? ""), tags: draft?.meta?.tags ?? "", notes: draft?.meta?.notes ?? "", bump: draft?.meta?.bump ?? "patch",
       options: { ...DEFAULT_OPTIONS, gmNotes: getSetting("includeGmNotes"), ...(draft?.options ?? {}) }
     };
-    this.facts = facts; this.sharedId = mode === "update" ? this.link?.id : newSharedId();
+    this.facts = facts; this.sharedId = mode === "update" || mode === "propose" ? this.link?.id : newSharedId();
     this.preview = null; this.remote = null; this.remoteError = null; this.busy = "loading"; this.error = null; this.fileCache = new Map();
     this.#load();
   }
@@ -48,7 +48,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     try { this.remote = await s.publisher.remote(); this.remoteError = null; }
     catch (error) { this.remote = null; this.remoteError = { text: error.message, recovery: error.recovery ?? "" }; }
     this.localAssets = await s.assets.list(); this.localShared = new Set((await s.packs.localIndex()).keys());
-    if (this.mode === "update" && this.remote) {
+    if ((this.mode === "update" || this.mode === "propose") && this.remote) {
       const where = this.remote.entries.get(this.sharedId);
       try { this.previous = where ? await s.github.json(where.path, this.remote.head) : null; } catch { this.previous = null; }
       if (this.previous && !this.values.descriptionTouched && !this.values.description) { this.values.description = this.previous.meta?.description ?? ""; this.values.tags = (this.previous.meta?.tags ?? []).join(", "); this.values.source = this.previous.meta?.source || this.values.source; }
@@ -63,7 +63,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       const source = this.doc.toObject(); source._id = this.doc.id;
       const session = s.auth.session();
       this.preview = await buildPublication({
-        source, documentType: this.doc.documentName, pack: this.values.pack, id: this.sharedId, mode: this.mode, previous: this.mode === "update" ? this.previous ?? null : null,
+        source, documentType: this.doc.documentName, pack: this.values.pack, id: this.sharedId, mode: this.mode === "propose" ? "update" : this.mode, previous: this.mode === "update" || this.mode === "propose" ? this.previous ?? null : null,
         parent: this.mode === "variant" && this.link ? { id: this.link.id, revision: this.link.revision, version: this.link.version } : null,
         meta: { ...this.facts, description: this.values.description, source: this.values.source, tags: this.values.tags, notes: this.values.notes, bump: this.values.bump },
         options: this.values.options, live: liveState(this.doc), author: { login: session.login, name: getSetting("contributorName") || session.name || session.login },
@@ -83,10 +83,12 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     const s = services(); const session = s.auth.session(); const p = this.preview; const env = environment();
     const warnings = []; const notes = []; let rows = []; let files = []; let blocked = null;
     if (this.remoteError) warnings.push({ text: `${game.i18n.localize("TRGSL.publish.warn.offline")} ${this.remoteError.text}` });
-    if (this.mode === "update") {
+    const role = this.remote?.role ?? null; let offer = null; const mineRemote = this.previous ? (this.previous.owner ?? this.previous.author.login).toLowerCase() === String(session.login ?? "").toLowerCase() : false;
+    if (role === "viewer") blocked = game.i18n.localize("TRGSL.publish.blocked.viewer");
+    else if (this.mode === "update" || this.mode === "propose") {
       if (this.remote && !this.previous) blocked = game.i18n.localize("TRGSL.publish.blocked.gone");
-      else if (this.previous && (this.previous.owner ?? this.previous.author.login) !== session.login) blocked = game.i18n.format("TRGSL.publish.blocked.notOwner", { name: this.previous.author.name ?? this.previous.author.login });
-      else if (this.previous && this.link && this.previous.revision !== this.link.revision) blocked = game.i18n.format("TRGSL.publish.blocked.stale", { theirs: this.previous.revision, yours: this.link.revision });
+      else if (this.mode === "update" && this.previous && !mineRemote && !["editor", "administrator"].includes(role)) { blocked = game.i18n.format("TRGSL.publish.blocked.notOwner", { name: this.previous.author.name ?? this.previous.author.login }); offer = "propose"; }
+      else if (this.mode === "update" && this.previous && this.link && this.previous.revision !== this.link.revision) { blocked = game.i18n.format("TRGSL.publish.blocked.stale", { theirs: this.previous.revision, yours: this.link.revision }); offer = "resolve"; }
     }
     if (p) {
       const included = new Set(p.uploads.map((u) => parseAssetPath(u.path).sha256));
@@ -110,13 +112,13 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const o = this.values.options; const isActor = this.doc.documentName === "Actor";
     return {
-      name: this.doc.name, mode: this.mode, isUpdate: this.mode === "update", isVariant: this.mode === "variant", isActor,
+      name: this.doc.name, mode: this.mode, isUpdate: this.mode === "update" || this.mode === "propose", isPropose: this.mode === "propose", isVariant: this.mode === "variant", isActor, offerPropose: offer === "propose", offerResolve: offer === "resolve", role: role ? game.i18n.localize(`TRGSL.role.${role}`) : "",
       author: getSetting("contributorName") || session.name || session.login, login: session.login,
       packs: this.packs.map((x) => ({ key: x.key, label: x.label.replace(/^Shared /, ""), selected: x.key === this.values.pack })),
       version: p?.entry.version ?? (this.mode === "update" && this.previous ? bumpVersion(this.previous.version, this.values.bump) : "1.0.0"), previousVersion: this.previous?.version ?? null,
       bumps: ["patch", "minor", "major"].map((b) => ({ key: b, label: game.i18n.localize(`TRGSL.publish.bump.${b}`), selected: b === this.values.bump })),
       form: this.values, facts: { level: this.facts.level ?? "–", el: this.facts.effectiveLevel ?? "–", dp: this.facts.designPoints ?? "–", traits: (p?.entry.meta.traits ?? []).join(", ") || "–" },
-      status: game.i18n.localize(this.mode === "update" ? "TRGSL.publish.status.update" : this.link ? "TRGSL.publish.status.linked" : "TRGSL.publish.status.new"), parent: this.mode === "variant" ? this.link : null,
+      status: game.i18n.localize(this.mode === "propose" ? "TRGSL.publish.status.propose" : this.mode === "update" ? "TRGSL.publish.status.update" : this.link ? "TRGSL.publish.status.linked" : "TRGSL.publish.status.new"), parent: this.mode === "variant" ? this.link : null,
       options: OPTION_KEYS.filter((k) => isActor || !["token", "embeddedItems", "spells", "abilities"].includes(k)).map((k) => ({ key: k, label: game.i18n.localize(`TRGSL.publish.option.${k}`), checked: o[k] === true, disabled: (k === "spells" || k === "abilities") && !o.embeddedItems })),
       restored: o.state === "restored", asIs: o.state === "asIs",
       contents: p ? [["items", p.entry.contents.items], ["spells", p.entry.contents.spells], ["feats", p.entry.contents.feats], ["abilities", p.entry.contents.abilities], ["equipment", p.entry.contents.equipment], ["effects", p.entry.contents.effects], ["pages", p.entry.contents.pages], ["results", p.entry.contents.results]].filter(([, n]) => n > 0).map(([k, n]) => `${n} ${game.i18n.localize(`TRGSL.publish.contents.${k}`)}`).join(", ") : "",
@@ -147,6 +149,8 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #noSubmit(event) { event?.preventDefault?.(); }
   static async #refresh() { this.fileCache.clear(); this.busy = "loading"; this.render(); await this.#load(); }
   static async #cancel() { this.close(); }
+  static async #resolve() { (await import("./merge-window.mjs")).openMergeWindow(this.doc, "conflict"); this.close(); }
+  static async #switchMode() { openPublishDialog(this.doc, "propose"); this.close(); }
 
   static async #saveDraft() {
     if (this.doc.pack) { ui.notifications.warn(game.i18n.localize("TRGSL.publish.draftPack")); return; }
@@ -158,6 +162,12 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #publish() {
     if (this.busy) return;
     this.busy = "publishing"; this.error = null; this.render();
+    if (this.mode === "propose") {
+      const sent = await proposeUpdate({ doc: this.doc, meta: this.#meta(), options: { ...this.values.options } });
+      this.busy = "";
+      if (sent.ok) { ui.notifications.info(game.i18n.format("TRGSL.proposal.submitted", { name: this.doc.name })); this.close(); return; }
+      this.error = `${redact(sent.error.message)} ${sent.error.recovery ?? ""}`.trim(); this.render(); return;
+    }
     const item = { doc: this.doc, pack: this.values.pack, mode: this.mode, id: this.sharedId, baseRevision: this.mode === "update" ? this.link?.revision : undefined, parent: this.mode === "variant" && this.link ? { id: this.link.id, revision: this.link.revision, version: this.link.version } : null, meta: this.#meta(), options: { ...this.values.options } };
     const items = [item];
     if (this.values.options.associated && this.preview) {

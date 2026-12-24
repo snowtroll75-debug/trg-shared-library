@@ -3,10 +3,11 @@
     <section class="trgsl-publish-form">
       <h2>{{name}}</h2>
       {{#if isVariant}}<p class="trgsl-note">{{localize 'TRGSL.publish.variantNote'}}</p>{{/if}}
+      {{#if isPropose}}<p class="trgsl-note">{{localize 'TRGSL.publish.proposeNote'}}</p>{{/if}}
       <div class="trgsl-grid">
         <label>{{localize 'TRGSL.publish.field.category'}}</label>
         <select name="pack">{{#each packs}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-        <label>{{localize 'TRGSL.publish.field.author'}}</label><span>{{author}} <em>({{login}})</em></span>
+        <label>{{localize 'TRGSL.publish.field.author'}}</label><span>{{author}} <em>({{login}}{{#if role}}, {{role}}{{/if}})</em></span>
         <label>{{localize 'TRGSL.publish.field.version'}}</label>
         <span>{{version}}{{#if isUpdate}} <em>({{localize 'TRGSL.publish.field.was'}} {{previousVersion}})</em>
           <select name="bump" class="trgsl-inline">{{#each bumps}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</span>
@@ -37,7 +38,9 @@
     <section class="trgsl-publish-preview">
       <h2>{{localize 'TRGSL.publish.preview'}} <a data-action="refresh" data-tooltip="{{localize 'TRGSL.publish.refresh'}}"><i class="fa-solid fa-rotate" inert></i></a></h2>
       {{#if loading}}<p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.publish.loading'}}</p>{{/if}}
-      {{#if blocked}}<p class="trgsl-bad"><i class="fa-solid fa-ban" inert></i> {{blocked}}</p>{{/if}}
+      {{#if blocked}}<p class="trgsl-bad"><i class="fa-solid fa-ban" inert></i> {{blocked}}</p>
+        {{#if offerResolve}}<p><button type="button" class="trgsl-primary" data-action="resolve"><i class="fa-solid fa-code-compare" inert></i> {{localize 'TRGSL.publish.resolve'}}</button></p>{{/if}}
+        {{#if offerPropose}}<p><button type="button" class="trgsl-primary" data-action="switchMode"><i class="fa-solid fa-paper-plane" inert></i> {{localize 'TRGSL.menu.propose'}}</button></p>{{/if}}{{/if}}
       {{#if error}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{error}}</p>{{/if}}
       {{#if warnings.length}}<ul class="trgsl-warnings">{{#each warnings}}<li><i class="fa-solid fa-triangle-exclamation" inert></i> {{text}}</li>{{/each}}</ul>{{/if}}
 
@@ -61,7 +64,7 @@
     <button type="button" data-action="cancel">{{localize 'TRGSL.publish.cancel'}}</button>
     <span class="trgsl-footer-right">
       <button type="button" data-action="saveDraft">{{localize 'TRGSL.publish.saveDraft'}}</button>
-      <button type="button" class="trgsl-primary" data-action="publish" {{#unless canPublish}}disabled{{/unless}}>{{#if busy}}<i class="fa-solid fa-spinner fa-spin" inert></i> {{/if}}{{#if isUpdate}}{{localize 'TRGSL.publish.updateButton'}}{{else}}{{localize 'TRGSL.publish.publishButton'}}{{/if}}</button>
+      <button type="button" class="trgsl-primary" data-action="publish" {{#unless canPublish}}disabled{{/unless}}>{{#if busy}}<i class="fa-solid fa-spinner fa-spin" inert></i> {{/if}}{{#if isPropose}}{{localize 'TRGSL.publish.proposeButton'}}{{else if isUpdate}}{{localize 'TRGSL.publish.updateButton'}}{{else}}{{localize 'TRGSL.publish.publishButton'}}{{/if}}</button>
     </span>
   </footer>
 </div>

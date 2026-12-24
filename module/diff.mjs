@@ -12,7 +12,7 @@ import { canonical, clone } from "./ids.mjs";
 
 const EMBEDDED = new Set(["items", "effects", "pages", "results"]);
 const SKIP_ROOT = new Set(["_id", "_stats", "ownership", "folder", "sort"]);
-const PLAY_STATE = [/^system\.resources\.(hp|pp|ap|reactions|conviction|luck|endeavour)\.(value|temp|locked|spent)$/, /\.system\.(usesValue|prepared|sustained|reloadProgress|usedQuickLoadThisRound|attackedThisTurn|loaded|incubating|currentStage)$/];
+const PLAY_STATE = [/^system\.resources\.(hp|pp|ap|reactions|conviction|luck|endeavour)\.(value|temp|locked|spent)$/, /^flags\.trg-prime\.convictionGranted$/, /\.system\.(usesValue|prepared|sustained|reloadProgress|usedQuickLoadThisRound|attackedThisTurn|loaded|incubating|currentStage)$/];
 const LOCAL_ASSET = new RegExp(`^/?${ASSET_ROOT}/([0-9a-f]{64}\\.[a-z0-9]+)$`);
 const IMAGE_KEYS = new Set(["img", "src", "icon"]);
 

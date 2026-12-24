@@ -27,7 +27,7 @@ const load = async (found) => (found?.__load ? found.__load() : found);
  * it) and Foundry clips a menu taller than the window. So the menu carries the actions that start something, and
  * one "Shared Library…" entry that opens the full list for the document: every action stays one click further.
  */
-const DIRECT = ["publish", "update", "variant", "view", "syncEntry"];
+const DIRECT = ["publish", "update", "updateLocal", "variant", "import"];
 function addEntryOptions(name, app, options) {
   if (!Array.isArray(options) || options.some((o) => o.trgSharedLibrary)) return;
   const applies = (li) => { try { return usable() ? actionsFor(peek(name, app, li), who()) : []; } catch { return []; } };

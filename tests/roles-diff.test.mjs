@@ -124,3 +124,25 @@ test("comparison: play state, identifiers, timestamps, this module's flags and k
   b.system.resources.hp.max = 99; b.items.pop(); const d = diffDocuments(a, b); assert.equal(d.length, 2); assert.ok(flatten(a).size > 300);
   const s = summariseChanges(a, b); assert.equal(s.fields, 1); assert.equal(s.removed.length, 1); assert.match(describeSummary(s), /removed .*; 1 field changed/); assert.match(s.top[0], /hp\.max: 65 → 99/);
 });
+
+test("updating a world document: a patch of only what differs; other flag scopes, this module's link and play state are never in it", async () => {
+  const { planUpdate, patch, resolveDeletes, DELETE } = await import("../module/apply-plan.mjs");
+  const current = doc(); current._id = "worldActorAAAAAA"; current.ownership = { default: 0, gm: 3 }; current.folder = "folderAAAAAAAAAA";
+  current.flags = { "trg-prime": { a: 1, stale: true, deep: { x: 1, y: 2 } }, "fiends-and-fables-prime": { validation: { hp: 30 } }, "some-other-module": { keep: true }, "trg-shared-library": { link: { id: "SharedGoblin0001", pack: "bestiary", revision: 4, role: "source" } } };
+  current.system.resources.hp.value = 7; current.items[2].system.attackedThisTurn = true;
+  const target = JSON.parse(JSON.stringify(current)); delete target._id; delete target.ownership; delete target.folder; delete target.flags["some-other-module"]; delete target.flags["trg-shared-library"];
+  assert.equal(planUpdate(current, target, "Actor").touched, false, "a document already equal to its target is left completely alone");
+  target.flags["trg-prime"] = { a: 2, deep: { x: 1 } }; target.system.resources.hp.max = 80; target.system.resources.hp.value = 80; target.items[2].system.attackedThisTurn = false; target.items[2].system.damage = "2d6"; target.items[2].flags = { ...(target.items[2].flags ?? {}), "trg-prime": { ...(target.items[2].flags?.["trg-prime"] ?? {}), rune: 1 } };
+  target.items[0].effects = [{ _id: "newEffectAAAAAAA", name: "New", changes: [] }]; const removed = target.items.pop(); target.items.push({ _id: "newItemAAAAAAAAA", name: "Net", type: "weapon", system: {}, effects: [], flags: { "trg-shared-library": { entry: 1 } } });
+  target.flags["trg-shared-library"] = { link: { id: "ATTACKERATTACKER" } }; target.name = "Renamed";
+  const plan = planUpdate(current, target, "Actor");
+  assert.deepEqual(plan.update, { name: "Renamed", system: { resources: { hp: { max: 80 } } }, flags: { "trg-prime": { a: 2, deep: { y: DELETE }, stale: DELETE } } }, "exactly the leaves that differ: no other flag scope, no link, no current hit points, nothing whole");
+  const items = plan.lists.find((l) => l.key === "items"); assert.deepEqual(items.remove, [removed._id]); assert.deepEqual(items.create.map((i) => i._id), ["newItemAAAAAAAAA"]); assert.deepEqual(items.create[0].flags, {}, "a created item carries nothing of this module's");
+  assert.deepEqual(items.change, [{ _id: target.items[2]._id, system: { damage: "2d6" }, flags: { "trg-prime": { rune: 1 } } }], "an item's play state is not in its patch either");
+  assert.deepEqual(items.nested.map((n) => [n.parentId, n.create.length]), [[target.items[0]._id, 1]], "effects on an item are reconciled on the item, so the item is never recreated");
+  assert.equal(plan.lists.find((l) => l.key === "effects"), undefined);
+  assert.deepEqual(patch({ a: [1, 2], b: { c: 1 } }, { a: [2, 1], b: { c: 1 }, d: null }), { a: [2, 1] }, "lists are written whole; equal branches are not written; an empty value is not a change from nothing");
+  assert.deepEqual(resolveDeletes(plan.update.flags, (k) => [`-=${k}`, null]), { "trg-prime": { a: 2, deep: { "-=y": null }, "-=stale": null } });
+  const text = JSON.stringify(plan); assert.ok(!text.includes("some-other-module") && !text.includes("ATTACKERATTACKER") && !text.includes("fiends-and-fables-prime"));
+  const src = (await import("node:fs")).readFileSync(new URL("../module/local.mjs", import.meta.url), "utf8"); assert.ok(!/recursive:\s*false/.test(src.replace(/\/\/.*$/gm, "")), "world documents are never updated with replace-instead-of-merge");
+});

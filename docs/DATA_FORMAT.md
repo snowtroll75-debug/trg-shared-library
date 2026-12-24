@@ -38,3 +38,20 @@ Format and schema version; shared ID shape; file name matches ID and category; d
 ## World settings used for state
 
 `jobLock` (which Gamesmaster client is synchronising), `publishQueue` (requests waiting for a connection: document UUID, mode, options; never content), `syncHistory` (last 25 jobs). None holds credentials.
+
+## Added in 0.3.0
+
+| Path | Holds |
+|---|---|
+| `contributors/<login>.json` | `{ login, name, role, active, added, addedBy, updated, updatedBy }`. Roles: `viewer`, `contributor`, `editor`, `administrator`. |
+| `manifest.json` → `administrators` | Logins that are administrators whatever their contributor record says. Absent: the account in `created.by`. |
+| `archive/revisions/<id>/<n>.json` | The entry file exactly as it stood at revision `n`, written by the update that replaced it. |
+| `archive/entries/<id>.json` | An archived entry, whole, plus `archived: { by, date, reason, replacement }`. |
+| `archive/guard/<time>.json` | The guard's record of a push it undid. |
+| `proposals/<entry id>/<proposal id>.json` | `{ format: "trg-shared-proposal", id, entry, name, baseRevision, by, byName, date, notes, status, changes, proposed, decidedBy, decidedAt, reason }`. `proposed` is a complete entry. `status`: `pending`, `approved`, `rejected`, `withdrawn`. |
+
+Entry additions: `created`; `meta.status` may be `deprecated`, with `meta.replacement` (a shared ID); each `revisions[]` row may carry `changes` (`fields`, `added`, `removed`, `top`) and `approvedBy`.
+
+Index rows add `owner`, `authorName`, `created`, `updatedBy`, `effectiveLevel`, `traits`, `description`, `source`, `status` (`archived` for an archived entry, whose `path` then points into the archive), `replacement`.
+
+The rules for who may change what are `module/roles.mjs` (`can` for the module, `judgePush` for the guard).

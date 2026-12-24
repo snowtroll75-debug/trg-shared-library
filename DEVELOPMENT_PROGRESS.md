@@ -38,15 +38,28 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 - [ ] Publishing-window visibility field is fixed at "everyone with access" until roles exist (Stage 3).
 - [ ] `index.json` is maintained by the publishing client inside the same atomic commit (the assessment proposed a workflow; the App cannot write workflow files, and the atomic commit already prevents two GMs fighting over it).
 
-## Stage 3 — ownership, revisions, dashboard: not started
+## Stage 3 — ownership, revisions, dashboard (brief sections 19 to 25): built; passed live on ONE installation 24 Dec 2026
+- [x] 19 Roles in `contributors/` + manifest administrators; `module/roles.mjs` is the single rules file, copied byte-for-byte into the data repository for the guard
+- [x] 19 Guard workflow and script written and tested on a real git repository. **Not installed in the data repository** (needs Graham's go-ahead; installing it means every Gamesmaster must be on 0.3.0 or later)
+- [x] 20 Revisions kept in `archive/revisions/<id>/<n>.json`; change summary per revision; import / compare / restore
+- [x] 21 Copy states; Update Local Copy with preview, backup and play state kept (`module/apply-plan.mjs`, `module/local.mjs`)
+- [x] 22 Conflict detection before commit; three-way window (`module/diff.mjs`, `module/merge-window.mjs`)
+- [x] 23 Proposals in `proposals/<entry>/<id>.json`; notifications
+- [x] 24 Archive (`archive/entries/`), restore, deprecate, dependents warning, permanent deletion
+- [x] 25 Dashboard, fourteen areas (`module/dashboard.mjs`)
+- [x] Automated 92/92; mutation 66/66; live pass in the Test world (TEST_RESULTS.md)
+- [ ] **Denied attempts have not been made live**: one account, an administrator, was available. Refusals are covered by automated tests and by replaying the real repository's history through the guard as other roles.
+- [ ] Not exercised live: proposal reject and withdraw; approving as a different person from the proposer; Keep Remote Version; Retain Local Changes; the archive / deprecate / delete / contributor dialogs (their operations were run directly); a structural conflict (an item added on one side).
+- [ ] Revisions published before 0.3.0 (the test entry's revisions 1 and 2) have no stored copy and cannot be restored.
+
 ## Stage 4 — validation, Codex, search, promotion: not started
 ## Regression, documentation (four guides), release: not started
 
 ## Working notes for the next session
-- Source: branch `stage2-publishing-sync` (from `stage1-foundation`). `main` stays empty: a push to `main` publishes a release.
-- Tests: `npm test` (73); `node tools/mutate.mjs` (44, about 70 s); build: `node tools/build-zip.mjs`. `TRGSL_FAST=1` shrinks the 1,000-entry test.
-- Installed in the Test world at `C:\FoundryData\Data\modules\trg-shared-library` = this branch. Foundry still lists it as 0.1.0 until the world is next relaunched (the manifest is read at launch; Graham was connected, so it was not restarted).
-- Test data left in place: world actors "ZZ SL Captain Veyra" and "ZZ SL Captain Veyra (Ashen)"; folder `worlds/test/zz-shared-library-test/`; two entries and two pictures in the data repository (commits 1028fe2, cf18663, cc07d9b, c424d4d). Removing library entries properly is Stage 3 (archive).
-- Live-test route: built-in browser at `http://localhost:30000`, user Testing Dude; player check at `http://127.0.0.1:30000` as PC Tester. Internals: `await import("/modules/trg-shared-library/module/foundry.mjs")`.
-- Core facts learned live: v14 effect duration is `{value, units}`; `pp.max` is derived (stored 0); `game.trgPrime.modules.helpers.rollWeaponAttack / castSpell` open the core's target and option dialogs; sheet controls appear in the header's drop-down.
-- Data format: `docs/DATA_FORMAT.md`.
+- Source: branch `stage3-ownership-dashboard` (from `stage2-publishing-sync`). `main` stays empty: a push to `main` publishes a release.
+- Tests: `npm test` (92); `node tools/mutate.mjs` (66, about 5 minutes); build: `node tools/build-zip.mjs`.
+- Installed in the Test world = this branch. Foundry still lists it as 0.1.0 until the world is next relaunched.
+- Test data left in place: world actors "ZZ SL Captain Veyra" (published source), "ZZ SL Captain Veyra (Ashen)" (variant), "ZZ SL Veyra (campaign copy)" (imported copy, deliberately two revisions behind); `worlds/test/zz-shared-library-test/`; backups in `Data/trg-shared-library/backups/`; in the library: Veyra at revision 8, Ashen at revision 4, one approved proposal record, `contributors/snowtroll75-debug.json` (display name "Graham").
+- NEVER update a world document with `recursive: false`: the core reuses an update's options for its own follow-up update (conviction bookkeeping), which then replaces the whole `flags` object. Use a merging patch (`apply-plan.mjs`).
+- `game.actors.importFromCompendium` keeps the compendium ID when it is free in the world; pass `{ keepId: false }` for a fresh one.
+- Live-test route and core facts: see the Stage 2 notes in git history; unchanged.

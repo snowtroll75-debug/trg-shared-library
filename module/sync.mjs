@@ -22,7 +22,7 @@ const NOUNS = { npcs: ["NPC", "NPCs"], bestiary: ["creature", "creatures"], merc
  * @param {Map<string,{pack:string,blobSha:string,incomplete?:boolean}>} local   by shared ID
  * @param {object} o   { downloadNew, applyUpdates, localDeletion, packs?:string[], ids?:string[] }
  */
-export function planSync(files, local, { downloadNew = true, applyUpdates = true, localDeletion = false, packs = null, ids = null } = {}) {
+export function planSync(files, local, { downloadNew = true, applyUpdates = true, localDeletion = false, packs = null, ids = null, force = false } = {}) {
   const plan = { add: [], update: [], heldNew: [], heldUpdates: [], remove: [], archived: [], unchanged: 0, assets: new Map() };
   const wanted = (e) => (!packs || packs.includes(e.pack)) && (!ids || ids.includes(e.id));
   const seen = new Set();
@@ -34,7 +34,7 @@ export function planSync(files, local, { downloadNew = true, applyUpdates = true
     const job = { ...e, path: f.path, sha: f.sha };
     const have = local.get(e.id);
     if (!have) (downloadNew ? plan.add : plan.heldNew).push(job);
-    else if (have.blobSha !== f.sha || have.incomplete || have.pack !== e.pack) (applyUpdates ? plan.update : plan.heldUpdates).push({ ...job, movedFrom: have.pack !== e.pack ? have.pack : null });
+    else if (force || have.blobSha !== f.sha || have.incomplete || have.pack !== e.pack) (applyUpdates ? plan.update : plan.heldUpdates).push({ ...job, movedFrom: have.pack !== e.pack ? have.pack : null });
     else plan.unchanged += 1;
   }
   if (!ids) for (const [id, have] of local) {
@@ -142,7 +142,7 @@ export class SyncEngine {
           for (const asset of entry.assets) {
             if (localAssets.has(asset.sha256)) { result.artwork.reused += 1; continue; }
             if (!s.downloadArtwork) { missingArt.push(asset.sha256); continue; }
-            try { await this.#fetchAsset(asset, plan.assets); localAssets.add(asset.sha256); result.artwork.downloaded += 1; }
+            try { await this.fetchAsset(asset, plan.assets); localAssets.add(asset.sha256); result.artwork.downloaded += 1; }
             catch (error) { log.warn(`artwork for "${entry.name}" was not stored: ${error.message}`); missingArt.push(asset.sha256); result.artwork.missing += 1; if (error.code === "github.offline" || error.code === "github.rateLimited") throw error; }
           }
           const document = clone(entry.document);
@@ -196,7 +196,8 @@ export class SyncEngine {
     return entry;
   }
 
-  async #fetchAsset(asset, listed) {
+  /** Download one picture into the local store, after checking its checksum and that it is a picture. `listed`: sha256 → { sha, ext }. */
+  async fetchAsset(asset, listed) {
     const file = listed.get(asset.sha256);
     if (!file) throw new LibraryError("asset.missing", "The picture is not in the library.");
     const blob = await this.github.blob(file.sha);

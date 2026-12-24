@@ -99,6 +99,56 @@ Note on the offline check: it is a simulation (the page's network calls to GitHu
 
 **Not exercised live:** a second real Gamesmaster client contending for the lock; the timer firing; journals, roll tables, items published on their own, bulk folder publication; "Linked documents from this world"; a missing sourcebook on the receiving side; an 8-hour token renewal. All but the last are covered by automated tests only.
 
+
+## Stage 3 — 24 December 2026, module 0.3.0 (unreleased), branch `stage3-ownership-dashboard`
+
+### Automated (`npm test`) — 92 of 92 pass (19 new)
+| File | Tests | What is covered |
+|---|---|---|
+| `tests/roles-diff.test.mjs` | 10 | who has which role; the brief's permission table; the guard on authorised pushes (publish, update by owner / editor / administrator, archive, propose, manage, refile) and on 21 denied attempts, each with its reason; proposals decided only by owner or editor; a self-promotion in the same push gains nothing; the data-repository copy of the rules is byte-identical; **the brief's conflict example (65 / 70 / 75, 12 / 14 / 12, 18 / 18 / 19)**; embedded items matched by ID with duplicate names; structural changes never merged silently; play state and key order are not differences; the local-update patch touches only what differs and never another flag scope, the link or current hit points |
+| `tests/stage3.test.mjs` | 9 | first publisher becomes administrator; Viewer refused, admitted by an administrator, deactivated again; last administrator protected; ownership and editor updates; ownership transfer; revisions kept, fetched, restored as a new revision; **two GMs from 1.0.0, A publishes 1.1.0, B stopped before any write**, merged and published; Retain Local explicit and auditable; proposals (submit, approve with credit, outdated, reject with reason, withdraw, refusals); archive with dependents, restore, deprecate with replacement, permanent deletion; simultaneous archive and publication; **the guard script run on a real git repository** (good push passes; bad push undone in a new commit, recorded, history kept) |
+
+Every library operation in `stage3.test.mjs` is also put to the guard's rules straight after it commits: the module never makes a change the guard would undo.
+
+### Mutation check — 66 of 66 caught
+Stage 1 and 2 mutations (three re-anchored after the publisher was reworked) and 25 new ones: anyone may overwrite / archive / delete / change roles; a Viewer may publish; an update keeps no history; an outdated proposal overwrites; anyone may withdraw; last administrator removable; guard reads roles from the push being judged; guard lets anyone update, drop history, delete, skip revisions; an Editor has an Administrator's powers; a deactivated contributor keeps their role; structural changes merged silently; a conflict resolved silently; play state treated as design; a local update may replace the link, reset hit points, leave stale flags. One slip in the harness itself (the new mutations were first appended to the wrong list, so "41 of 41" was reported without running them) was caught by reading the output and corrected before this figure.
+
+### The real data repository replayed through the guard
+The private repository's own history (17 commits made by the module today) judged commit by commit with `judgePush`:
+- As the real pusher (administrator): **15 accepted, 2 refused.** Both refusals are updates made by module 0.2.0, before revisions were kept ("The previous revision must be kept"). Every change made by 0.3.0 is accepted. This is K21.
+- The same commits as if pushed by an unrelated Contributor: 16 of 16 refused. As a Viewer: 16 of 16 refused.
+
+### Foundry runtime — Stage 3 pass in the Test world (one installation, one account: administrator)
+Graham's PC, Foundry 14.367, world "Test", TRG Prime 3.721.99, user Testing Dude, signed in as snowtroll75-debug.
+
+| Check | Expected | Observed |
+|---|---|---|
+| Role | Read from the library | Administrator (the account that initialised the library) |
+| Dashboard | Fourteen areas render with real data | All fourteen rendered; totals 2 documents, 2 creatures, 1 contributor; connection, role, last sync, counts; Browse, My Contributions (update / open / history / deprecate / archive per row), Recent, Favourites, Updates, Pending, Proposals, Conflicts, Dependencies, History, Contributors, Diagnostics (no credential shown), Settings |
+| Update keeps history | Previous revision stored | Revision 4 published; `archive/revisions/…/3.json` present |
+| Revision not kept | Clear refusal | Revision 1 (published by 0.2.0): "was not kept" |
+| Restore | A new revision with the old content | Revision 3 restored as revision 5 (1.2.0), note "Restored revision 3", change summary "hp.other: 19 → 18" |
+| **Conflict** | Stopped before upload; side by side | Source at revision 4, library at 5: publishing window blocked with "Resolve the conflict…"; window showed languages (changed by you) and hit-point modifier **19 / 21 / 18** (changed by both); Apply refused until the conflict was decided; then published as revision 6, "Merged with revision 5"; the author's picture path, flags and current hit points unchanged |
+| **Update Local Copy** | Preview, backup, play state kept | Imported copy at revision 5, library at 6: listed under Updates; preview showed two library changes and the local rename; after Apply: languages and modifier updated, name kept, **current hit points still 40**, maximum recalculated to 89, all 22 item IDs the same and an untouched item not rewritten, all three flag scopes present, link at revision 6, backup file written |
+| Copy state | Named in the brief's terms | "Locally Modified Copy" after the rename; "behind" once the library moved on |
+| Proposal | Entry untouched until approved; credit recorded | Submitted from the copy; entry unchanged; approved: revision 7 "by snowtroll75-debug (approved by snowtroll75-debug)"; listed under Proposals as Approved. (Same account on both sides: K24.) Then put back by restoring revision 6 as revision 8 |
+| Archive and restore | Leaves campaign copies and local compendia alone | Ashen archived: index "archived", still in this world's compendium, world actor untouched; restored as revision 2 |
+| Deprecate | Marked with its replacement; reversible | Revision 3 "deprecated", replacement recorded; reinstated at revision 4 |
+| Permanent deletion | Administrator; entry gone from the library, copies kept | A throwaway item published then deleted: gone from index and tree; the world item and the local compendium entry remained until I removed my own test data |
+| Contributors | Record written | `contributors/snowtroll75-debug.json`, administrator; shown in the Contributors area |
+| Import a specific version | Independent copy of that revision | Revision 4 imported with a new world ID, 22 items, shared pictures; removed again |
+| History window | Revisions, change summaries, three actions | Eight revisions listed with summaries; Import This Version, Compare with Current, Restore This Version |
+| Console | No error from the module | None |
+
+**Defects found live and fixed, each re-checked:**
+1. **Update Local Copy removed every flag from the document**, the link and the Fiends & Fables data included. Cause: the update used "replace, don't merge", and the core's own follow-up update (conviction bookkeeping) reused that option and replaced the whole flags object. The two test actors were restored from the backups the module had written. The update is now a merging patch of only what differs, planned by tested pure code, and a test forbids the option.
+2. The author's own picture path was shown as a change against the library's stored copy of the same picture. Pictures are now compared by checksum.
+3. The dashboard kept showing the library as it was before this client's own last publication.
+4. An imported copy took the compendium entry's ID as its world ID; my own import now asks for a fresh one.
+5. The system's conviction bookkeeping flag made an untouched copy look modified.
+
+**Not exercised live:** any refusal by role (K20); proposal reject and withdraw; Keep Remote Version; Retain Local Changes; a structural conflict; the archive, deprecate, delete and contributor dialogs (their operations were called directly); the guard inside GitHub Actions.
+
 ### Cross-installation — NOT RUN
 The brief's Stage 2 acceptance asks for two independent installations. One PC and one GitHub account stood in for both Gamesmasters. Still to do with the second Gamesmaster: sign-in from another PC, receive the notification there, import, play, publish a variant back.
 ### Pending

@@ -7,12 +7,12 @@ const doc = (flags = {}, pack = null) => ({ name: "X", pack, flags: { [M]: flags
 
 test("menus: each action appears only where it applies", () => {
   assert.deepEqual(actionsFor(doc(), gm), ["publish", "dependencies", "validate"]);
-  assert.deepEqual(actionsFor(doc({ link: { id: "a", role: "source", author: "gm-a" } }), gm), ["update", "variant", "view", "compare", "dependencies", "validate", "history", "disconnect"]);
+  assert.deepEqual(actionsFor(doc({ link: { id: "a", role: "source", author: "gm-a" } }), gm), ["update", "updateLocal", "variant", "view", "compare", "dependencies", "validate", "history", "disconnect"]);
   const copy = actionsFor(doc({ link: { id: "a", role: "copy", author: "gm-b" } }), gm);
-  assert.ok(!copy.includes("update") && copy.includes("variant") && !copy.includes("publish"), "an imported copy of someone else's entry can become a variant, never an update");
+  assert.ok(!copy.includes("update") && copy.includes("variant") && copy.includes("propose") && copy.includes("updateLocal") && !copy.includes("publish"), "an imported copy of someone else's entry can be updated locally, become a variant or a proposal, never an update of the original");
   assert.ok(!actionsFor(doc({ link: { id: "a", role: "source", author: "gm-b" } }), gm).includes("update"));
   assert.ok(!actionsFor(doc({ link: { id: "a", role: "copy", author: "gm-a" } }), gm).includes("update"), "even a copy of your own entry is a copy: update from the document you published");
-  assert.deepEqual(actionsFor(doc({ entry: { id: "a" } }, "world.shared-bestiary"), gm), ["history", "dependencies", "syncEntry"], "a shared compendium entry is read-only");
+  assert.deepEqual(actionsFor(doc({ entry: { id: "a" } }, "world.shared-bestiary"), gm), ["import", "history", "dependencies", "favourite", "syncEntry"], "a shared compendium entry is read-only");
   assert.deepEqual(actionsFor(doc({}, "trg-prime.spells"), gm), ["publish", "dependencies", "validate"], "an ordinary compendium entry can be published");
   assert.deepEqual(actionsFor(doc(), { isGM: true, login: "v", canPublish: false }), ["dependencies", "validate"], "a viewer is offered nothing that uploads");
   assert.deepEqual(actionsFor(doc(), { isGM: false }), [], "players get no actions"); assert.deepEqual(actionsFor(null, gm), []);
@@ -34,9 +34,12 @@ test("text: every key used in code and templates has wording; state settings hol
   for (const f of [...dir("module"), ...dir("scripts"), ...dir("templates")]) {
     const src = fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     for (const m of src.matchAll(/TRGSL\.[A-Za-z0-9_.]+[A-Za-z0-9]/g)) keys.add(m[0]);
-    if (f.endsWith("actions.mjs")) for (const m of src.matchAll(/\bL\("([A-Za-z0-9_.]+)"/g)) keys.add(`TRGSL.${m[1]}`);
+    const prefix = f.endsWith("actions.mjs") ? "TRGSL." : f.endsWith("dashboard.mjs") ? "TRGSL.dash." : f.endsWith("merge-window.mjs") ? "TRGSL.merge." : null;
+    if (prefix) for (const m of src.matchAll(/\bL\("([A-Za-z0-9_.]+)"/g)) keys.add(`${prefix}${m[1]}`);
   }
-  const prefixes = ["TRGSL.library.job", "TRGSL.library.kind", "TRGSL.library.state", "TRGSL.menu", "TRGSL.publish.bump", "TRGSL.publish.contents", "TRGSL.publish.mode", "TRGSL.publish.option", "TRGSL.setting", "TRGSL.status", "TRGSL.wizard.step", "TRGSL.bulk.mode"];
+  const prefixes = ["TRGSL.library.job", "TRGSL.library.kind", "TRGSL.library.state", "TRGSL.menu", "TRGSL.publish.bump", "TRGSL.publish.contents", "TRGSL.publish.mode", "TRGSL.publish.option", "TRGSL.setting", "TRGSL.status", "TRGSL.wizard.step", "TRGSL.bulk.mode", "TRGSL.dash", "TRGSL.merge", "TRGSL.role", "TRGSL.proposal.status", "TRGSL.proposal.notice", "TRGSL.dash.kind", "TRGSL.merge.kind"];
+  for (const group of ["area", "intro"]) for (const a of ["dashboard", "browse", "mine", "recent", "favourites", "updates", "pending", "proposals", "conflicts", "dependencies", "history", "contributors", "diagnostics", "settings"]) assert.ok(lang[`TRGSL.dash.${group}.${a}`], `${group}.${a}`);
+  for (const label of ["Keep Remote Version", "Retain Local Changes", "Merge Compatible Changes", "Publish as Variant", "Submit Proposed Update", "Update Local Copy", "Import Local Copy", "Propose Update", "Browse Library", "My Contributions", "Recent Additions", "Pending Publications"]) assert.ok(Object.values(lang).includes(label), label);
   const missing = [...keys].filter((k) => !(k in lang) && !prefixes.includes(k)); assert.deepEqual(missing, []);
   for (const a of ALL_ACTIONS) assert.ok(lang[`TRGSL.menu.${a}`], a);
   for (const label of ["Publish to Shared Library", "Update Shared Entry", "Publish as Variant", "View Shared Version", "Compare with Shared Version", "Check Dependencies", "Validate Content", "View Version History", "Disconnect from Shared Entry"]) assert.ok(Object.values(lang).includes(label), label);

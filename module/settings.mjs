@@ -35,7 +35,10 @@ export const SETTINGS = Object.freeze([
   // --- kept by the sync engine and the publisher; none holds content or credentials ---
   { key: "jobLock", scope: "world", type: "Object", default: {}, config: false },
   { key: "publishQueue", scope: "world", type: "Array", default: [], config: false },
-  { key: "syncHistory", scope: "world", type: "Array", default: [], config: false }
+  { key: "syncHistory", scope: "world", type: "Array", default: [], config: false },
+  // --- this Gamesmaster's own: favourites, and which proposal decisions they have already been told about ---
+  { key: "favourites", scope: "client", type: "Array", default: [], config: false },
+  { key: "proposalsSeen", scope: "client", type: "Object", default: {}, config: false }
 ]);
 
 const TYPES = { Boolean, Number, String, Object, Array };

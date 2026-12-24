@@ -1,0 +1,46 @@
+<div class="trgsl-merge-body">
+  <header class="trgsl-merge-head">
+    {{#if loading}}<p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.merge.loading'}}</p>{{/if}}
+    {{#if intro}}<p>{{intro}}</p>{{/if}}
+    {{#if noBase}}<p class="trgsl-note">{{localize 'TRGSL.merge.noBase'}}</p>{{/if}}
+    {{#if counts}}<p class="trgsl-muted">{{counts}}{{#if undecided}} <strong class="trgsl-bad">{{undecided}} {{localize 'TRGSL.merge.undecided'}}</strong>{{/if}}</p>{{/if}}
+    {{#if upToDate}}<p class="trgsl-ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.merge.upToDate'}}</p>{{/if}}
+    {{#if error}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{error}}</p>{{/if}}
+    {{#if message}}<p class="trgsl-note">{{message}}</p>{{/if}}
+  </header>
+  <section class="trgsl-merge-rows">
+    {{#if hasRows}}
+    <table class="trgsl-table trgsl-merge-table">
+      <thead><tr><th>{{localize 'TRGSL.merge.col.field'}}</th><th>{{localize 'TRGSL.merge.col.original'}}</th><th>{{localize 'TRGSL.merge.col.local'}}</th><th>{{localize 'TRGSL.merge.col.remote'}}</th><th>{{localize 'TRGSL.merge.col.keep'}}</th></tr></thead>
+      <tbody>
+        {{#each rows}}
+        <tr class="{{#if undecided}}bad{{/if}} kind-{{kind}}">
+          <td><span class="trgsl-path">{{label}}</span><br><em class="trgsl-muted">{{kindLabel}}{{#if structural}} · {{localize 'TRGSL.merge.structural'}}{{/if}}</em></td>
+          <td>{{base}}</td>
+          <td class="{{#if isLocal}}picked{{/if}}">{{local}}</td>
+          <td class="{{#if isRemote}}picked{{/if}}">{{remote}}</td>
+          <td class="trgsl-pick"><label><input type="radio" name="pick.{{key}}" value="local" {{#if isLocal}}checked{{/if}}> {{localize 'TRGSL.merge.yours'}}</label><label><input type="radio" name="pick.{{key}}" value="remote" {{#if isRemote}}checked{{/if}}> {{localize 'TRGSL.merge.theirs'}}</label></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+  </section>
+  <footer class="trgsl-footer trgsl-merge-footer">
+    <button type="button" data-action="cancel">{{localize 'TRGSL.publish.cancel'}}</button>
+    <span class="trgsl-footer-right">
+      {{#if conflict}}
+        <button type="button" data-action="keepRemote" {{#unless canApply}}disabled{{/unless}}>{{localize 'TRGSL.merge.keepRemote'}}</button>
+        {{#if canPublish}}<button type="button" data-action="retainLocal" {{#unless canApply}}disabled{{/unless}}>{{localize 'TRGSL.merge.retainLocal'}}</button>{{/if}}
+        <button type="button" data-action="mergeCompatible" {{#unless canApply}}disabled{{/unless}}>{{localize 'TRGSL.merge.mergeCompatible'}}</button>
+        <button type="button" data-action="variant">{{localize 'TRGSL.menu.variant'}}</button>
+        <button type="button" data-action="propose">{{localize 'TRGSL.merge.propose'}}</button>
+        {{#if canPublish}}<button type="button" class="trgsl-primary" data-action="apply" {{#unless canApply}}disabled{{/unless}}>{{localize 'TRGSL.merge.applyPublish'}}</button>{{/if}}
+      {{else}}
+        <button type="button" data-action="allRemote" {{#unless canApply}}disabled{{/unless}}>{{localize 'TRGSL.merge.allRemote'}}</button>
+        <button type="button" data-action="mergeCompatible" {{#unless canApply}}disabled{{/unless}}>{{localize 'TRGSL.merge.mergeCompatible'}}</button>
+        <button type="button" class="trgsl-primary" data-action="apply" {{#unless canApply}}disabled{{/unless}}>{{#if busy}}<i class="fa-solid fa-spinner fa-spin" inert></i> {{/if}}{{localize 'TRGSL.merge.applyLocal'}}</button>
+      {{/if}}
+    </span>
+  </footer>
+</div>

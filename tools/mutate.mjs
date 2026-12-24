@@ -32,30 +32,54 @@ const MUTATIONS = [
   ["module/assets.mjs", "if (!looksLikeImage(bytes, ext)) {", "if (false) {", "a non-picture is uploaded as artwork"],
   ["module/assets.mjs", "if (!existing.has(sha)) uploads.set(sha, { path, bytes });", "uploads.set(sha + ref.role, { path, bytes });", "artwork uploaded again though already in the library"],
   ["module/assets.mjs", 'if (c.kind === "module") { modules.add(c.package); continue; }', 'if (c.kind === "module") { continue; }', "sourcebook art no longer makes the sourcebook a requirement"],
-  ["module/publish.mjs", "if ((previous.owner ?? previous.author.login) !== this.author.login) throw", "if (false) throw", "anyone may overwrite another GM's entry"],
-  ["module/publish.mjs", "if (request.baseRevision != null && previous.revision !== request.baseRevision) {", "if (false) {", "a stale copy overwrites a newer revision"],
   ["module/publish.mjs", "if (error.code !== \"github.conflict\") throw error;\n        lastError = error;", "throw error;", "a concurrent publication is not retried"],
-  ["module/publish.mjs", "} else if (where) throw new LibraryError(\"publish.idTaken\"", "} else if (false) throw new LibraryError(\"publish.idTaken\"", "a new entry may replace an existing ID"],
   ["module/publish.mjs", "const list = this.list().filter((q) => q.uuid !== item.uuid);", "const list = this.list();", "the same document queued twice"],
   ["module/sync.mjs", "await validateEntry(entry, { path: job.path });", "", "downloads applied without validation"],
   ["module/sync.mjs", "if ((await sha256Hex(bytes)) !== asset.sha256) throw", "if (false) throw", "artwork stored without its checksum being checked"],
-  ["module/sync.mjs", "else if (have.blobSha !== f.sha || have.incomplete || have.pack !== e.pack)", "else if (true)", "everything downloaded again every time"],
+  ["module/sync.mjs", "else if (force || have.blobSha !== f.sha || have.incomplete || have.pack !== e.pack)", "else if (true)", "everything downloaded again every time"],
   ["module/sync.mjs", "if (!got.ok) return { ok: false, busy: true,", "if (false) return { ok: false, busy: true,", "two Gamesmaster clients synchronise at once"],
   ["module/sync.mjs", "(localDeletion ? plan.remove : plan.archived).push(", "plan.remove.push(", "archived entries deleted locally without the setting"],
   ["module/sync.mjs", "if (current?.owner && current.owner !== this.owner && this.now() - Number(current.at) < this.ttl) return", "if (current?.owner && current.owner !== this.owner) return", "a crashed client holds the lock for ever"],
   ["module/sync.mjs", "await this.lock.release().catch(() => {});", "", "the lock is kept after a run"],
   ["module/dependencies.mjs", "} else if (r.optional) rows.push({ ...r, label, status: STATUS.optional,", "} else if (true) rows.push({ ...r, label, status: STATUS.optional,", "a disabled sourcebook is not reported as missing"],
   ["module/links.mjs", 'const mine = link.role !== "copy" && ', "const mine = ", "an imported copy may overwrite the original entry"],
-  ["module/links.mjs", "if (!isGM || !doc) return [];", "if (!doc) return [];", "players are offered library actions"]
+  ["module/links.mjs", "if (!isGM || !doc) return [];", "if (!doc) return [];", "players are offered library actions"],
+  // --- Stage 3 ---
+  ["module/publish.mjs", 'if (!can(remote.role, "updateEntry", { owner: (previous.owner ?? previous.author.login).toLowerCase() === remote.me })) throw', "if (false) throw", "anyone may overwrite another GM's entry"],
+  ["module/publish.mjs", "if (!request.force && request.baseRevision != null && previous.revision !== request.baseRevision) {", "if (false) {", "a stale copy overwrites a newer revision"],
+  ["module/publish.mjs", 'if (remote.entries.has(request.id) || remote.archived.has(request.id)) throw new LibraryError("publish.idTaken"', 'if (false) throw new LibraryError("publish.idTaken"', "a new entry may replace an existing ID"],
+  ["module/publish.mjs", "if (was) { files.set(PATHS.snapshot(request.id, previous.revision), { path: PATHS.snapshot(request.id, previous.revision), text: was.text }); ", "if (was) { ", "an update does not keep the revision it replaces"],
+  ["module/publish.mjs", 'this.#require(remote, request.mode === "variant" ? "variant" : "publish");', "", "a Viewer may publish"],
+  ["module/publish.mjs", "if (was.entry.revision !== proposal.baseRevision) {", "if (false) {", "an outdated proposal overwrites newer work"],
+  ["module/publish.mjs", 'if (String(proposal.by).toLowerCase() !== remote.me) throw new LibraryError("role.withdrawProposal"', 'if (false) throw new LibraryError("role.withdrawProposal"', "anyone may withdraw another GM's proposal"],
+  ["module/publish.mjs", "if (wasAdmin && !willBeAdmin && admins.size === 1) throw", "if (false) throw", "the last administrator can be removed"],
+  ["module/publish.mjs", 'this.#require(remote, "deleteForever");', "", "anyone may delete permanently"],
+  ["module/publish.mjs", 'this.#require(remote, "manageContributors");', "", "anyone may change roles"],
+  ["module/publish.mjs", 'this.#require(remote, "archive", was.entry);', "", "anyone may archive"],
+  ["module/roles.mjs", 'if (role === "viewer") { for (const p of changed)', 'if (false) { for (const p of changed)', "guard: a Viewer's push is judged like a Contributor's"],
+  ["module/roles.mjs", 'for (const [path, text] of before) { const p = parsePath(path); if (p.kind === "contributor")', 'for (const [path, text] of after) { const p = parsePath(path); if (p.kind === "contributor")', "guard: roles read from the push being judged"],
+  ["module/roles.mjs", 'if (!(editor || ownerOf(old) === me)) bad(now.path, "Only the owner, an Editor or an Administrator may update this entry.");', "", "guard: anyone may update any entry"],
+  ["module/roles.mjs", "if (after.get(PATHS.snapshot(id, old.revision)) !== was.text) bad(", "if (false) bad(", "guard: history may be dropped"],
+  ["module/roles.mjs", 'if (kept === undefined) { if (!admin) bad(', "if (kept === undefined) { if (false) bad(", "guard: anyone may delete an entry"],
+  ["module/roles.mjs", 'case "transferOwnership": case "deleteForever": case "manageContributors": return role === "administrator";', 'case "transferOwnership": case "deleteForever": case "manageContributors": return atLeast(role, "editor");', "an Editor has an Administrator's powers"],
+  ["module/roles.mjs", 'if (!record || record.active === false || !ROLES.includes(record.role)) return "viewer";', 'if (!record || !ROLES.includes(record.role)) return "viewer";', "a deactivated contributor keeps their role"],
+  ["module/roles.mjs", "if (entry.revision !== old.revision + 1) bad(", "if (false) bad(", "guard: revisions may be skipped or rewound"],
+  ["module/diff.mjs", 'if (r.kind === "remote") return r.structural ? "undecided" : "remote";', 'if (r.kind === "remote") return "remote";', "structural changes merged silently"],
+  ["module/diff.mjs", 'if (r.kind === "conflict") return "undecided";', 'if (r.kind === "conflict") return "remote";', "a conflict resolved silently"],
+  ["module/diff.mjs", "for (const [k, row] of rows) if (isPlayState(row.label)) rows.delete(k);", "", "play state treated as a design change"],
+  ["module/apply-plan.mjs", "if (scope === MODULE_ID || !isObject(target.flags[scope])) continue;", "if (!isObject(target.flags[scope])) continue;", "a local update may replace the document's link"],
+  ["module/apply-plan.mjs", "if (isPlayState(path) && from && key in from) continue;", "", "a local update resets current hit points"],
+  ["module/apply-plan.mjs", "if (remove) for (const key of Object.keys(from ?? {})) if (!(key in (to ?? {}))) out[key] = DELETE;", "", "stale automation flags survive a local update"]
 ];
 let caught = 0; const survivors = [];
 for (const [file, find, replace, label] of MUTATIONS) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trgsl-mut-"));
-  for (const d of ["module", "scripts", "tests", "lang", "styles", "templates"]) fs.cpSync(path.join(root, d), path.join(dir, d), { recursive: true });
+  for (const d of ["module", "scripts", "tests", "lang", "styles", "templates", "data-repo-template"]) fs.cpSync(path.join(root, d), path.join(dir, d), { recursive: true });
   for (const f of ["module.json", "package.json"]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   const target = path.join(dir, file); const src = fs.readFileSync(target, "utf8");
   if (!src.includes(find)) { survivors.push(`${label}: ANCHOR NOT FOUND in ${file}`); continue; }
   fs.writeFileSync(target, src.replace(find, replace));
+  if (file === "module/roles.mjs") fs.copyFileSync(target, path.join(dir, "data-repo-template/.github/scripts/roles.mjs"));
   const tests = fs.readdirSync(path.join(dir, "tests")).filter((f) => f.endsWith(".test.mjs")).map((f) => path.join("tests", f));
   const run = spawnSync("node", ["--test", ...tests], { cwd: dir, encoding: "utf8", env: { ...process.env, TRGSL_FAST: "1" } });
   if (run.status !== 0) caught += 1; else survivors.push(`${label}: SURVIVED`);

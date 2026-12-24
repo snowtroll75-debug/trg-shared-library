@@ -141,7 +141,7 @@ export async function runSync({ filter = {}, includeHeld = false, kind = "manual
   const abort = new AbortController(); s.state.abort = abort; s.state.progress = { done: 0, total: 0, label: "" }; changed();
   const result = await s.sync.run({ filter, includeHeld, signal: abort.signal, onProgress: (p) => { s.state.progress = p; changed(); } });
   s.state.abort = null; s.state.progress = null;
-  if (!result.busy) { s.state.lastResult = result; s.state.lastCheck = null; await recordHistory(kind, result); }
+  if (!result.busy) { s.state.lastResult = result; s.state.lastCheck = null; s.state.remoteStale = true; await recordHistory(kind, result); }
   changed();
   if (!quiet && getSetting("notifications")) {
     if (result.busy) ui.notifications.warn(result.reason);
@@ -181,15 +181,16 @@ export function liveMeta(doc) {
  */
 export async function publishDocuments(items, { fromQueue = false } = {}) {
   const s = services();
-  const requests = items.map((i) => ({ source: sourceOf(i.doc), documentType: i.doc.documentName, pack: i.pack, mode: i.mode, id: i.id ?? undefined, baseRevision: i.baseRevision ?? undefined, parent: i.parent ?? null, meta: { ...liveMeta(i.doc), ...i.meta }, options: i.options, live: liveState(i.doc) }));
+  const requests = items.map((i) => ({ source: sourceOf(i.doc), documentType: i.doc.documentName, pack: i.pack, mode: i.mode, id: i.id ?? undefined, baseRevision: i.baseRevision ?? undefined, force: i.force === true, parent: i.parent ?? null, meta: { ...liveMeta(i.doc), ...i.meta }, options: i.options, live: liveState(i.doc) }));
   try {
     const result = await s.publisher.publish(requests);
     for (const [n, item] of items.entries()) {
       const done = result.published.find((p) => p.id === requests[n].id); if (!done) continue;
-      const link = { id: done.id, pack: done.pack, revision: done.revision, version: done.version, checksum: done.checksum, role: item.mode === "variant" ? "variant" : "source", author: s.auth.session().login, at: new Date().toISOString() };
+      const link = { id: done.id, pack: done.pack, revision: done.revision, version: done.version, checksum: done.checksum, role: item.mode === "variant" ? "variant" : linkOf(item.doc)?.role === "variant" ? "variant" : "source", author: s.auth.session().login, at: new Date().toISOString() };
       if (!item.doc.pack) await item.doc.update({ [`flags.${MODULE_ID}`]: { link, draft: null } }, { render: false, trgSharedLibrarySync: true }).catch((error) => log.warn("the document was published but its link could not be recorded", error));
       await s.queue.remove(item.doc.uuid);
     }
+    s.state.remoteStale = true;
     if (result.published.length) await runSync({ filter: { ids: result.published.map((p) => p.id) }, includeHeld: true, kind: "publish", quiet: true });
     changed();
     return { ok: true, result };
@@ -204,6 +205,15 @@ export async function publishDocuments(items, { fromQueue = false } = {}) {
   }
 }
 
+/** Submit a world document as a proposed update to the shared entry it is linked to. Nothing in the entry changes until it is approved. */
+export async function proposeUpdate({ doc, meta, options }) {
+  const s = services(); const link = linkOf(doc);
+  try {
+    const out = await s.publisher.propose({ source: sourceOf(doc), documentType: doc.documentName, pack: link.pack, id: link.id, meta: { ...liveMeta(doc), ...meta }, options, live: liveState(doc) });
+    s.state.remoteStale = true; changed(); return { ok: true, result: out };
+  } catch (error) { log.warn(`proposal failed: ${error.message}`); return { ok: false, error }; }
+}
+
 /** Upload what was queued while offline. Each item is rebuilt from its document and checked against the library first. */
 export async function processQueue() {
   const s = services(); const report = { sent: 0, waiting: 0, review: 0 };
@@ -214,7 +224,7 @@ export async function processQueue() {
     const out = await publishDocuments([{ doc, pack: item.pack, mode: item.mode, id: item.id ?? undefined, baseRevision: item.baseRevision ?? undefined, parent: item.parent, meta: item.meta, options: item.options }], { fromQueue: true });
     if (out.ok) { report.sent += 1; continue; }
     if (isOfflineError(out.error)) { report.waiting += 1; break; }
-    await s.queue.fail(item.uuid, out.error, { needsReview: true }); report.review += 1;
+    await s.queue.fail(item.uuid, out.error, { needsReview: true }); if (out.error?.code === "publish.conflict") report.conflicts = (report.conflicts ?? 0) + 1; report.review += 1;
   }
   if (report.sent && getSetting("notifications")) ui.notifications.info(game.i18n.format("TRGSL.queue.sent", { n: report.sent }));
   if (report.review && getSetting("notifications")) ui.notifications.warn(game.i18n.format("TRGSL.queue.review", { n: report.review }));
@@ -231,6 +241,8 @@ export async function autoCheck(reason) {
   if (!getSetting("enabled") || !getSetting("setupComplete") || s.auth.session().state !== "signedIn" || s.sync.running) return null;
   if (s.queue.list().some((q) => !q.needsReview)) await processQueue();
   const check = await checkForChanges(); if (!check?.plan) return null;
+  // Proposals waiting for this Gamesmaster, and decisions on their own, are announced once each.
+  import("./local.mjs").then((m) => m.announceProposals()).catch((error) => log.debug(`proposals not checked: ${error.message}`));
   const { plan } = check; const waiting = plan.changes + plan.pending;
   if (!waiting) return check;
   const inCombat = Boolean(game.combat?.started);
@@ -264,7 +276,7 @@ async function offerChanges({ plan = null, downloaded = null, held = [], treeSha
       buttons.push({ action: "all", label: game.i18n.localize("TRGSL.offer.syncAll"), icon: "fa-solid fa-rotate", default: true }, { action: "later", label: game.i18n.localize("TRGSL.offer.later") });
     }
     const choice = await foundry.applications.api.DialogV2.wait({ window: { title: "TRG Prime – Shared Library", icon: "fa-solid fa-book-atlas" }, classes: ["trgsl", "trgsl-dialog"], position: { width: 460 }, content: `<p><strong>${esc(heading)}</strong></p><p>${esc(text)}</p>`, buttons, rejectClose: false });
-    if (choice === "view") (await import("./library-window.mjs")).openLibraryWindow();
+    if (choice === "view") (await import("./dashboard.mjs")).openDashboard("updates");
     else if (choice === "all") await runSync({ includeHeld: true, kind: "manual" });
     else if (treeSha) services().state.dismissed = treeSha;
   } finally { offerOpen = false; }

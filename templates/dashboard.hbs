@@ -1,0 +1,47 @@
+<div class="trgsl-dash">
+  <nav class="trgsl-dash-nav">
+    {{#each groups}}
+      <h4>{{label}}</h4>
+      {{#each items}}<a data-action="area" data-key="{{key}}" class="{{#if active}}active{{/if}}"><i class="fa-solid {{icon}}" inert></i> <span>{{label}}</span>{{#if count}}<b>{{count}}</b>{{/if}}</a>{{/each}}
+    {{/each}}
+  </nav>
+  <div class="trgsl-dash-right">
+    <header class="trgsl-dash-head">
+      <span class="trgsl-pill {{#if stateOk}}ok{{else}}bad{{/if}}"><i class="fa-solid {{#if stateOk}}fa-circle-check{{else}}fa-circle-exclamation{{/if}}" inert></i> {{stateLabel}}</span>
+      <span>{{repo}}{{#if login}} · {{login}}{{/if}}{{#if role}} · {{role}}{{/if}}</span>
+      {{#if running}}<div class="trgsl-progress" role="progressbar" aria-valuenow="{{progress.percent}}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{progress.percent}}%"></span><em>{{progress.done}} / {{progress.total}}</em></div>
+      <button type="button" data-action="tool" data-op="cancel"><i class="fa-solid fa-stop" inert></i> {{localize 'TRGSL.library.cancel'}}</button>{{/if}}
+    </header>
+    <section class="trgsl-dash-main">
+      <h2>{{title}}</h2>
+      <p class="trgsl-muted">{{intro}}</p>
+      {{#if loading}}<p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.publish.loading'}}</p>{{/if}}
+      {{#if viewError}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{viewError}}</p>{{/if}}
+
+      {{#if cards}}<div class="trgsl-cards">{{#each cards}}<div class="trgsl-card"><strong>{{value}}</strong><span>{{label}}</span></div>{{/each}}</div>{{/if}}
+      {{#if lines}}<dl class="trgsl-lines">{{#each lines}}<dt>{{label}}</dt><dd class="{{#if ok}}{{else}}trgsl-bad{{/if}}">{{#if area}}<a data-action="area" data-key="{{area}}">{{value}}</a>{{else}}{{value}}{{/if}}</dd>{{/each}}</dl>{{/if}}
+
+      {{#if toolbar.length}}<div class="trgsl-toolbar trgsl-dash-tools">{{#each toolbar}}<button type="button" class="{{#if primary}}trgsl-primary{{/if}}" data-action="tool" data-op="{{op}}" {{#if disabled}}disabled{{/if}}><i class="fa-solid {{icon}}" inert></i> {{label}}</button>{{/each}}</div>{{/if}}
+
+      {{#if filter}}<div class="trgsl-filter">
+        <input type="search" name="filter.text" value="{{filter.text}}" placeholder="{{localize 'TRGSL.dash.filter.placeholder'}}" autocomplete="off">
+        <select name="filter.pack">{{#each filter.packs}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <select name="filter.status">{{#each filter.statuses}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </div>{{/if}}
+
+      {{#if settings}}<div class="trgsl-settings">{{#each settings}}
+        <label class="trgsl-setting" data-tooltip="{{hint}}">{{#if isNumber}}<input type="number" name="setting.{{key}}" value="{{value}}" min="{{min}}" max="{{max}}" step="{{step}}">{{else}}<input type="checkbox" name="setting.{{key}}" {{#if value}}checked{{/if}}>{{/if}} <span>{{name}}</span></label>
+      {{/each}}</div>{{/if}}
+
+      {{#each tables}}
+        <h3>{{title}}</h3>
+        {{#if rows.length}}
+        <table class="trgsl-table"><thead><tr>{{#each columns}}<th>{{this}}</th>{{/each}}<th></th></tr></thead>
+          <tbody>{{#each rows}}<tr class="{{#if bad}}bad{{/if}}" {{#if tip}}data-tooltip="{{tip}}"{{/if}}>{{#each cells}}<td>{{this}}</td>{{/each}}
+            <td class="trgsl-ops">{{#each ops}}<a data-action="row" data-op="{{op}}" data-id="{{id}}" data-tooltip="{{label}}" aria-label="{{label}}" class="{{#if on}}on{{/if}}"><i class="fa-solid {{icon}}" inert></i></a>{{/each}}</td></tr>{{/each}}</tbody></table>
+        {{else}}<p class="trgsl-muted">{{empty}}</p>{{/if}}
+      {{/each}}
+      {{#if note}}<p class="trgsl-note">{{note}}</p>{{/if}}
+    </section>
+  </div>
+</div>

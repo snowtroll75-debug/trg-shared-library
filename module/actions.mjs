@@ -11,6 +11,8 @@ import { openPublishDialog } from "./publish-dialog.mjs";
 import { getSetting } from "./settings.mjs";
 import { redact } from "./log.mjs";
 import { ACTION_ICONS, actionsFor as pureActionsFor } from "./links.mjs";
+import { diffDocuments, describeSummary } from "./diff.mjs";
+import { remoteView, allowed, importRevision, afterLibraryChange, toggleFavourite, favourites, copyState, packLabel } from "./local.mjs";
 export { ACTION_ICONS };
 
 const { DialogV2 } = foundry.applications.api;
@@ -74,13 +76,12 @@ export const ACTIONS = {
     return report(`${L("menu.validate")}: ${doc.name}`, html);
   },
 
+  /** Revisions of an entry: what changed in each, import any of them, compare, or restore one as a new revision. */
   async history(doc) {
     const shared = isSharedPackDoc(doc) ? doc : await sharedDocument(linkOf(doc));
     const e = entryOf(shared);
     if (!e) return ui.notifications.warn(L("action.notLocal"));
-    const mine = linkOf(doc)?.revision;
-    const rows = [...(e.revisions ?? [])].reverse().map((r) => ({ cells: [esc(r.version), esc(String(r.revision)) + (mine === r.revision ? ` <em>${esc(L("action.yours"))}</em>` : ""), esc(new Date(r.date).toLocaleString()), esc(r.by), esc(r.notes || "–")] }));
-    return report(`${L("menu.history")}: ${shared.name}`, `<p>${esc(L("action.historyIntro", { author: e.authorName ?? e.author, n: rows.length }))}</p>${table([L("action.col.version"), L("action.col.revision"), L("action.col.date"), L("action.col.by"), L("action.col.notes")], rows)}`, { width: 720 });
+    return showHistory({ id: e.id, name: shared.name, revisions: e.revisions ?? [], authorName: e.authorName ?? e.author, owner: e.owner ?? e.author, yours: linkOf(doc)?.revision ?? null });
   },
 
   /** Field-by-field differences between this document (as it would be published) and the shared version. */
@@ -88,18 +89,25 @@ export const ACTIONS = {
     const link = linkOf(doc); const shared = await sharedDocument(link);
     if (!shared) return ui.notifications.warn(L("action.notLocal"));
     const e = entryOf(shared);
-    const mine = sanitise(Object.assign(doc.toObject(), { _id: doc.id }), { documentType: doc.documentName, keepFlagScopes: [...environment().modules.values()].filter((m) => m.active && m.trg).map((m) => m.id), gmNotes: getSetting("includeGmNotes"), self: { pack: link.pack, id: link.id }, live: liveState(doc) }).document;
-    const theirs = clone(shared.toObject()); delete theirs._id; delete theirs.ownership; delete theirs.folder; delete theirs.sort; if (theirs.flags) delete theirs.flags[MODULE_ID];
-    localiseImages(mine, doc.documentName, new Set());
-    const flat = (o) => { const out = new Map(); const byId = (arr) => arr.every((x) => x && typeof x === "object" && x._id); const go = (v, p) => { if (Array.isArray(v)) { if (byId(v) && v.length) v.forEach((x) => go(x, `${p}[${x.name ?? x._id}]`)); else out.set(p, canonical(v)); } else if (v && typeof v === "object") { for (const k of Object.keys(v)) go(v[k], p ? `${p}.${k}` : k); } else out.set(p, v); }; go(o, ""); return out; };
-    const a = flat(mine); const b = flat(theirs); const diffs = [];
-    const skip = (k) => /(^|\.)(_stats|img|src|icon|ownership|folder|sort|_id)(\.|$)/.test(k) || /\.total$/.test(k);
-    for (const k of new Set([...a.keys(), ...b.keys()])) { if (skip(k)) continue; const x = a.get(k); const y = b.get(k); if (String(x ?? "") !== String(y ?? "")) diffs.push({ k, x, y }); }
-    const short = (v) => esc(String(v ?? "–").slice(0, 80));
-    const rows = diffs.slice(0, 150).map((d) => ({ cells: [`<span class="trgsl-path">${esc(d.k)}</span>`, short(d.x), short(d.y)] }));
-    const head = `<p>${esc(L("action.compareIntro", { name: shared.name, version: e.version, revision: e.revision, yours: link.revision ?? "?" }))}</p>`;
-    return report(`${L("menu.compare")}: ${doc.name}`, diffs.length ? `${head}<p>${esc(L("action.compareCount", { n: diffs.length }))}</p>${table([L("action.col.field"), L("action.col.yours"), L("action.col.shared")], rows)}` : `${head}<p class="trgsl-ok">${esc(L("action.compareSame"))}</p>`, { width: 820 });
+    const theirs = clone(shared.toObject()); delete theirs._id; if (theirs.flags) delete theirs.flags[MODULE_ID];
+    const { publishableForComparison } = await import("./local.mjs");
+    const diffs = diffDocuments(await publishableForComparison(doc, link), theirs); const state = await copyState(doc);
+    const head = `<p>${esc(L("action.compareIntro", { name: shared.name, version: e.version, revision: e.revision, yours: link.revision ?? "?" }))}</p><p><strong>${esc(L(`copy.${state.kind}`))}</strong>${state.behind ? ` · ${esc(L("copy.behind"))}` : ""}</p>`;
+    return report(`${L("menu.compare")}: ${doc.name}`, diffs.length ? `${head}<p>${esc(L("action.compareCount", { n: diffs.length }))}</p>${diffTable(diffs, L("action.col.yours"), L("action.col.shared"))}` : `${head}<p class="trgsl-ok">${esc(L("action.compareSame"))}</p>`, { width: 820 });
   },
+
+  propose: (doc) => openPublishDialog(doc, "propose"),
+  updateLocal: async (doc) => (await import("./merge-window.mjs")).openMergeWindow(doc, "updateLocal"),
+  resolve: async (doc) => (await import("./merge-window.mjs")).openMergeWindow(doc, "conflict"),
+
+  /** Import Local Copy: an independent document in this world, which later revisions never change. */
+  async import(doc) {
+    const e = entryOf(doc); if (!e) return null;
+    const made = await game.collections.get(doc.documentName).importFromCompendium(game.packs.get(doc.pack), doc.id, {}, { keepId: false });
+    ui.notifications.info(L("action.imported", { name: made.name }));
+    return made;
+  },
+  async favourite(doc) { const e = entryOf(doc); if (!e) return; const on = await toggleFavourite(e.id); ui.notifications.info(L(on ? "action.favouriteOn" : "action.favouriteOff", { name: doc.name })); },
 
   async disconnect(doc) {
     const yes = await DialogV2.confirm({ window: { title: L("menu.disconnect") }, classes: ["trgsl", "trgsl-dialog"], content: `<p>${esc(L("action.disconnectAsk", { name: doc.name }))}</p>`, rejectClose: false });
@@ -110,6 +118,129 @@ export const ACTIONS = {
 
   async syncEntry(doc) { const e = entryOf(doc); if (e?.id) await runSync({ filter: { ids: [e.id] }, includeHeld: true }); }
 };
+
+const short = (v) => esc(String(v ?? "–").slice(0, 90));
+const diffTable = (diffs, left, right) => table([L("action.col.field"), left, right], diffs.slice(0, 150).map((d) => ({ cells: [`<span class="trgsl-path">${esc(d.label)}</span>`, short(d.a), short(d.b)] })));
+
+/** The history window for an entry. Works from the revisions stored with the shared compendium entry or the index. */
+export async function showHistory({ id, name, revisions, authorName, owner, yours = null }) {
+  const list = [...revisions].reverse(); const latest = list[0]?.revision;
+  const rows = list.map((r) => ({ cells: [esc(r.version), esc(String(r.revision)) + (yours === r.revision ? ` <em>${esc(L("action.yours"))}</em>` : ""), esc(new Date(r.date).toLocaleString()), esc(r.by) + (r.approvedBy ? ` <em>(${esc(L("action.approvedBy", { name: r.approvedBy }))})</em>` : ""), esc(r.notes || "–") + (describeSummary(r.changes) ? `<br><em class="trgsl-muted">${esc(describeSummary(r.changes))}</em>` : "")] }));
+  const select = `<div class="form-group"><label>${esc(L("history.pick"))}</label><select name="revision">${list.map((r) => `<option value="${r.revision}">${esc(L("history.option", { revision: r.revision, version: r.version }))}</option>`).join("")}</select></div>`;
+  await remoteView(); const mayRestore = allowed("restoreRevision", { owner });
+  const read = (event, button) => Number(new foundry.applications.ux.FormDataExtended(button.form).object.revision);
+  const buttons = [{ action: "import", label: L("history.import"), icon: "fa-solid fa-file-import", callback: read }, { action: "compare", label: L("history.compare"), icon: "fa-solid fa-code-compare", callback: read }];
+  if (mayRestore) buttons.push({ action: "restore", label: L("history.restore"), icon: "fa-solid fa-clock-rotate-left", callback: read });
+  buttons.push({ action: "close", label: L("action.close"), default: true, callback: () => null });
+  let chosen = null;
+  const action = await DialogV2.wait({ window: { title: `${L("menu.history")}: ${name}`, icon: "fa-solid fa-clock-rotate-left" }, classes: ["trgsl", "trgsl-dialog"], position: { width: 780 }, rejectClose: false,
+    content: `<div class="trgsl-report"><p>${esc(L("action.historyIntro", { author: authorName, n: rows.length }))}</p>${table([L("action.col.version"), L("action.col.revision"), L("action.col.date"), L("action.col.by"), L("action.col.notes")], rows)}</div>${select}`,
+    buttons: buttons.map((b) => ({ ...b, callback: (event, button) => { chosen = b.callback(event, button); return b.action; } })) });
+  if (!action || action === "close" || !chosen) return null;
+  const s = services();
+  try {
+    if (action === "import") { const made = await importRevision(id, chosen); ui.notifications.info(L("history.imported", { name: made.name, revision: chosen })); return made; }
+    if (action === "compare") {
+      const [old, now] = await Promise.all([s.publisher.revision(id, chosen), s.publisher.revision(id, null)]);
+      const diffs = diffDocuments(old.document, now.document);
+      return report(`${L("history.compare")}: ${name}`, `<p>${esc(L("history.compareIntro", { a: chosen, b: now.revision }))}</p>${diffs.length ? diffTable(diffs, L("history.colOld", { revision: chosen }), L("history.colNow", { revision: now.revision })) : `<p class="trgsl-ok">${esc(L("action.compareSame"))}</p>`}`, { width: 820 });
+    }
+    if (action === "restore") {
+      if (chosen === latest) return ui.notifications.warn(L("history.isCurrent"));
+      const yes = await DialogV2.confirm({ window: { title: L("history.restore") }, classes: ["trgsl", "trgsl-dialog"], content: `<p>${esc(L("history.restoreAsk", { name, revision: chosen }))}</p>`, rejectClose: false });
+      if (!yes) return null;
+      const out = await s.publisher.restoreRevision(id, chosen); await afterLibraryChange([id]);
+      return ui.notifications.info(L("history.restored", { name, revision: chosen, now: out.entry.revision }));
+    }
+  } catch (error) { return report(L("menu.history"), `<p class="trgsl-bad">${esc(redact(error.message))} ${esc(error.recovery ?? "")}</p>`); }
+  return null;
+}
+
+/** Run a library operation chosen in the dashboard, show what happened, and refresh. */
+async function operate(title, fn, ids = null) {
+  try { const out = await fn(services().publisher); await afterLibraryChange(ids); return out; }
+  catch (error) { await report(title, `<p class="trgsl-bad">${esc(redact(error.message))} ${esc(error.recovery ?? "")}</p><p>${esc(L("bulk.nothing"))}</p>`); return null; }
+}
+const ask = (title, content, buttons) => DialogV2.wait({ window: { title, icon: "fa-solid fa-book-atlas" }, classes: ["trgsl", "trgsl-dialog"], position: { width: 520 }, content, buttons, rejectClose: false });
+const formOf = (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object;
+
+/** Archive an entry, after showing what depends on it. Campaign copies are never touched. */
+export async function archiveEntry(id) {
+  const v = await remoteView({ force: true }); const row = v.index.entries?.[id]; if (!row) return null;
+  const { dependentsOf } = await import("./publish.mjs"); const deps = dependentsOf(v.index, id);
+  const others = Object.entries(v.index.entries).filter(([k, r]) => k !== id && r.status !== "archived" && r.documentType === row.documentType).map(([k, r]) => `<option value="${k}">${esc(r.name)} (${esc(r.version)})</option>`).join("");
+  const warn = deps.length ? `<ul class="trgsl-warnings">${deps.map((d) => `<li><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(L(`archive.dep.${d.why}`, { name: d.name }))}</li>`).join("")}</ul>` : `<p class="trgsl-ok">${esc(L("archive.noDeps"))}</p>`;
+  const data = await ask(`${L("archive.title")}: ${row.name}`, `<p>${esc(L("archive.intro", { name: row.name }))}</p>${warn}<div class="form-group"><label>${esc(L("archive.reason"))}</label><input type="text" name="reason" autocomplete="off"></div><div class="form-group"><label>${esc(L("archive.replacement"))}</label><select name="replacement"><option value="">${esc(L("archive.none"))}</option>${others}</select></div>`,
+    [{ action: "archive", label: L("archive.button"), icon: "fa-solid fa-box-archive", callback: formOf }, { action: "cancel", label: L("publish.cancel"), default: true, callback: () => null }]);
+  if (!data || data === "cancel" || typeof data !== "object") return null;
+  const out = await operate(L("archive.title"), (p) => p.archive(id, { reason: data.reason, replacement: data.replacement || null }));
+  if (out) ui.notifications.info(L("archive.done", { name: row.name }));
+  return out;
+}
+export async function restoreArchivedEntry(id, name) {
+  const out = await operate(L("archive.restoreTitle"), (p) => p.restoreArchived(id), [id]);
+  if (out) ui.notifications.info(L("archive.restored", { name }));
+  return out;
+}
+export async function deprecateEntry(id) {
+  const v = await remoteView({ force: true }); const row = v.index.entries?.[id]; if (!row) return null;
+  if (row.status === "deprecated") { const out = await operate(L("deprecate.title"), (p) => p.deprecate(id, { undo: true }), [id]); if (out) ui.notifications.info(L("deprecate.undone", { name: row.name })); return out; }
+  const others = Object.entries(v.index.entries).filter(([k, r]) => k !== id && r.status !== "archived" && r.documentType === row.documentType).map(([k, r]) => `<option value="${k}">${esc(r.name)} (${esc(r.version)})</option>`).join("");
+  const data = await ask(`${L("deprecate.title")}: ${row.name}`, `<p>${esc(L("deprecate.intro", { name: row.name }))}</p><div class="form-group"><label>${esc(L("archive.replacement"))}</label><select name="replacement"><option value="">${esc(L("archive.none"))}</option>${others}</select></div><div class="form-group"><label>${esc(L("archive.reason"))}</label><input type="text" name="reason" autocomplete="off"></div>`,
+    [{ action: "ok", label: L("deprecate.button"), icon: "fa-solid fa-ban", callback: formOf }, { action: "cancel", label: L("publish.cancel"), default: true, callback: () => null }]);
+  if (!data || typeof data !== "object") return null;
+  const out = await operate(L("deprecate.title"), (p) => p.deprecate(id, { replacement: data.replacement || null, reason: data.reason }), [id]);
+  if (out) ui.notifications.info(L("deprecate.done", { name: row.name }));
+  return out;
+}
+/** Permanent deletion: administrators only, and only after typing the entry's name. */
+export async function deleteEntryForever(id) {
+  const v = await remoteView({ force: true }); const row = v.index.entries?.[id]; if (!row) return null;
+  const { dependentsOf } = await import("./publish.mjs"); const deps = dependentsOf(v.index, id);
+  const warn = deps.length ? `<ul class="trgsl-warnings">${deps.map((d) => `<li><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(L(`archive.dep.${d.why}`, { name: d.name }))}</li>`).join("")}</ul>` : "";
+  const data = await ask(`${L("delete.title")}: ${row.name}`, `<p class="trgsl-bad"><strong>${esc(L("delete.intro", { name: row.name }))}</strong></p>${warn}<p>${esc(L("delete.type"))}</p><input type="text" name="confirm" autocomplete="off">`,
+    [{ action: "delete", label: L("delete.button"), icon: "fa-solid fa-trash", callback: formOf }, { action: "cancel", label: L("publish.cancel"), default: true, callback: () => null }]);
+  if (!data || typeof data !== "object") return null;
+  if (String(data.confirm ?? "").trim() !== row.name) { ui.notifications.warn(L("delete.mismatch")); return null; }
+  const out = await operate(L("delete.title"), (p) => p.deleteForever(id));
+  if (out) ui.notifications.info(L("delete.done", { name: row.name }));
+  return out;
+}
+
+/** Review a proposal: what it changes, then approve, reject (with a reason) or, for its author, withdraw. */
+export async function reviewProposal(header) {
+  const s = services(); const v = await remoteView();
+  let full; let current;
+  try { full = await s.publisher.proposal(header.entry, header.id); current = await s.publisher.revision(header.entry, null).catch(() => null); }
+  catch (error) { return report(L("proposal.title"), `<p class="trgsl-bad">${esc(redact(error.message))}</p>`); }
+  const diffs = current ? diffDocuments(current.document, full.proposed.document) : [];
+  const row = v.index.entries?.[header.entry]; const mine = String(full.by).toLowerCase() === v.me; const pending = full.status === "pending";
+  const mayDecide = pending && !mine && allowed("decideProposal", row); const outdated = current && current.revision !== full.baseRevision;
+  const body = `<div class="trgsl-report"><p>${esc(L("proposal.intro", { by: full.byName ?? full.by, date: new Date(full.date).toLocaleString(), base: full.baseRevision, status: L(`proposal.status.${full.status}`) }))}</p>${full.notes ? `<p><strong>${esc(L("action.col.notes"))}:</strong> ${esc(full.notes)}</p>` : ""}${full.reason ? `<p><strong>${esc(L("proposal.reason"))}:</strong> ${esc(full.reason)}</p>` : ""}${outdated && pending ? `<p class="trgsl-bad">${esc(L("proposal.outdated", { now: current.revision }))}</p>` : ""}${diffs.length ? diffTable(diffs, L("proposal.colNow"), L("proposal.colProposed")) : `<p>${esc(L("proposal.noDiff"))}</p>`}</div>${mayDecide ? `<div class="form-group"><label>${esc(L("proposal.reason"))}</label><input type="text" name="reason" autocomplete="off"></div>` : ""}`;
+  const buttons = [];
+  if (mayDecide && !outdated) buttons.push({ action: "approved", label: L("proposal.approve"), icon: "fa-solid fa-check", callback: formOf });
+  if (mayDecide) buttons.push({ action: "rejected", label: L("proposal.reject"), icon: "fa-solid fa-xmark", callback: formOf });
+  if (pending && mine) buttons.push({ action: "withdrawn", label: L("proposal.withdraw"), icon: "fa-solid fa-rotate-left", callback: formOf });
+  buttons.push({ action: "close", label: L("action.close"), default: true, callback: () => null });
+  let form = null;
+  const decision = await DialogV2.wait({ window: { title: `${L("proposal.title")}: ${full.name}`, icon: "fa-solid fa-paper-plane" }, classes: ["trgsl", "trgsl-dialog"], position: { width: 820 }, content: body, rejectClose: false, buttons: buttons.map((b) => ({ ...b, callback: (e, btn) => { form = b.callback(e, btn); return b.action; } })) });
+  if (!decision || decision === "close") return null;
+  const out = await operate(L("proposal.title"), (p) => p.decideProposal(header.entry, header.id, { decision, reason: form?.reason ?? "" }), decision === "approved" ? [header.entry] : null);
+  if (out) ui.notifications.info(L(`proposal.done.${decision}`, { name: full.name }));
+  return out;
+}
+
+/** Add a contributor or change a role. The account must also be a collaborator on the repository at GitHub to reach it at all. */
+export async function editContributor(existing = null) {
+  const roles = ["viewer", "contributor", "editor", "administrator"];
+  const data = await ask(L(existing ? "contributor.edit" : "contributor.add"), `<p>${esc(L("contributor.intro"))}</p><div class="form-group"><label>${esc(L("contributor.login"))}</label><input type="text" name="login" value="${esc(existing?.login ?? "")}" ${existing ? "readonly" : ""} autocomplete="off"></div><div class="form-group"><label>${esc(L("contributor.name"))}</label><input type="text" name="name" value="${esc(existing?.name ?? "")}" autocomplete="off"></div><div class="form-group"><label>${esc(L("contributor.role"))}</label><select name="role">${roles.map((r) => `<option value="${r}" ${r === (existing?.role ?? "contributor") ? "selected" : ""}>${esc(L(`role.${r}`))} — ${esc(L(`role.does.${r}`))}</option>`).join("")}</select></div><div class="form-group"><label>${esc(L("contributor.active"))}</label><input type="checkbox" name="active" ${existing?.active === false ? "" : "checked"}></div>`,
+    [{ action: "save", label: L("contributor.save"), icon: "fa-solid fa-user-check", default: true, callback: formOf }, { action: "cancel", label: L("publish.cancel"), callback: () => null }]);
+  if (!data || typeof data !== "object") return null;
+  const out = await operate(L("contributor.edit"), (p) => p.setContributor({ login: data.login, name: data.name, role: data.role, active: data.active }));
+  if (out) ui.notifications.info(L("contributor.saved", { login: out.contributor.login, role: L(`role.${out.contributor.role}`) }));
+  return out;
+}
+export { favourites, packLabel };
 
 export const runAction = (key, doc) => Promise.resolve(ACTIONS[key]?.(doc)).catch((error) => { console.error(error); ui.notifications.error(redact(error.message)); });
 

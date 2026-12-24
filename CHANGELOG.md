@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (Stage 3: ownership, revisions and the dashboard; passed live on one installation, not released)
+- **Roles**: Administrator, Editor, Contributor, Viewer, kept in the library itself (`contributors/`). The Gamesmaster who initialised the library is its administrator; anyone else is a Viewer until an administrator adds them. The module refuses what a role may not do.
+- **Guard workflow** for the data repository (`data-repo-template/.github`): judges every push by the same rules file the module uses and undoes a push that breaks them, in a new commit, with a record. Not yet installed in the data repository.
+- **Revisions are kept**: every update stores the revision it replaces. Version history shows what changed in each; any stored revision can be imported, compared with the current one, or restored as a new revision.
+- **Conflicts**: a change based on an older revision is stopped before anything is uploaded and shown original / yours / library's side by side, with Keep Remote Version, Retain Local Changes, Merge Compatible Changes, individual choices, Publish as Variant and Submit Proposed Update. Embedded items, lists and pictures are never merged without a decision.
+- **Local copies**: a document is shown as a Local Campaign Copy, a Locally Modified Copy, your published source or your variant. **Update Local Copy** previews the changes, writes a backup, keeps current hit points and other play state, and leaves unchanged items untouched.
+- **Proposals**: Propose Update for someone else's entry; its owner or an editor approves (a new revision credited to the proposer) or rejects with a reason; the proposer may withdraw. Gamesmasters are told once about proposals waiting for them and decisions on their own.
+- **Archive, restore, deprecate with a replacement, permanent deletion** (administrators, after typing the name). Entries that depend on one being removed are listed first. Campaign copies are never touched.
+- **Dashboard**: one window with fourteen areas (Dashboard, Browse Library, My Contributions, Recent Additions, Favourites, Updates, Pending Publications, Proposals, Conflicts, Dependencies, History, Contributors, Diagnostics, Settings). It replaces the Stage 2 library window.
+- Fixed in live testing: Update Local Copy wiped every flag on the document, the link included (a "replace" option was being reused by the system's own follow-up update); the author's own picture path was reported as a change; the dashboard showed the library as it was before this client's last publication.
+
 ## 0.2.0 (Stage 2: publishing and synchronisation; accepted in the Test world on one installation, not released)
 - **Publish to Shared Library** from the right-click menu of actors, items, journals and roll tables (world documents and compendium entries), from sheet headers, and for whole folders in one go.
 - Publishing window: category, author, version, level, Effective Level, Design Points, traits, source, tags, description, change notes; what to include (portrait, token, icons, embedded items, Active Effects, spells, abilities, linked documents, GM notes, dependency list); a preview of every file to be uploaded; warnings for missing dependencies, broken links, same-name entries and private details. Publish, Save Draft, Cancel.

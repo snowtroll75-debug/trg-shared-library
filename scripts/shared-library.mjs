@@ -40,11 +40,11 @@ async function openWizard() {
 }
 
 /** The library's window once the world is set up; the wizard until then. */
-async function openMain() {
+async function openMain(area = null) {
   if (!game.user?.isGM) return null;
   if (!getSetting("setupComplete")) return openWizard();
-  const { openLibraryWindow } = await import("../module/library-window.mjs");
-  return openLibraryWindow();
+  const { openDashboard } = await import("../module/dashboard.mjs");
+  return openDashboard(typeof area === "string" ? area : null);
 }
 
 /** Stepwise world-data migrations. Each step is idempotent and touches only this module's own settings. */
@@ -82,6 +82,10 @@ Hooks.once("ready", async () => {
     /** Open the publishing window for a document. */
     publish: async (document, mode = "new") => (await import("../module/publish-dialog.mjs")).openPublishDialog(document, mode),
     pending: () => flows.services().queue.list(),
+    /** This account's role in the library, read from the library itself. */
+    role: async () => (await (await import("../module/local.mjs")).remoteView({ force: true })).role,
+    /** Open the comparison window for a linked world document: "updateLocal" or "conflict". */
+    compare: async (document, mode = "updateLocal") => (await import("../module/merge-window.mjs")).openMergeWindow(document, mode),
     linkOf: flows.linkOf, entryOf: flows.entryOf,
     diagnostics: () => ({ version: game.modules.get(MODULE_ID).version, session: library().auth.session(), requests: library().github.requests, rate: { ...library().github.rate }, queue: flows.services().queue.list().length, lastSync: (getSetting("syncHistory") ?? [])[0] ?? null, log: log.history() })
   });
