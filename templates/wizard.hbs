@@ -1,0 +1,133 @@
+<div class="trgsl-wizard-body">
+  <ol class="trgsl-steps" aria-label="{{localize 'TRGSL.wizard.progress'}}">
+    {{#each steps}}
+    <li class="{{#if current}}current{{/if}} {{#if done}}done{{/if}}" data-action="goto" data-index="{{index}}" data-tooltip="{{localize (concat 'TRGSL.wizard.step.' key)}}">{{number}}</li>
+    {{/each}}
+  </ol>
+
+  <section class="trgsl-step" data-step="{{key}}">
+    <h2>{{localize (concat 'TRGSL.wizard.step.' key)}}</h2>
+
+    {{#if is.welcome}}
+      <p>{{localize 'TRGSL.wizard.welcome.intro'}}</p>
+      <ul>
+        <li>{{localize 'TRGSL.wizard.welcome.need1'}}</li>
+        <li>{{localize 'TRGSL.wizard.welcome.need2'}}</li>
+        <li>{{localize 'TRGSL.wizard.welcome.need3'}}</li>
+      </ul>
+      <p class="trgsl-note">{{localize 'TRGSL.wizard.welcome.safe'}}</p>
+    {{/if}}
+
+    {{#if is.repository}}
+      <p>{{localize 'TRGSL.wizard.repository.intro'}}</p>
+      <div class="form-group"><label>{{localize 'TRGSL.wizard.repository.owner'}}</label><input type="text" name="repoOwner" value="{{repo.owner}}" placeholder="snowtroll75-debug" autocomplete="off"></div>
+      <div class="form-group"><label>{{localize 'TRGSL.wizard.repository.name'}}</label><input type="text" name="repoName" value="{{repo.name}}" placeholder="trg-shared-library-data" autocomplete="off"></div>
+      <div class="form-group"><label>{{localize 'TRGSL.wizard.repository.branch'}}</label><input type="text" name="repoBranch" value="{{repo.branch}}" placeholder="main" autocomplete="off"></div>
+      <h3>{{localize 'TRGSL.wizard.repository.signInHeading'}}</h3>
+      <p>{{localize 'TRGSL.wizard.repository.signInIntro'}}</p>
+      <div class="form-group"><label>{{localize 'TRGSL.wizard.repository.relay'}}</label><input type="url" name="relayUrl" value="{{repo.relayUrl}}" placeholder="https://…/relay.php" autocomplete="off"></div>
+      <div class="form-group"><label>{{localize 'TRGSL.wizard.repository.clientId'}}</label><input type="text" name="clientId" value="{{repo.clientId}}" placeholder="Iv23…" autocomplete="off"></div>
+      <p class="trgsl-note">{{localize 'TRGSL.wizard.repository.notSecret'}}</p>
+    {{/if}}
+
+    {{#if is.signIn}}
+      {{#if signedIn}}
+        <p class="trgsl-ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.wizard.signIn.done'}} <strong>{{session.login}}</strong></p>
+        <button type="button" data-action="signOut">{{localize 'TRGSL.wizard.signIn.signOut'}}</button>
+      {{else if flow}}
+        <p>{{localize 'TRGSL.wizard.signIn.step1'}} <a href="{{flow.verificationUri}}" target="_blank" rel="noopener">{{flow.verificationUri}}</a></p>
+        <p>{{localize 'TRGSL.wizard.signIn.step2'}}</p>
+        <p class="trgsl-code"><span>{{flow.userCode}}</span> <button type="button" data-action="copyCode" data-tooltip="{{localize 'TRGSL.wizard.signIn.copy'}}"><i class="fa-solid fa-copy" inert></i></button></p>
+        <p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.wizard.signIn.waiting'}}</p>
+        <button type="button" data-action="cancelSignIn">{{localize 'TRGSL.wizard.cancel'}}</button>
+      {{else}}
+        {{#if repo.relayUrl}}
+          <p>{{localize 'TRGSL.wizard.signIn.intro'}}</p>
+          <button type="button" class="trgsl-primary" data-action="beginSignIn"><i class="fa-brands fa-github" inert></i> {{localize 'TRGSL.wizard.signIn.begin'}}</button>
+        {{else}}
+          <p>{{localize 'TRGSL.wizard.signIn.noRelay'}}</p>
+        {{/if}}
+        <details {{#unless repo.relayUrl}}open{{/unless}}>
+          <summary>{{localize 'TRGSL.wizard.signIn.tokenHeading'}}</summary>
+          <p>{{localize 'TRGSL.wizard.signIn.tokenIntro'}}</p>
+          <div class="form-group"><label>{{localize 'TRGSL.wizard.signIn.token'}}</label><input type="password" name="pastedToken" autocomplete="off" spellcheck="false"></div>
+          <button type="button" data-action="useToken">{{localize 'TRGSL.wizard.signIn.useToken'}}</button>
+        </details>
+      {{/if}}
+      {{#if signInError}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{signInError.text}} {{signInError.recovery}}</p>{{/if}}
+      <p class="trgsl-note">{{localize 'TRGSL.wizard.signIn.where'}}</p>
+    {{/if}}
+
+    {{#if is.test}}
+      <p>{{localize 'TRGSL.wizard.test.intro'}}</p>
+      <button type="button" class="trgsl-primary" data-action="runTest" {{#if busy}}disabled{{/if}}>{{localize 'TRGSL.wizard.test.run'}}</button>
+      {{#if test}}
+        <ul class="trgsl-checks">
+          {{#each test.steps}}<li class="{{#if ok}}ok{{else}}bad{{/if}}"><i class="fa-solid {{#if ok}}fa-circle-check{{else}}fa-circle-xmark{{/if}}" inert></i> <strong>{{label}}</strong>: {{detail}} {{#if recovery}}<em>{{recovery}}</em>{{/if}}</li>{{/each}}
+        </ul>
+        {{#if test.empty}}<p class="trgsl-note">{{localize 'TRGSL.wizard.test.empty'}}</p>{{/if}}
+      {{/if}}
+    {{/if}}
+
+    {{#if is.contributor}}
+      <p>{{localize 'TRGSL.wizard.contributor.intro'}}</p>
+      <div class="form-group"><label>{{localize 'TRGSL.wizard.contributor.account'}}</label><input type="text" value="{{session.login}}" disabled></div>
+      <div class="form-group"><label>{{localize 'TRGSL.wizard.contributor.name'}}</label><input type="text" name="contributorName" value="{{contributorName}}" maxlength="80"></div>
+    {{/if}}
+
+    {{#if is.compatibility}}
+      {{#if compatibility.ok}}<p class="trgsl-ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.wizard.compatibility.ok'}}</p>
+      {{else}}{{#each compatibility.problems}}<p class="trgsl-bad"><i class="fa-solid fa-circle-xmark" inert></i> {{text}}</p>{{/each}}{{/if}}
+      <h3>{{localize 'TRGSL.wizard.compatibility.modules'}}</h3>
+      <table class="trgsl-table">
+        <thead><tr><th>{{localize 'TRGSL.wizard.compatibility.book'}}</th><th>{{localize 'TRGSL.wizard.compatibility.version'}}</th><th>{{localize 'TRGSL.wizard.compatibility.state'}}</th></tr></thead>
+        <tbody>{{#each sourcebooks}}<tr><td>{{title}}</td><td>{{#if version}}{{version}}{{else}}–{{/if}}</td><td>{{#if active}}{{localize 'TRGSL.wizard.compatibility.active'}}{{else if installed}}{{localize 'TRGSL.wizard.compatibility.inactive'}}{{else}}{{localize 'TRGSL.wizard.compatibility.absent'}}{{/if}}</td></tr>{{/each}}</tbody>
+      </table>
+      <p class="trgsl-note">{{localize 'TRGSL.wizard.compatibility.note'}}</p>
+    {{/if}}
+
+    {{#if is.packs}}
+      <p>{{localize 'TRGSL.wizard.packs.intro'}}</p>
+      <p><strong>{{packs.present}}</strong> / {{packs.total}} {{localize 'TRGSL.wizard.packs.ready'}}</p>
+      {{#if packs.missing}}<button type="button" class="trgsl-primary" data-action="preparePacks" {{#if busy}}disabled{{/if}}>{{localize 'TRGSL.wizard.packs.prepare'}}</button>
+      {{else}}<p class="trgsl-ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.wizard.packs.done'}}</p>{{/if}}
+      {{#each packs.mismatched}}<p class="trgsl-bad">{{spec.label}}: {{localize 'TRGSL.wizard.packs.mismatch'}} ({{actual}})</p>{{/each}}
+      <p class="trgsl-note">{{localize 'TRGSL.wizard.packs.note'}}</p>
+    {{/if}}
+
+    {{#if is.preferences}}
+      <p>{{localize 'TRGSL.wizard.preferences.intro'}}</p>
+      {{#each preferences}}<div class="form-group"><label>{{localize label}}</label><input type="checkbox" name="{{key}}" {{#if value}}checked{{/if}}><p class="hint">{{localize hint}}</p></div>{{/each}}
+      <div class="form-group"><label>{{localize 'TRGSL.setting.syncMinutes.name'}}</label><input type="number" name="syncMinutes" value="{{syncMinutes}}" min="5" max="240" step="5"></div>
+    {{/if}}
+
+    {{#if is.firstSync}}
+      <p>{{localize 'TRGSL.wizard.firstSync.intro'}}</p>
+      <button type="button" class="trgsl-primary" data-action="firstSync" {{#if busy}}disabled{{/if}}>{{localize 'TRGSL.wizard.firstSync.run'}}</button>
+      {{#if sync}}{{#if sync.ok}}
+        <ul class="trgsl-checks">
+          <li class="ok"><i class="fa-solid fa-circle-check" inert></i> {{#if sync.initialised}}{{localize 'TRGSL.wizard.firstSync.initialised'}} {{sync.schema}}{{else}}{{localize 'TRGSL.wizard.firstSync.notInitialised'}}{{/if}}</li>
+          <li class="ok"><i class="fa-solid fa-circle-check" inert></i> {{sync.documents}} {{localize 'TRGSL.wizard.firstSync.documents'}}, {{sync.assets}} {{localize 'TRGSL.wizard.firstSync.assets'}}</li>
+        </ul>
+      {{else}}<p class="trgsl-bad">{{sync.text}} {{sync.recovery}}</p>{{/if}}{{/if}}
+    {{/if}}
+
+    {{#if is.summary}}
+      <ul class="trgsl-checks">
+        <li class="ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.wizard.summary.repo'}} {{repo.owner}}/{{repo.name}}</li>
+        <li class="{{#if signedIn}}ok{{else}}bad{{/if}}"><i class="fa-solid {{#if signedIn}}fa-circle-check{{else}}fa-circle-xmark{{/if}}" inert></i> {{localize 'TRGSL.wizard.summary.account'}} {{session.login}}</li>
+        <li class="ok"><i class="fa-solid fa-circle-check" inert></i> {{packs.present}} / {{packs.total}} {{localize 'TRGSL.wizard.packs.ready'}}</li>
+        <li class="ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.wizard.summary.world'}} {{world}}</li>
+      </ul>
+      <p>{{localize 'TRGSL.wizard.summary.next'}}</p>
+    {{/if}}
+
+    {{#if error}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{error}}</p>{{/if}}
+  </section>
+
+  <footer class="trgsl-footer">
+    <button type="button" data-action="back" {{#if first}}disabled{{/if}}>{{localize 'TRGSL.wizard.back'}}</button>
+    {{#if last}}<button type="button" class="trgsl-primary" data-action="finish">{{localize 'TRGSL.wizard.finish'}}</button>
+    {{else}}<button type="button" class="trgsl-primary" data-action="next">{{localize 'TRGSL.wizard.next'}}</button>{{/if}}
+  </footer>
+</div>

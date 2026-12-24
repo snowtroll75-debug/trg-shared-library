@@ -1,0 +1,10 @@
+{
+  "library": "TRG Prime – Shared Library",
+  "schemaVersion": 1,
+  "system": "trg-prime",
+  "layout": {
+    "actors": ["npcs", "creatures", "merchants", "templates"],
+    "items": ["weapons", "armour", "shields", "equipment", "consumables", "magical-items", "spells", "feats", "abilities", "backgrounds", "races", "heritages", "classes", "archetypes", "runes", "formulas"],
+    "other": ["journals", "tables", "assets", "contributors", "schemas", "archive"]
+  }
+}

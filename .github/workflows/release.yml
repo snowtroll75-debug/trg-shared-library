@@ -1,0 +1,37 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Read and check the manifest
+        id: m
+        run: |
+          VERSION=$(node -p "require('./module.json').version")
+          ID=$(node -p "require('./module.json').id")
+          DOWNLOAD=$(node -p "require('./module.json').download")
+          [ "$ID" = "trg-shared-library" ] || { echo "wrong id: $ID"; exit 1; }
+          case "$DOWNLOAD" in *"/v$VERSION/trg-shared-library.zip") ;; *) echo "download link does not name v$VERSION"; exit 1;; esac
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Skip if this version is already released
+        id: exists
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if gh release view "v${{ steps.m.outputs.version }}" >/dev/null 2>&1; then echo "Release already exists; nothing published."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Test
+        if: steps.exists.outputs.skip != 'true'
+        run: node --test tests/*.test.mjs
+      - name: Build and publish
+        if: steps.exists.outputs.skip != 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          node tools/build-zip.mjs
+          gh release create "v${{ steps.m.outputs.version }}" trg-shared-library.zip --title "TRG Prime – Shared Library ${{ steps.m.outputs.version }}" --notes "See CHANGELOG.md."
