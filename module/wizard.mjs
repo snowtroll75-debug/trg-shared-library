@@ -110,7 +110,7 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #beginSignIn() {
     const { auth, github } = library();
-    this.state.signInError = null;
+    this.state.signInError = null; this.state.error = null;
     try {
       const flow = await auth.beginDeviceFlow();
       const abort = new AbortController();
@@ -131,7 +131,7 @@ export class SetupWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #useToken() {
     const { auth, github } = library();
     const field = this.element.querySelector("input[name='pastedToken']");
-    this.state.signInError = null;
+    this.state.signInError = null; this.state.error = null;
     try {
       auth.acceptPastedToken(field?.value);
       if (field) field.value = "";

@@ -8,6 +8,7 @@ import { log, setDebugSource } from "../module/log.mjs";
 import { liveCompatibility, liveSourcebooks } from "../module/compat.mjs";
 
 let usable = false;
+let ready = false;
 
 const currentUserIsGM = () => {
   // `game.user` does not exist yet at init; the world data does.
@@ -45,13 +46,16 @@ async function migrate() {
 
 Hooks.once("ready", async () => {
   if (!game.user.isGM) return; // Players get no controls, no services and no network calls.
+  ready = true;
   const compatibility = liveCompatibility();
   if (!compatibility.ok) {
+    document.querySelector("[data-trgsl-open]")?.remove();
     for (const p of compatibility.problems) ui.notifications.error(`${MODULE_TITLE}: ${p.text}`, { permanent: true });
     log.error("not started:", compatibility.problems.map((p) => p.text).join(" "));
     return;
   }
   usable = true;
+  addSidebarButton();
   const { library, connectionStatus, loginCheck } = await import("../module/library.mjs");
   game.modules.get(MODULE_ID).api = Object.freeze({
     openSetup: openWizard,
@@ -66,18 +70,24 @@ Hooks.once("ready", async () => {
   if (getSetting("loginCheck")) loginCheck();
 });
 
-/** The library's button, in the sidebar's Settings tab beside the Codex's (GM only). */
-Hooks.on("renderSettings", (application, html) => {
-  if (!game.user?.isGM || !usable) return;
-  const element = html instanceof HTMLElement ? html : html?.[0];
-  if (!element || element.querySelector("[data-trgsl-open]")) return;
-  const section = element.querySelector("section.settings"); if (!section) return;
+/**
+ * The library's button, in the sidebar's Settings tab beside the Codex's (GM only).
+ * The sidebar is drawn before `ready`, so the button is added from both places: by the render hook
+ * whenever the tab is drawn, and once at `ready` for a tab that was drawn earlier.
+ */
+function addSidebarButton(root = document.querySelector("#settings")) {
+  if (!game.user?.isGM || !root || root.querySelector("[data-trgsl-open]")) return;
+  const section = root.querySelector("section.settings"); if (!section) return;
   const button = document.createElement("button");
   button.type = "button"; button.dataset.trgslOpen = "true";
   button.dataset.tooltip = game.i18n.localize("TRGSL.sidebar.tooltip");
   button.innerHTML = `<i class="fa-solid fa-book-atlas" inert></i> ${game.i18n.localize("TRGSL.sidebar.button")}`;
   button.addEventListener("click", () => openWizard());
   const first = section.querySelector("button"); if (first) first.before(button); else section.append(button);
+}
+Hooks.on("renderSettings", (application, html) => {
+  if (ready && !usable) return;
+  addSidebarButton(html instanceof HTMLElement ? html : html?.[0]);
 });
 
 /** Shared entries are read-only: an accidental edit to a shared compendium entry is refused, with the reason. */
