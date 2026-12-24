@@ -15,7 +15,7 @@ On GitHub, **New repository**, owner `snowtroll75-debug`:
 5. Tick **Enable Device Flow**.
 6. **Webhook**: untick **Active**.
 7. **Repository permissions** → **Contents**: **Read and write**. Leave everything else at No access (Metadata: Read-only is added for you).
-8. **Where can this GitHub App be installed?** → **Only on this account**.
+8. **Where can this GitHub App be installed?** → **Any account**. This matters: GitHub lets nobody but the owner sign in to an App set to "Only on this account", so your friend could not sign in. "Any account" gives nobody access to anything: a sign-in reaches only repositories where the App is installed *and* that person is a collaborator, which is `trg-shared-library-data` alone.
 9. **Create GitHub App**. On the next page copy the **Client ID** (it begins `Iv23`). It is not a secret. Do **not** generate a client secret or a private key: neither is used.
 10. Left menu → **Install App** → **Install** on your account → **Only select repositories** → `trg-shared-library-data` → **Install**.
 
