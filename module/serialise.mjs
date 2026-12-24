@@ -8,9 +8,12 @@ import { clone, getPath, setPath, walk } from "./ids.mjs";
 
 /** GM-only text, left out unless the author ticks "Include GM notes". */
 export const PRIVATE_FIELDS = Object.freeze(["system.gm.notes", "system.gm.treasure", "system.gm.faction", "system.gm.role", "system.details.notes"]);
-/** Item fields that record play, not design, with the value a fresh copy has. */
+/**
+ * Item fields that record play, not design, with the value a fresh copy has. A weapon's `loaded` is left as it
+ * is: official packs store it both ways (a sword is `false`), so it is not ours to normalise.
+ */
 export const ITEM_PLAY_STATE = Object.freeze({
-  weapon: { loaded: true, reloadProgress: 0, usedQuickLoadThisRound: false, attackedThisTurn: false },
+  weapon: { reloadProgress: 0, usedQuickLoadThisRound: false, attackedThisTurn: false },
   spell: { prepared: false, sustained: false },
   affliction: { incubating: true, currentStage: 0 }
 });
@@ -58,15 +61,17 @@ function cleanEmbedded(holder, keep, report, where, state) {
   }
 }
 
-function restoreActor(doc, report) {
+function restoreActor(doc, report, maxima = {}) {
   const r = doc.system?.resources; if (!r) return;
-  const set = (path, value, label) => { const now = getPath(doc, path); if (now !== undefined && now !== value) { setPath(doc, path, value); report.reset.push({ what: label, from: now, to: value }); } };
-  if (r.hp) { set("system.resources.hp.value", r.hp.max, "Hit points"); set("system.resources.hp.temp", 0, "Temporary hit points"); }
-  if (r.pp) set("system.resources.pp.value", r.pp.max, "Power points");
-  if (r.ap) set("system.resources.ap.value", r.ap.max, "Action points");
-  if (r.reactions) set("system.resources.reactions.value", r.reactions.max, "Reactions");
-  if (r.conviction && Number(r.conviction.max) > 0) set("system.resources.conviction.value", r.conviction.max, "Conviction");
+  const set = (path, value, label) => { const now = getPath(doc, path); if (now !== undefined && value !== undefined && value !== null && now !== value) { setPath(doc, path, value); report.reset.push({ what: label, from: now, to: value }); } };
+  // The maximum is the one the system calculates on the live actor where it is given: several are derived, and their stored value is 0.
+  const max = (key) => { const live = Number(maxima[key]); return Number.isFinite(live) && live > 0 ? live : r[key]?.max; };
+  if (r.hp) { set("system.resources.hp.value", max("hp"), "Hit points"); set("system.resources.hp.temp", 0, "Temporary hit points"); }
   if (r.pp && Number(r.pp.locked) > 0) set("system.resources.pp.locked", 0, "Locked power points");
+  if (r.pp) set("system.resources.pp.value", max("pp"), "Power points");
+  if (r.ap) set("system.resources.ap.value", max("ap"), "Action points");
+  if (r.reactions) set("system.resources.reactions.value", max("reactions"), "Reactions");
+  if (r.conviction && Number(max("conviction")) > 0) set("system.resources.conviction.value", max("conviction"), "Conviction");
 }
 
 function restoreItem(item, report) {
@@ -86,13 +91,13 @@ function restoreItem(item, report) {
  * @param {string[]} [o.keepFlagScopes]       further module flag scopes to keep (active TRG modules)
  * @param {(type:string,id:string)=>({pack:string,id:string}|null)} [o.sharedFor]  a world document's shared entry, if it has one
  * @param {{pack:string,id:string}} [o.self]  this document's own shared entry
+ * @param {{maxima?:object, hasPlayerOwner?:boolean}} [o.live]  what only the live document knows: calculated maximums, and whether a player owns it
  */
-export function sanitise(source, { documentType, state = "restored", gmNotes = false, effects = true, embeddedItems = true, keepFlagScopes: extra = [], sharedFor = () => null, self = null } = {}) {
+export function sanitise(source, { documentType, state = "restored", gmNotes = false, effects = true, embeddedItems = true, keepFlagScopes: extra = [], sharedFor = () => null, self = null, live = {} } = {}) {
   const doc = clone(source);
   const report = { reset: [], removedEffects: [], droppedFlags: new Set(), privateFields: [], privateKept: [], scripts: 0, worldLinks: [], remapped: [], compendiumLinks: [], itemsRemoved: 0, playerOwned: false, originalId: doc._id ?? null };
   const keep = keepFlagScopes(extra);
-  const owners = Object.entries(doc.ownership ?? {}).filter(([k, v]) => k !== "default" && Number(v) >= 3);
-  report.playerOwned = owners.length > 0;
+  report.playerOwned = typeof live.hasPlayerOwner === "boolean" ? live.hasPlayerOwner : Number(doc.ownership?.default ?? 0) >= 3;
   delete doc._id;
   cleanEmbedded(doc, keep, report, doc.name, state);
   if (!effects && Array.isArray(doc.effects)) doc.effects = [];
@@ -100,8 +105,8 @@ export function sanitise(source, { documentType, state = "restored", gmNotes = f
   if (documentType === "Actor") {
     if (!embeddedItems) { report.itemsRemoved = (doc.items ?? []).length; doc.items = []; }
     for (const item of doc.items ?? []) { cleanEmbedded(item, keep, report, item.name, state); if (!effects) item.effects = []; if (state === "restored") restoreItem(item, report); }
-    if (state === "restored") restoreActor(doc, report);
-    if (doc.prototypeToken) { cleanFlags(doc.prototypeToken, keep, report, "token"); delete doc.prototypeToken.randomImg; doc.prototypeToken.actorLink = doc.type === "character" ? Boolean(doc.prototypeToken.actorLink) : false; }
+    if (state === "restored") restoreActor(doc, report, live.maxima ?? {});
+    if (doc.prototypeToken) { cleanFlags(doc.prototypeToken, keep, report, "token"); doc.prototypeToken.actorLink = doc.type === "character" ? Boolean(doc.prototypeToken.actorLink) : false; }
   }
   if (documentType === "Item" && state === "restored") restoreItem(doc, report);
   if (documentType === "JournalEntry") for (const page of doc.pages ?? []) { delete page.ownership; cleanFlags(page, keep, report, page.name); cleanStats(page); }

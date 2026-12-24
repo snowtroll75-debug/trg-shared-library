@@ -1,12 +1,12 @@
 /** What the context-menu and sheet actions do. Each takes a document; none changes it unless it says so. */
 import { MODULE_ID, SHARED_PACKS, packCollection } from "./constants.mjs";
-import { clone, newSharedId, sha256Hex } from "./ids.mjs";
+import { canonical, clone, newSharedId, sha256Hex } from "./ids.mjs";
 import { packsFor } from "./schema.mjs";
 import { buildPublication, DEFAULT_OPTIONS } from "./publish.mjs";
 import { classifyDependencies, STATUS_LABEL } from "./dependencies.mjs";
 import { sanitise } from "./serialise.mjs";
 import { localiseImages } from "./assets.mjs";
-import { services, environment, linkOf, entryOf, isSharedPackDoc, sharedDocument, liveMeta, publishDocuments, readLocalFile, runSync } from "./foundry.mjs";
+import { services, environment, linkOf, entryOf, isSharedPackDoc, sharedDocument, liveMeta, liveState, publishDocuments, readLocalFile, runSync } from "./foundry.mjs";
 import { openPublishDialog } from "./publish-dialog.mjs";
 import { getSetting } from "./settings.mjs";
 import { redact } from "./log.mjs";
@@ -27,7 +27,7 @@ async function dryBuild(doc) {
   const s = services(); const session = s.auth.session(); const link = linkOf(doc);
   const source = doc.toObject(); source._id = doc.id;
   const pack = link?.pack && packsFor(doc.documentName, doc.type, source).some((p) => p.key === link.pack) ? link.pack : packsFor(doc.documentName, doc.type, source)[0]?.key;
-  return buildPublication({ source, documentType: doc.documentName, pack, id: link?.id ?? newSharedId(), mode: "new", meta: liveMeta(doc), options: { ...DEFAULT_OPTIONS, gmNotes: getSetting("includeGmNotes") }, author: { login: session.login ?? "local", name: session.name ?? "" }, context: s.publisher.context, io: { read: readLocalFile, hash: (b) => sha256Hex(b) }, existingAssets: new Map() });
+  return buildPublication({ source, documentType: doc.documentName, pack, id: link?.id ?? newSharedId(), mode: "new", meta: liveMeta(doc), live: liveState(doc), options: { ...DEFAULT_OPTIONS, gmNotes: getSetting("includeGmNotes") }, author: { login: session.login ?? "local", name: session.name ?? "" }, context: s.publisher.context, io: { read: readLocalFile, hash: (b) => sha256Hex(b) }, existingAssets: new Map() });
 }
 async function contextFor(included = new Set()) {
   const s = services(); const env = environment(); let remote = null;
@@ -88,10 +88,10 @@ export const ACTIONS = {
     const link = linkOf(doc); const shared = await sharedDocument(link);
     if (!shared) return ui.notifications.warn(L("action.notLocal"));
     const e = entryOf(shared);
-    const mine = sanitise(Object.assign(doc.toObject(), { _id: doc.id }), { documentType: doc.documentName, keepFlagScopes: [...environment().modules.values()].filter((m) => m.active && m.trg).map((m) => m.id), gmNotes: getSetting("includeGmNotes"), self: { pack: link.pack, id: link.id } }).document;
+    const mine = sanitise(Object.assign(doc.toObject(), { _id: doc.id }), { documentType: doc.documentName, keepFlagScopes: [...environment().modules.values()].filter((m) => m.active && m.trg).map((m) => m.id), gmNotes: getSetting("includeGmNotes"), self: { pack: link.pack, id: link.id }, live: liveState(doc) }).document;
     const theirs = clone(shared.toObject()); delete theirs._id; delete theirs.ownership; delete theirs.folder; delete theirs.sort; if (theirs.flags) delete theirs.flags[MODULE_ID];
     localiseImages(mine, doc.documentName, new Set());
-    const flat = (o) => { const out = new Map(); const byId = (arr) => arr.every((x) => x && typeof x === "object" && x._id); const go = (v, p) => { if (Array.isArray(v)) { if (byId(v) && v.length) v.forEach((x) => go(x, `${p}[${x.name ?? x._id}]`)); else out.set(p, JSON.stringify(v)); } else if (v && typeof v === "object") { for (const k of Object.keys(v)) go(v[k], p ? `${p}.${k}` : k); } else out.set(p, v); }; go(o, ""); return out; };
+    const flat = (o) => { const out = new Map(); const byId = (arr) => arr.every((x) => x && typeof x === "object" && x._id); const go = (v, p) => { if (Array.isArray(v)) { if (byId(v) && v.length) v.forEach((x) => go(x, `${p}[${x.name ?? x._id}]`)); else out.set(p, canonical(v)); } else if (v && typeof v === "object") { for (const k of Object.keys(v)) go(v[k], p ? `${p}.${k}` : k); } else out.set(p, v); }; go(o, ""); return out; };
     const a = flat(mine); const b = flat(theirs); const diffs = [];
     const skip = (k) => /(^|\.)(_stats|img|src|icon|ownership|folder|sort|_id)(\.|$)/.test(k) || /\.total$/.test(k);
     for (const k of new Set([...a.keys(), ...b.keys()])) { if (skip(k)) continue; const x = a.get(k); const y = b.get(k); if (String(x ?? "") !== String(y ?? "")) diffs.push({ k, x, y }); }

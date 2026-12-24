@@ -81,3 +81,12 @@
 .trgsl-dialog .trgsl-report, .trgsl-dialog .trgsl-scroll { max-height: 440px; overflow-y: auto; }
 .trgsl-dialog .window-content { padding: 10px 14px; }
 .trgsl-actions .form-footer, .trgsl-actions footer { flex-direction: column; }
+.trgsl .trgsl-table tbody tr, .trgsl .trgsl-table tbody td { background: transparent; }
+.trgsl .trgsl-table tbody tr:nth-child(even) td { background: rgb(93 64 34 / 7%); }
+.trgsl .trgsl-table tr.bad td, .trgsl .trgsl-table tbody tr.bad:nth-child(even) td { background: #f6dcd6; }
+.trgsl-dialog .form-footer button, .trgsl-dialog footer button { color: var(--sl-ink); }
+.trgsl-dialog .form-footer button[data-action="all"], .trgsl-dialog .form-footer button[data-action="publish"] { background: var(--sl-burgundy); color: var(--sl-gold-light); border-color: var(--sl-gold); }
+.trgsl .trgsl-table, .trgsl .trgsl-table tbody, .trgsl .trgsl-table thead { background: transparent; }
+.trgsl .trgsl-table { border: 1px solid var(--sl-line); margin: 4px 0 8px; }
+.trgsl .trgsl-toolbar button.trgsl-primary, .trgsl .trgsl-footer button.trgsl-primary, .trgsl .trgsl-step button.trgsl-primary { color: var(--sl-gold-light); }
+.trgsl .trgsl-toolbar button:disabled { opacity: .55; }

@@ -5,7 +5,7 @@ import { newSharedId } from "./ids.mjs";
 import { packsFor, parseAssetPath } from "./schema.mjs";
 import { buildPublication, bumpVersion, findSameName, DEFAULT_OPTIONS } from "./publish.mjs";
 import { classifyDependencies, STATUS_LABEL } from "./dependencies.mjs";
-import { services, environment, linkOf, liveMeta, publishDocuments, readLocalFile } from "./foundry.mjs";
+import { services, environment, linkOf, liveMeta, liveState, publishDocuments, readLocalFile } from "./foundry.mjs";
 import { sha256Hex } from "./ids.mjs";
 import { log, redact } from "./log.mjs";
 
@@ -57,7 +57,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async #build() {
-    const s = services(); this.busy = "preview"; if (this.rendered) this.render();
+    const s = services(); this.busy = "preview"; this.#redraw();
     try {
       const read = async (path) => { if (!this.fileCache.has(path)) this.fileCache.set(path, await readLocalFile(path)); return this.fileCache.get(path); };
       const source = this.doc.toObject(); source._id = this.doc.id;
@@ -66,16 +66,20 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         source, documentType: this.doc.documentName, pack: this.values.pack, id: this.sharedId, mode: this.mode, previous: this.mode === "update" ? this.previous ?? null : null,
         parent: this.mode === "variant" && this.link ? { id: this.link.id, revision: this.link.revision, version: this.link.version } : null,
         meta: { ...this.facts, description: this.values.description, source: this.values.source, tags: this.values.tags, notes: this.values.notes, bump: this.values.bump },
-        options: this.values.options, author: { login: session.login, name: getSetting("contributorName") || session.name || session.login },
+        options: this.values.options, live: liveState(this.doc), author: { login: session.login, name: getSetting("contributorName") || session.name || session.login },
         context: { ...s.publisher.context, system: s.publisher.context.system, modules: s.publisher.context.modules, sharedFor: s.publisher.context.sharedFor, repository: s.publisher.context.repository },
         io: { read, hash: (b) => sha256Hex(b) }, existingAssets: this.remote?.assets ?? new Map()
       });
       this.error = null;
     } catch (error) { this.preview = null; this.error = redact(error.message); log.debug(`preview failed: ${error.message}`); }
-    this.busy = ""; if (this.rendered) this.render();
+    this.busy = ""; this.#redraw();
   }
 
+  /** Draw again now, or as soon as the first drawing has finished: the preview can be ready before the window is. */
+  #redraw() { if (this.rendered) this.render(); else this.stale = true; }
+
   async _prepareContext() {
+    this.stale = false;
     const s = services(); const session = s.auth.session(); const p = this.preview; const env = environment();
     const warnings = []; const notes = []; let rows = []; let files = []; let blocked = null;
     if (this.remoteError) warnings.push({ text: `${game.i18n.localize("TRGSL.publish.warn.offline")} ${this.remoteError.text}` });
@@ -124,6 +128,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    if (this.stale) { this.stale = false; queueMicrotask(() => this.render()); }
     if (this.element.dataset.trgslBound) return;
     this.element.dataset.trgslBound = "true";
     this.element.addEventListener("change", (event) => this.#onChange(event));

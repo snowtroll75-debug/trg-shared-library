@@ -41,9 +41,19 @@ test("serialise: an injured creature is published fully restored, with its maxim
   assert.equal(document.system.resources.hp.value, 30); assert.equal(document.system.resources.hp.max, 30); assert.equal(document.system.resources.hp.temp, 0);
   assert.equal(document.system.resources.ap.value, 3); assert.equal(document.system.resources.reactions.value, 1);
   assert.ok(report.reset.some((r) => r.what === "Hit points" && r.from === 7 && r.to === 30));
-  const sword = document.items.find((i) => i.name === "Shortsword"); assert.equal(sword.system.attackedThisTurn, false); assert.equal(sword.system.loaded, true);
+  const sword = document.items.find((i) => i.name === "Shortsword"); assert.equal(sword.system.attackedThisTurn, false); assert.equal(sword.system.loaded, false, "loaded is left as the author has it");
   assert.equal(document.items.find((i) => i.type === "ability").system.usesValue, 0);
   assert.equal(src.system.resources.hp.value, 7, "the author's own document is not changed");
+});
+
+test("serialise: a calculated maximum (stored as 0) is taken from the live actor, so a caster is not published with no power points", () => {
+  const g = injured(); g.system.resources.pp = { value: 3, base: 12, max: 0, locked: 2 };
+  const { document, report } = sanitise(g, { ...A, live: { maxima: { hp: 83, pp: 12, ap: 3, reactions: 1 }, hasPlayerOwner: false } });
+  assert.equal(document.system.resources.pp.value, 12); assert.equal(document.system.resources.pp.locked, 0); assert.equal(document.system.resources.hp.value, 83);
+  assert.equal(document.system.resources.pp.max, 0, "stored maximums are never rewritten"); assert.equal(document.system.resources.hp.max, 30);
+  assert.equal(report.playerOwned, false, "the Gamesmaster who made it is not a player owner");
+  assert.equal(sanitise(g, { ...A, live: { hasPlayerOwner: true } }).report.playerOwned, true);
+  const noLive = sanitise(g, A).document; assert.equal(noLive.system.resources.pp.value, 0, "without live figures the stored maximum is all there is");
 });
 
 test("serialise: 'as it is now' keeps the current state when the author chooses it", () => {
@@ -61,7 +71,7 @@ test("serialise: nothing of the world travels — ownership, user IDs, folders, 
   const { document, report } = sanitise(injured(), A);
   const text = JSON.stringify(document);
   for (const banned of ["userAAAAAAAAAAAA", "FolderAAAAAAAAAA", "sceneAAAAAAAAAAA", "tokenAAAAAAAAAAA", '"ownership"', '"folder"', '"lastModifiedBy"', "some-other-module", "sheetLock"]) assert.ok(!text.includes(banned), banned);
-  assert.equal(document._id, undefined); assert.equal(report.originalId, "gfLrAf6ABYqfapmm"); assert.equal(report.playerOwned, true);
+  assert.equal(document._id, undefined); assert.equal(report.originalId, "gfLrAf6ABYqfapmm"); assert.equal(report.playerOwned, false);
   assert.deepEqual(report.droppedFlags, ["some-other-module"]);
   assert.equal(document.flags["trg-shared-library"], undefined);
 });

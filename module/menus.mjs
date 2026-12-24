@@ -4,7 +4,7 @@
  * imports nothing heavy: the actions themselves load when one is chosen.
  */
 import { MODULE_ID } from "./constants.mjs";
-import { ACTION_ICONS, ALL_ACTIONS, actionsFor, linkOf } from "./links.mjs";
+import { ACTION_ICONS, actionsFor, linkOf } from "./links.mjs";
 
 const DOCUMENTS = ["Actor", "Item", "JournalEntry", "RollTable"];
 const setting = (key) => { try { return game.settings.get(MODULE_ID, key); } catch { return false; } };
@@ -22,22 +22,34 @@ function peek(name, app, li) {
 }
 const load = async (found) => (found?.__load ? found.__load() : found);
 
+/**
+ * A directory's context menu is already long (the core, Fiends & Fables, Echoes of Steel and the Codex all add to
+ * it) and Foundry clips a menu taller than the window. So the menu carries the actions that start something, and
+ * one "Shared Library…" entry that opens the full list for the document: every action stays one click further.
+ */
+const DIRECT = ["publish", "update", "variant", "view", "syncEntry"];
 function addEntryOptions(name, app, options) {
   if (!Array.isArray(options) || options.some((o) => o.trgSharedLibrary)) return;
-  for (const key of ALL_ACTIONS) {
+  const applies = (li) => { try { return usable() ? actionsFor(peek(name, app, li), who()) : []; } catch { return []; } };
+  for (const key of DIRECT) {
     options.push({
-      name: `TRGSL.menu.${key}`, icon: `<i class="fa-solid ${ACTION_ICONS[key]}"></i>`, trgSharedLibrary: key, group: MODULE_ID,
-      condition: (li) => { try { return Boolean(usable()) && actionsFor(peek(name, app, li), who()).includes(key); } catch { return false; } },
+      name: `TRGSL.menu.${key}`, icon: `<i class="fa-solid ${ACTION_ICONS[key]}"></i>`, trgSharedLibrary: key,
+      condition: (li) => applies(li).includes(key),
       callback: async (li) => { const doc = await load(peek(name, app, li)); if (doc) (await actions()).runAction(key, doc); }
     });
   }
+  options.push({
+    name: "TRGSL.menu.more", icon: '<i class="fa-solid fa-book-atlas"></i>', trgSharedLibrary: "more",
+    condition: (li) => applies(li).some((k) => !DIRECT.includes(k)),
+    callback: async (li) => { const doc = await load(peek(name, app, li)); if (doc) (await actions()).chooseAction(doc); }
+  });
 }
 
 function folderOf(li) { const el = li?.[0] ?? li; const id = el?.closest?.("[data-folder-id]")?.dataset?.folderId ?? el?.dataset?.folderId; return game.folders?.get(id) ?? null; }
 function addFolderOptions(app, options) {
   if (!Array.isArray(options) || options.some((o) => o.trgSharedLibrary)) return;
   options.push({
-    name: "TRGSL.menu.publishFolder", icon: '<i class="fa-solid fa-cloud-arrow-up"></i>', trgSharedLibrary: "folder", group: MODULE_ID,
+    name: "TRGSL.menu.publishFolder", icon: '<i class="fa-solid fa-cloud-arrow-up"></i>', trgSharedLibrary: "folder",
     condition: (li) => { try { const f = folderOf(li); return Boolean(usable()) && Boolean(f) && DOCUMENTS.includes(f.type); } catch { return false; } },
     callback: async (li) => {
       const folder = folderOf(li); if (!folder) return;

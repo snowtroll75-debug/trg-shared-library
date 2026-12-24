@@ -161,6 +161,12 @@ export async function checkForChanges() {
 }
 
 function sourceOf(doc) { const data = doc.toObject(); data._id = doc.id; return data; }
+/** What only the live document knows and the serialiser needs: calculated maximums, and whether a player owns it. */
+export function liveState(doc) {
+  const r = doc.system?.resources ?? {}; const maxima = {};
+  for (const key of ["hp", "pp", "ap", "reactions", "conviction"]) if (Number.isFinite(Number(r[key]?.max))) maxima[key] = Number(r[key].max);
+  return { maxima, hasPlayerOwner: Boolean(doc.hasPlayerOwner) };
+}
 /** What only the live document knows: its derived level. */
 export function liveMeta(doc) {
   const sys = doc.system ?? {}; const gm = sys.gm ?? {};
@@ -175,7 +181,7 @@ export function liveMeta(doc) {
  */
 export async function publishDocuments(items, { fromQueue = false } = {}) {
   const s = services();
-  const requests = items.map((i) => ({ source: sourceOf(i.doc), documentType: i.doc.documentName, pack: i.pack, mode: i.mode, id: i.id ?? undefined, baseRevision: i.baseRevision ?? undefined, parent: i.parent ?? null, meta: { ...liveMeta(i.doc), ...i.meta }, options: i.options }));
+  const requests = items.map((i) => ({ source: sourceOf(i.doc), documentType: i.doc.documentName, pack: i.pack, mode: i.mode, id: i.id ?? undefined, baseRevision: i.baseRevision ?? undefined, parent: i.parent ?? null, meta: { ...liveMeta(i.doc), ...i.meta }, options: i.options, live: liveState(i.doc) }));
   try {
     const result = await s.publisher.publish(requests);
     for (const [n, item] of items.entries()) {

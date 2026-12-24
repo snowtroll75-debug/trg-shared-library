@@ -140,7 +140,7 @@
   "TRGSL.action.col.status": "Status",
   "TRGSL.action.col.version": "Version",
   "TRGSL.action.col.yours": "This document",
-  "TRGSL.action.compareCount": "{n} fields differ. Pictures, totals the system recalculates and identifiers are left out.",
+  "TRGSL.action.compareCount": "Fields that differ: {n}. Pictures, totals the system recalculates and identifiers are left out.",
   "TRGSL.action.compareIntro": "Compared with \"{name}\" version {version} (revision {revision}) in your shared compendia. This document was taken from revision {yours}.",
   "TRGSL.action.compareSame": "No differences: this document matches the shared version.",
   "TRGSL.action.depSummary": "{total} requirements checked: {missing} missing, {unresolved} unresolved or incompatible.",
@@ -334,13 +334,14 @@
   "TRGSL.publish.warn.sameName": "The library already has \"{name}\" by {author} (version {version}). Yours will be a separate entry.",
   "TRGSL.publish.warn.scripts": "Script content was removed from {n} text fields.",
   "TRGSL.publish.warn.worldLink": "A link to {ref} points at a document in your world that is not shared; it will not open for anyone else.",
-  "TRGSL.queue.review": "{n} queued publications need your attention. Open the Shared Library window.",
-  "TRGSL.queue.sent": "{n} queued publications were sent to the Shared Library.",
+  "TRGSL.queue.review": "Queued publications that need your attention: {n}. Open the Shared Library window.",
+  "TRGSL.queue.sent": "Queued publications sent to the Shared Library: {n}.",
   "TRGSL.sync.done": "TRG Prime – Shared Library.",
   "TRGSL.sync.stopped": "TRG Prime – Shared Library: synchronisation stopped.",
   "TRGSL.sync.upToDate": "TRG Prime – Shared Library: this world is up to date.",
   "TRGSL.validate.schema": "The document can be shared: it serialises and passes the library's format checks.",
   "TRGSL.validate.scope": "This checks structure, links, artwork and requirements. Checking the rules themselves (Design Points, legal builds) arrives with mechanical validation.",
   "TRGSL.validate.size": "Size as an entry: {kb} KB.",
-  "TRGSL.validate.tempEffects": "{n} temporary conditions would be left out."
+  "TRGSL.validate.tempEffects": "{n} temporary conditions would be left out.",
+  "TRGSL.menu.more": "Shared Library…"
 }

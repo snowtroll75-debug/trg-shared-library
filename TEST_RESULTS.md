@@ -47,7 +47,60 @@ Each mutation breaks one rule in a scratch copy (force-push allowed, public repo
 
 Note on the offline check: it is a simulation (the page's network calls to GitHub and the relay were made to fail); the PC was not disconnected.
 
+
+## Stage 2 — 24 December 2026, module 0.2.0 (unreleased), branch `stage2-publishing-sync`
+
+### Automated (`npm test`) — 73 of 73 pass (34 from Stage 1, 39 new)
+| File | Tests | What is covered |
+|---|---|---|
+| `tests/serialise.test.mjs` | 18 | shared IDs; checksum; restored state and live maximums; "as it is now"; temporary against permanent effects; nothing of the world travels; embedded IDs, system data, flags and both compendium UUID forms kept exactly (a real Fiends & Fables Goblin Warrior, 14 items); GM notes; scripts and world links; options; categories; artwork classification, dedupe, placeholders, refusal of a non-picture; the brief's dependency example; circular links; refusal of damaged, renamed, private or too-new entries |
+| `tests/publish-sync.test.mjs` | 18 | A publishes (custom art, magical weapon, spell, abilities), B receives it mechanically identical; the reverse with a variant, original byte-for-byte unchanged; same-name documents; **two GMs publishing at the same moment, neither lost**; update, not-owner, stale copy, no-change, ID already taken, refiling; linked documents published together; missing sourcebook and broken links reported; incremental sync; interrupted sync resumes; hand-edited files refused; bad artwork refused and retried; settings that hold content back; category and single-entry sync; one job per world, expired lock, cancel; offline and revoked; queue revalidation; notification wording; 1,000 entries |
+| `tests/links.test.mjs` | 3 | which menu action appears where (GM, viewer, player, own entry, imported copy, shared entry, official compendium entry); an imported copy's link; every text key has wording; CSS scoped to the module |
+
+### Mutation check (`node tools/mutate.mjs`) — 44 of 44 caught
+16 from Stage 1 and 28 new: ownership published, world ID published, GM notes always published, temporary conditions published, scripts published, calculated maximum ignored, other modules' data published, damaged entry accepted, wrong file name accepted, ownership accepted, non-picture uploaded, artwork uploaded twice, sourcebook art not a requirement, anyone may overwrite, stale copy overwrites, concurrent publication not retried, ID reuse, double queueing, no validation on download, artwork checksum unchecked, everything re-downloaded, two clients at once, archived entries deleted without the setting, lock held for ever, lock never released, disabled sourcebook not reported, copy may overwrite the original, players offered actions. The first run caught 41 of 45; four gaps were closed with new assertions and one badly formed mutation was dropped.
+
+### Performance — simulation only (Node, simulated GitHub, no network, no Foundry)
+1,000 synthetic creatures of 30.5 KB each. Publish in 10 commits: 6.6 s. First sync: 3.9 s, 1,002 requests. Incremental sync with nothing changed: 5 ms, 2 requests. Planning 1,000 entries: 2 ms. Real figures will be dominated by GitHub's response time and Foundry's compendium writes; **not measured in Foundry**. Search responsiveness, memory use and start-up impact: not measured (search is Stage 4).
+
+### Foundry runtime — Stage 2 pass in the Test world (one installation)
+24 December 2026. Graham's PC, Foundry 14.367, world "Test", TRG Prime 3.721.99, Fiends & Fables 0.50.6, user Testing Dude, signed in as snowtroll75-debug. "Gamemaster" was also connected throughout. The module's files were replaced and the page reloaded; the world was not relaunched.
+
+| Check | Expected | Observed |
+|---|---|---|
+| Launch with Stage 2 code | No error from the module; still signed in; connection test green | Signed in; all five lines green; no module error in the console |
+| Context menu (actor directory) | Publish to Shared Library on an unlinked actor | Present, with "Shared Library…". First build listed all applicable actions and the menu ran off the top of the window: shortened (K16) |
+| Test NPC | Custom portrait and token, magical weapon, spells, abilities | "ZZ SL Captain Veyra": Goblin Elite + Flametooth (Potency II, Flaming I) + Burning Hands + Magic Missile; two custom PNGs; injured to 21 of 83 HP, 3 of 12 PP; a 3-round effect; a private GM note |
+| Publishing window | Fields, options, preview, warnings | Category Bestiary; level 4, Effective Level 3; 3 files (74 KB entry, 10 KB and 8 KB pictures); "Hit points 21 → 83", "Power points 3 → 12"; temporary effect left out; 3 GM-only fields left out; Fiends & Fables listed as installed |
+| Publish | One commit to the private repository | Commit `1028fe2`: entry, 2 pictures, `manifest.json`, `index.json`. 9.1 s including the follow-up sync |
+| What reached GitHub (read from a clone) | No private or world data | HP 83, PP 12; GM notes, role and details notes blank; no user ID, no `worlds/` path, no ownership, no token; pictures' SHA-256 equal their file names. The original document ID is recorded on purpose (`origin.documentId`) |
+| Receiving side: notification | "New shared content is available. 1 new creature." with three buttons | Shown (after removing the entry from the local compendium and turning automatic download off) |
+| Synchronise All | Entry arrives; compendium locked again | 1 added, 3 requests, 1.2 s; pack locked; artwork reused |
+| Shared compendium entry | Read-only; pictures load from `trg-shared-library/assets` | Update refused by Foundry (locked) ; both pictures HTTP 200, byte sizes equal to the originals |
+| Import into the world | New world ID, embedded IDs kept, independent copy | New ID; all 22 embedded IDs equal; flagged as a copy of revision 1; actors 29 → 30 |
+| **Original against imported** | Equal apart from regenerated identifiers and temporary state | 22 derived values equal (level, HP and PP maximums, attack 10, defence 21, saves, attributes, skills, speed, senses, size, token sight). Stored data: every item's system data, flags and effects equal; only differences are effect timestamps, current HP and PP, the three private text fields and the token picture's path |
+| Place on a scene | Token uses the shared picture | Placed on "ZZ SW Sweep" beside the original; token picture from the shared store |
+| **Attack** (imported creature, Flametooth) | Core automation runs | Target picker; avoidance flat check; attack 33 against DC 21 with Flametooth +2 and Weapon Focus +1; Minor critical; injury roll; 8 slashing applied; "Flaming I — 2 fire damage" |
+| **Cast a spell** (Magic Missile) | Core automation runs | Refused at first for both the original and the copy ("needs a free hand": sword and shield). With the shield lowered: AP choice, target picker, warp and overcasting dialogs, casting check 18 against DC 17, 2 PP spent (12 → 10), 2 force damage applied, Soul Drain from overcasting |
+| **Abilities** | Cards and automation | Nimble Escape: reaction card. Power Attack: "queued (2 AP) … +2d8 damage" |
+| Play leaves the library alone | Shared entry unchanged | Shared entry still 83 HP and 12 PP after the token took damage and spent PP |
+| **In reverse: variant** | A separate entry; original unchanged; no artwork uploaded twice | "ZZ SL Captain Veyra (Ashen)" published from the imported copy: preview showed 1 file and "2 pictures are already in the library"; commit `cf18663`; parent recorded; original entry still revision 1 and 83 HP |
+| Update Shared Entry | New revision by the owner | 1.0.0 → 1.1.0, revision 2, note recorded; shared entry 85 HP; the imported actors untouched |
+| Version History, Validate, Check Dependencies | Reports | Two revisions with "(yours)"; structural checks pass; 26 requirements, none missing |
+| Compare with Shared Version | No differences when in step; a change shown | First build reported 10 false differences (key order) and then 1 (a token default): both fixed. A changed language field is shown |
+| Offline (simulated: GitHub and the relay made unreachable) | Publication queued; sync says offline; compendia usable; sent on reconnection | Queued (request only, no content); sync "GitHub could not be reached."; entry opened from the pack; status "offline"; on reconnection 1 sent, revision 3 (1.1.1), queue empty |
+| Compendium menus | Shared entry: read-only actions. Official entry: publish | Shared: "Download This Entry Again", "Shared Library…". `trg-prime.spells` entry: "Publish to Shared Library" |
+| Sheet header | One "Shared Library" control | Present in the header drop-down; opens the list of eight actions for a linked actor |
+| Library window | Status, changes, queue, compendia, history | Renders; two styling faults fixed (unreadable primary button, dark table) |
+| Player (PC Tester, separate origin) | Nothing of the library | No API, no button, no shared packs, no folder, no menu entries, nothing in storage |
+| World afterwards | Only intended changes | Two "ZZ SL" test actors added (28 → 30); my two tokens removed; all shared packs locked; official packs locked; `world.custom-magic-items` still 4; queue empty; lock clear |
+
+**Defects found live and fixed, each re-checked:** (1) a caster was published with 0 PP because `pp.max` is calculated and stored as 0: restoration now uses the live actor's maximums; (2) the GM who created a document was reported as a player owner; (3) the directory menu was taller than the window; (4) the publishing window could open with an empty preview; (5) a sword's `loaded: false` was "restored" to true: now left alone; (6) Compare's false differences; (7) two styling faults.
+
+**Not exercised live:** a second real Gamesmaster client contending for the lock; the timer firing; journals, roll tables, items published on their own, bulk folder publication; "Linked documents from this world"; a missing sourcebook on the receiving side; an 8-hour token renewal. All but the last are covered by automated tests only.
+
 ### Cross-installation — NOT RUN
+The brief's Stage 2 acceptance asks for two independent installations. One PC and one GitHub account stood in for both Gamesmasters. Still to do with the second Gamesmaster: sign-in from another PC, receive the notification there, import, play, publish a variant back.
 ### Pending
 - Token renewal after 8 hours, and a revoked authorisation, against the real GitHub (both covered by automated tests only).
 - A second Gamesmaster's sign-in from another PC.

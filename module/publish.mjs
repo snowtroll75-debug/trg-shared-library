@@ -34,12 +34,13 @@ const tidyList = (value) => [...new Set((Array.isArray(value) ? value : String(v
  * @param {object|null} o.parent       { id, revision, version } for a variant
  * @param {object} o.meta              description, tags, source, notes, bump, level, effectiveLevel, designPoints, status, visibility
  * @param {object} o.options           see DEFAULT_OPTIONS
+ * @param {object} [o.live]            calculated maximums and player ownership from the live document
  * @param {{login:string,id:number,name:string}} o.author
  * @param {object} o.context           { system:{id,version}, modules:[{id,title,version,active}], sharedFor, repository }
  * @param {object} o.io                { read(path), hash(bytes) }
  * @param {Map<string,string>} o.existingAssets
  */
-export async function buildPublication({ source, documentType, pack, id, mode = "new", previous = null, parent = null, meta = {}, options = {}, author, context, io, existingAssets = new Map(), now = () => new Date().toISOString() }) {
+export async function buildPublication({ source, documentType, pack, id, mode = "new", previous = null, parent = null, meta = {}, options = {}, live = {}, author, context, io, existingAssets = new Map(), now = () => new Date().toISOString() }) {
   const opts = { ...DEFAULT_OPTIONS, ...options };
   if (!isSharedId(id)) throw new LibraryError("publish.id", "The shared ID is malformed.");
   const spec = packByKey(pack);
@@ -50,7 +51,7 @@ export async function buildPublication({ source, documentType, pack, id, mode = 
     if (!opts.spells) working.items = (working.items ?? []).filter((i) => i.type !== "spell");
     if (!opts.abilities) working.items = (working.items ?? []).filter((i) => i.type !== "ability");
   }
-  const { document, report } = sanitise(working, { documentType, state: opts.state, gmNotes: opts.gmNotes, effects: opts.effects, embeddedItems: opts.embeddedItems, keepFlagScopes: activeScopes, sharedFor: context.sharedFor, self: { pack, id } });
+  const { document, report } = sanitise(working, { documentType, state: opts.state, gmNotes: opts.gmNotes, effects: opts.effects, embeddedItems: opts.embeddedItems, keepFlagScopes: activeScopes, sharedFor: context.sharedFor, self: { pack, id }, live });
   const art = await prepareAssets(document, documentType, { include: { portrait: opts.portrait, token: opts.token, icons: opts.icons, other: opts.otherArt }, read: io.read, hash: io.hash, existing: existingAssets });
   const deps = collectDependencies(document, { report, assets: art.assets, artModules: art.modules, system: context.system, modules: context.modules ?? [] });
   const facts = summarise(document, documentType);

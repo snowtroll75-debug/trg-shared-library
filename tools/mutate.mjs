@@ -24,7 +24,7 @@ const MUTATIONS = [
   ["module/serialise.mjs", 'if (gmNotes) report.privateKept.push(path); else { setPath(doc, path, ""); report.privateFields.push(path); }', "report.privateKept.push(path);", "GM notes always published"],
   ["module/serialise.mjs", "if (isTemporaryEffect(e)) report.removedEffects.push({ name: e.name ?? \"(effect)\", on: where }); else kept.push(e);", "kept.push(e);", "temporary conditions published"],
   ["module/serialise.mjs", 'const stripped = text.replace(SCRIPT_RE, "").replace(HANDLER_RE, "").replace(/javascript:/gi, "");', "const stripped = text;", "scripts published"],
-  ["module/serialise.mjs", 'if (r.hp) { set("system.resources.hp.value", r.hp.max, "Hit points");', 'if (r.hp) { set("system.resources.hp.max", r.hp.value, "Hit points");', "restoring lowers the maximum instead"],
+  ["module/serialise.mjs", 'return Number.isFinite(live) && live > 0 ? live : r[key]?.max; };', 'return r[key]?.max; };', "a calculated maximum is ignored, so a caster is published with no power points"],
   ["module/serialise.mjs", "if (scope !== MODULE_ID && scope !== \"core\") report.droppedFlags.add(scope);\n    delete holder.flags[scope];", "", "other modules' data published"],
   ["module/schema.mjs", "if (sum !== entry.checksum) fail(", "if (false) fail(", "a damaged entry is accepted"],
   ["module/schema.mjs", "if (!where || where.id !== entry.id || where.pack !== entry.pack) fail(", "if (false) fail(", "an entry under the wrong file name is accepted"],
