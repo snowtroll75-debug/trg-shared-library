@@ -19,7 +19,7 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 - [x] Automated tests 33/33, mutation 16/16, relay refusal paths
 - [ ] **Stage 1 acceptance in Foundry (Test world)** — not run
 - [ ] Live sign-in — blocked on the GitHub App and relay upload
-- [ ] Push to GitHub — blocked on the repositories
+- [x] Pushed to GitHub as branch `stage1-foundation` (not `main`: a push to `main` publishes a release)
 - [ ] 9 Drag-and-drop from shared packs, identifier preservation, cache rebuild — with Stage 2 import
 ## Stage 2 — publishing and synchronisation: not started
 ## Stage 3 — ownership, revisions, dashboard: not started
