@@ -8,6 +8,19 @@ export const DATA_VERSION = 1;
 export const GITHUB_API = "https://api.github.com";
 export const DEVICE_VERIFY_URL = "https://github.com/login/device";
 
+/**
+ * The library this build connects to. All five values are public by design (a client ID is not a
+ * secret, and the relay holds none), so a new Gamesmaster only has to sign in. The wizard's
+ * Repository step still lets an administrator point a world somewhere else.
+ */
+export const DEFAULT_CONNECTION = Object.freeze({
+  repoOwner: "snowtroll75-debug",
+  repoName: "trg-shared-library-data",
+  repoBranch: "main",
+  clientId: "Iv23liZvObyqRGLGSAzj",
+  relayUrl: "https://trarisgames.co.uk/shared-library/relay.php"
+});
+
 /** Local storage key of the signed-in GM's credentials. Never a world setting. */
 export const AUTH_STORAGE_KEY = `${MODULE_ID}.auth.v1`;
 

@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
-import { SHARED_PACKS, packCollection, compareVersions, KNOWN_SOURCEBOOKS, MODULE_ID } from "../module/constants.mjs";
+import { DEFAULT_CONNECTION, SHARED_PACKS, packCollection, compareVersions, KNOWN_SOURCEBOOKS, MODULE_ID } from "../module/constants.mjs";
 import { planPacks } from "../module/packs.mjs";
 import { checkCompatibility, detectSourcebooks } from "../module/compat.mjs";
 import { SETTINGS, registerSettings, validRelayUrl, validClientId, validRepoPart } from "../module/settings.mjs";
@@ -61,6 +61,16 @@ test("settings: a player's menu shows none of the Gamesmaster's client settings"
   const seen = (isGM) => { const out = []; registerSettings({ register: (m, k, data) => { assert.equal(m, MODULE_ID); if (data.config) out.push(`${data.scope}:${k}`); } }, { isGM }); return out; };
   assert.ok(seen(true).includes("client:debug"));
   assert.deepEqual(seen(false).filter((k) => k.startsWith("client:")), []);
+});
+
+test("the built-in connection is valid, public-only, and is what a fresh world starts with", () => {
+  assert.ok(validRepoPart(DEFAULT_CONNECTION.repoOwner)); assert.ok(validRepoPart(DEFAULT_CONNECTION.repoName));
+  assert.ok(validClientId(DEFAULT_CONNECTION.clientId)); assert.ok(validRelayUrl(DEFAULT_CONNECTION.relayUrl)); assert.ok(DEFAULT_CONNECTION.relayUrl.startsWith("https://"));
+  assert.deepEqual(Object.keys(DEFAULT_CONNECTION).sort(), ["clientId", "relayUrl", "repoBranch", "repoName", "repoOwner"]);
+  assert.ok(!/gh[pousr]_|github_pat_|secret|BEGIN [A-Z ]*PRIVATE KEY/.test(JSON.stringify(DEFAULT_CONNECTION)));
+  const d = Object.fromEntries(SETTINGS.map((s) => [s.key, s.default]));
+  for (const k of Object.keys(DEFAULT_CONNECTION)) assert.equal(d[k], DEFAULT_CONNECTION[k], k);
+  assert.equal(d.setupComplete, false, "a Gamesmaster still signs in and confirms before anything syncs");
 });
 
 test("wizard field checks", () => {

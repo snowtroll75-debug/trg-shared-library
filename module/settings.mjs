@@ -1,4 +1,4 @@
-import { MODULE_ID } from "./constants.mjs";
+import { DEFAULT_CONNECTION, MODULE_ID } from "./constants.mjs";
 
 /**
  * Every setting, as data. `scope: "world"` is shared by the world's Gamesmasters and holds nothing
@@ -24,11 +24,11 @@ export const SETTINGS = Object.freeze([
   { key: "notifications", scope: "client", type: "Boolean", default: true, config: true, gmOnly: true },
   { key: "debug", scope: "client", type: "Boolean", default: false, config: true, gmOnly: true },
   // --- set by the wizard ---
-  { key: "repoOwner", scope: "world", type: "String", default: "", config: false },
-  { key: "repoName", scope: "world", type: "String", default: "", config: false },
-  { key: "repoBranch", scope: "world", type: "String", default: "main", config: false },
-  { key: "relayUrl", scope: "world", type: "String", default: "", config: false },
-  { key: "clientId", scope: "world", type: "String", default: "", config: false },
+  { key: "repoOwner", scope: "world", type: "String", default: DEFAULT_CONNECTION.repoOwner, config: false },
+  { key: "repoName", scope: "world", type: "String", default: DEFAULT_CONNECTION.repoName, config: false },
+  { key: "repoBranch", scope: "world", type: "String", default: DEFAULT_CONNECTION.repoBranch, config: false },
+  { key: "relayUrl", scope: "world", type: "String", default: DEFAULT_CONNECTION.relayUrl, config: false },
+  { key: "clientId", scope: "world", type: "String", default: DEFAULT_CONNECTION.clientId, config: false },
   { key: "contributorName", scope: "world", type: "String", default: "", config: false },
   { key: "setupComplete", scope: "world", type: "Boolean", default: false, config: false },
   { key: "dataVersion", scope: "world", type: "Number", default: 0, config: false }
