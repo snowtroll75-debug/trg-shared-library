@@ -1,0 +1,2131 @@
+{
+ "_id": "gfLrAf6ABYqfapmm",
+ "name": "Goblin Warrior",
+ "type": "npc",
+ "img": "modules/fiends-and-fables-prime/assets/creatures/Goblin Warrior.png",
+ "system": {
+  "identity": {
+   "level": 1,
+   "classBonus": 2,
+   "race": "Goblin",
+   "heritage": "",
+   "background": "",
+   "class": "Tough (Creature Class)",
+   "archetype": "",
+   "ethics": "Malevolence",
+   "deity": "",
+   "size": "small",
+   "xp": {
+    "value": 0,
+    "max": 1000
+   },
+   "gender": "",
+   "age": "",
+   "height": "",
+   "weight": "",
+   "languages": "Low-Tongue, Wargle",
+   "loyalties": "",
+   "endeavourSkillPoints": 0,
+   "endeavourFeats": {
+    "general": 0,
+    "racial": 0,
+    "class": 0
+   }
+  },
+  "resources": {
+   "hp": {
+    "value": 30,
+    "max": 30,
+    "temp": 0,
+    "hpPerLevel": 0,
+    "other": -2
+   },
+   "endeavour": {
+    "value": 0,
+    "spent": 0
+   },
+   "pp": {
+    "value": 0,
+    "base": 0,
+    "max": 0,
+    "locked": 0
+   },
+   "ap": {
+    "value": 3,
+    "max": 3
+   },
+   "reactions": {
+    "value": 1,
+    "max": 1
+   },
+   "conviction": {
+    "value": 1,
+    "max": 1
+   },
+   "luck": {
+    "value": 15
+   }
+  },
+  "attributes": {
+   "strength": {
+    "base": 1,
+    "racial": 0,
+    "class": 0,
+    "item": 0,
+    "magic": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0
+   },
+   "dexterity": {
+    "base": 1,
+    "racial": 0,
+    "class": 0,
+    "item": 0,
+    "magic": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0
+   },
+   "constitution": {
+    "base": 1,
+    "racial": 0,
+    "class": 0,
+    "item": 0,
+    "magic": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0
+   },
+   "intelligence": {
+    "base": 1,
+    "racial": 0,
+    "class": 0,
+    "item": 0,
+    "magic": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0
+   },
+   "wisdom": {
+    "base": 1,
+    "racial": 0,
+    "class": 0,
+    "item": 0,
+    "magic": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0
+   },
+   "charisma": {
+    "base": 1,
+    "racial": 0,
+    "class": 0,
+    "item": 0,
+    "magic": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0
+   }
+  },
+  "combat": {
+   "bab": {
+    "base": 0,
+    "class": 0,
+    "other": 0,
+    "total": 0
+   },
+   "bdb": {
+    "class": 0,
+    "other": 0,
+    "total": 0
+   },
+   "attack": {
+    "base": 0,
+    "abilityKey": "dexterity",
+    "ability": 0,
+    "class": 0,
+    "item": 0,
+    "status": 0,
+    "circumstance": 0,
+    "other": -1,
+    "total": 0
+   },
+   "defence": {
+    "base": 10,
+    "ability": 0,
+    "class": 0,
+    "item": 0,
+    "status": 0,
+    "circumstance": 0,
+    "other": 0,
+    "total": 10
+   },
+   "armour": {
+    "dr": 0,
+    "hardness": 0,
+    "rending": 0
+   },
+   "naturalArmourFlat": {
+    "natural": 0,
+    "total": 0
+   },
+   "naturalArmourBase": {
+    "natural": 0,
+    "total": 0
+   },
+   "naturalArmour": {
+    "dr": 0
+   },
+   "shield": {
+    "dr": 0,
+    "blockDR": 0,
+    "hardness": 0
+   },
+   "initiative": {
+    "ability": 0,
+    "class": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0
+   },
+   "saves": {
+    "fortitude": {
+     "ability": 0,
+     "racial": 0,
+     "class": 0,
+     "item": 0,
+     "status": 0,
+     "other": 0,
+     "total": 0
+    },
+    "reflex": {
+     "ability": 0,
+     "racial": 0,
+     "class": 0,
+     "item": 0,
+     "status": 0,
+     "other": 0,
+     "total": 0
+    },
+    "will": {
+     "ability": 0,
+     "racial": 0,
+     "class": 0,
+     "item": 0,
+     "status": 0,
+     "other": 0,
+     "total": 0
+    }
+   },
+   "deathState": 5,
+   "movement": {
+    "land": 20,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0,
+    "burrow": 0
+   },
+   "reach": 5,
+   "map": 0,
+   "resistances": "",
+   "immunities": "",
+   "weaknesses": "",
+   "criticalResistance": 0,
+   "armourCriticalResistance": 0,
+   "acp": {
+    "total": 0
+   }
+  },
+  "skills": {
+   "acrobatics": {
+    "label": "Acrobatics",
+    "ability": "dexterity",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 1,
+    "total": 0,
+    "dc": 10
+   },
+   "arcana": {
+    "label": "Arcana",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "artistry": {
+    "label": "Artistry",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "athletics": {
+    "label": "Athletics",
+    "ability": "strength",
+    "classSkill": false,
+    "ranks": 1,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 1,
+    "total": 0,
+    "dc": 10
+   },
+   "climbing": {
+    "label": "Climbing",
+    "ability": "dexterity",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 1,
+    "total": 0,
+    "dc": 10
+   },
+   "crafting": {
+    "label": "Crafting",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "culture": {
+    "label": "Culture",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "deception": {
+    "label": "Deception",
+    "ability": "charisma",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "diplomacy": {
+    "label": "Diplomacy",
+    "ability": "charisma",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "handleAnimal": {
+    "label": "Handle Animal",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 1,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "intimidate": {
+    "label": "Intimidate",
+    "ability": "strength",
+    "classSkill": false,
+    "ranks": 2,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 2,
+    "total": 0,
+    "dc": 10
+   },
+   "linguistics": {
+    "label": "Linguistics",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "medicine": {
+    "label": "Medicine",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "meditation": {
+    "label": "Meditation",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "mentalFocus": {
+    "label": "Mental Focus",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "nature": {
+    "label": "Nature",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "occultism": {
+    "label": "Occultism",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "perception": {
+    "label": "Perception",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 1,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "perform": {
+    "label": "Perform",
+    "ability": "charisma",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "planes": {
+    "label": "Planes",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "powerManipulation": {
+    "label": "Power Manipulation",
+    "ability": "intelligence",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "religion": {
+    "label": "Religion",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "senseMotive": {
+    "label": "Sense Motive",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "stealth": {
+    "label": "Stealth",
+    "ability": "dexterity",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 1,
+    "total": 0,
+    "dc": 10
+   },
+   "survival": {
+    "label": "Survival",
+    "ability": "wisdom",
+    "classSkill": false,
+    "ranks": 0,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "thievery": {
+    "label": "Thievery",
+    "ability": "dexterity",
+    "classSkill": false,
+    "ranks": 1,
+    "class": 0,
+    "racial": 0,
+    "item": 0,
+    "status": 0,
+    "other": 1,
+    "total": 0,
+    "dc": 10
+   }
+  },
+  "specialistSkills": {},
+  "magic": {
+   "tradition": "",
+   "castingAbility": "",
+   "casterLevel": 0,
+   "bsb": 0,
+   "spellcraft": {
+    "ability": 0,
+    "racial": 0,
+    "class": 0,
+    "item": 0,
+    "status": 0,
+    "other": 0,
+    "total": 0,
+    "dc": 10
+   },
+   "focus": "",
+   "focusCasting": false,
+   "focusReady": true,
+   "controlBonusPerLevel": 0,
+   "controlLevels": 0,
+   "controlLevelsUsed": 0,
+   "notes": "",
+   "casterStyle": ""
+  },
+  "currency": {
+   "mp": 0,
+   "pp": 0,
+   "gp": 0,
+   "sp": 0,
+   "cp": 0
+  },
+  "encumbrance": {
+   "value": 0,
+   "max": 0,
+   "stowage": {
+    "stowed": 0,
+    "capacity": 0,
+    "count": 0,
+    "over": 0,
+    "hasStash": false
+   }
+  },
+  "details": {
+   "traits": "Humanoid, Small",
+   "biography": "In the shadows of the forest or the depths of caverns unknown, there exists a creature both cunning and craven, known to many as the goblin. These small, maligned beings are more than mere thieves and scavengers. With skin ranging from dark green to gray, their beady eyes glint with a mix of mischief and malevolence. Goblins are nimble, their small stature allowing them to hide and manoeuvre through spaces others cannot. They dress in simple, often ragged clothing that does little to hide their wiry frames. Despite their common depiction as mere nuisances, goblins possess a complex society, filled with hierarchies and roles ranging from warriors and hunters to shamans and chiefs.\n\nGoblins live in tight-knit clans, valuing strength and cunning above all. They are masters of ambush tactics, preferring to strike from the shadows rather than face their foes head-on. This reflects not only their survival instinct but also their deep-seated belief in taking advantage of any situation. Stories and legends tell of goblins' love for shiny objects, leading them to hoard treasures stolen from unwary travellers or unprotected homes.\n\nGoblins are versatile creatures, capable of making their homes in a wide range of environments, though they show a preference for forests, mountains, and underground lairs. They are nocturnal, using the cover of darkness to raid and gather resources. Their social structure is such that each member of the clan has a specific role, ensuring the survival and prosperity of the group. Despite their seemingly selfish nature, goblins are fiercely loyal to their clan, ready to fight to the death to protect it.",
+   "appearance": "",
+   "personality": "",
+   "ideals": "",
+   "bonds": "",
+   "flaws": "",
+   "notes": "Source: TRG Prime Fiends & Fables 2.7, p. 114.\n\nPublished final values are stored in module validation metadata; calculated components remain separate."
+  },
+  "gm": {
+   "challenge": 0,
+   "dp": 137.6,
+   "role": "Standard creature",
+   "faction": "",
+   "disposition": "neutral",
+   "treasure": "",
+   "notes": "Level DC 15. The published attack total requires an Other -1 adjustment after using Dexterity for its finesse and missile attacks. The published HP 30 requires Other -2 with the Tough Creature Class.",
+   "isMook": false,
+   "challengeZero": true
+  }
+ },
+ "prototypeToken": {
+  "name": "Goblin Warrior",
+  "displayName": 20,
+  "actorLink": false,
+  "appendNumber": false,
+  "prependAdjective": false,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/fiends-and-fables-prime/assets/creatures/Goblin Warrior.png",
+   "anchorX": 0.5,
+   "anchorY": 0.5,
+   "offsetX": 0,
+   "offsetY": 0,
+   "fit": "contain",
+   "scaleX": 1,
+   "scaleY": 1,
+   "rotation": 0,
+   "tint": "#ffffff",
+   "alphaThreshold": 0.75
+  },
+  "hexagonalShape": 0,
+  "lockRotation": false,
+  "rotation": 0,
+  "alpha": 1,
+  "disposition": -1,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "resources.hp"
+  },
+  "bar2": {
+   "attribute": "resources.pp"
+  },
+  "light": {
+   "negative": false,
+   "priority": 0,
+   "alpha": 0.5,
+   "angle": 360,
+   "bright": 0,
+   "color": null,
+   "coloration": 1,
+   "dim": 0,
+   "attenuation": 0.5,
+   "luminosity": 0.5,
+   "saturation": 0,
+   "contrast": 0,
+   "shadows": 0,
+   "animation": {
+    "type": null,
+    "speed": 5,
+    "intensity": 5,
+    "reverse": false
+   },
+   "darkness": {
+    "min": 0,
+    "max": 1
+   }
+  },
+  "sight": {
+   "enabled": true,
+   "range": 55,
+   "angle": 360,
+   "visionMode": "basic",
+   "color": null,
+   "attenuation": 0.1,
+   "brightness": 0,
+   "saturation": 0,
+   "contrast": 0
+  },
+  "detectionModes": [],
+  "ring": {
+   "enabled": false,
+   "colors": {
+    "ring": null,
+    "background": null
+   },
+   "effects": 1,
+   "subject": {
+    "scale": 1,
+    "texture": null
+   }
+  },
+  "flags": {},
+  "randomImg": false
+ },
+ "items": [
+  {
+   "_id": "45GouilEHedD20SK",
+   "name": "Nimble Escape",
+   "type": "ability",
+   "img": "icons/svg/daze.svg",
+   "system": {
+    "source": "TRG Prime Fiends & Fables 2.7",
+    "category": "Creature",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "",
+    "active": true,
+    "description": "Trigger: A creature ends a move action which leaves them adjacent.\n\nThe goblin may use the step action.",
+    "usesPerDay": "",
+    "bonusUses": 0,
+    "usesValue": 0,
+    "sourceRace": "Goblin",
+    "sourceClass": "",
+    "traits": "Reaction, Move"
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {
+    "trg-prime": {
+     "creatureAbility": {
+      "printedTraits": "",
+      "printedAction": "Reaction",
+      "printedArea": "",
+      "activation": {
+       "kind": "reaction",
+       "trigger": "A creature ends a move action which leaves them adjacent",
+       "effect": "The goblin may use the step action"
+      },
+      "reactionMove": {
+       "trigger": "adjacent",
+       "feet": 5,
+       "speedKey": "land"
+      }
+     }
+    },
+    "fiends-and-fables-prime": {
+     "manualResolution": false
+    }
+   },
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.fiends-and-fables-prime.abilities.yvhrIWIaQwyfz0Nu",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "6c7f7b6d0b234c01",
+   "name": "Arrows (20)",
+   "type": "ammunition",
+   "img": "icons/weapons/ammunition/arrow-broadhead-white.webp",
+   "system": {
+    "quantity": 20,
+    "weight": 3,
+    "price": 1,
+    "equipped": false,
+    "invested": false,
+    "hp": {
+     "value": 0,
+     "max": 0
+    },
+    "traits": "",
+    "description": "These projectiles are the ammunition for bows. The shaft of an arrow is made of wood. It is stabilized in flight by fletching at one end and bears a metal head on the other.",
+    "damage": "",
+    "armourRending": 0,
+    "compatibleWeaponGroup": "Bow",
+    "itemLevel": 0,
+    "damageTypeOverride": "",
+    "rangeIncrementBonus": 0,
+    "damageModifier": 0,
+    "extraDamage": "",
+    "extraDamageType": "",
+    "splashDamage": 0,
+    "allowsSubdual": false,
+    "batchSize": 20,
+    "stowed": false
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {},
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786806366500,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.ammunition.Item.46Rdn4rh492PQjiZ",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "6pxmIKoUMPFylJXP",
+   "name": "Unarmed",
+   "type": "weapon",
+   "img": "systems/trg-prime/assets/weapons/unarmed-strike.png",
+   "system": {
+    "quantity": 1,
+    "weight": 0,
+    "price": 0,
+    "equipped": true,
+    "invested": false,
+    "hp": {
+     "value": 0,
+     "max": 0
+    },
+    "traits": "Agile, Finesse",
+    "description": "Published Unarmed attack.",
+    "attackBonus": 0,
+    "damage": "1d3",
+    "damageType": "subdual",
+    "baseDamage": 0,
+    "hands": 0,
+    "range": "",
+    "armourRending": 0,
+    "proficiency": "",
+    "fumbleDC": 5,
+    "attackMode": "melee",
+    "rangeIncrement": 0,
+    "group": "Brawling",
+    "category": "Unarmed",
+    "size": "medium",
+    "itemLevel": 0,
+    "quality": "standard",
+    "material": "",
+    "superiorTraits": "",
+    "loaded": true,
+    "reloadProgress": 0,
+    "usedQuickLoadThisRound": false,
+    "spinBonus": 0,
+    "attackedThisTurn": false,
+    "natural": true,
+    "stowed": false,
+    "twoHandedGrip": false,
+    "runes": "",
+    "magazine": 0
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {
+    "fiends-and-fables-prime": {
+     "expectedAttack": 3,
+     "expectedDamage": "1d3+3",
+     "secondaryDamage": "",
+     "manualSecondaryDamage": false
+    },
+    "trg-prime": {
+     "statBlockWeapon": true
+    }
+   },
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.weapons.x8MYuFGZP3HWy3zc",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "894DHuYzaDDFJhDo",
+   "name": "Exceptional Training",
+   "type": "feat",
+   "img": "systems/trg-prime/assets/feats/racial.png",
+   "system": {
+    "source": "Chapter 5",
+    "category": "Racial",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "",
+    "active": true,
+    "description": "You’ve studied under a renowned mentor, who taught you the secrets of a particular skill.\n\nYou may select any one skill which becomes a class skill for you.\n\nBe aware that this feat may only be selected for a skill which is currently not a class skill.",
+    "traits": "",
+    "usesPerDay": "",
+    "bonusUses": 0,
+    "usesValue": 0,
+    "sourceRace": "Human",
+    "sourceClass": "",
+    "sourceArchetype": "",
+    "grantedSpells": "",
+    "grantedAbilities": "",
+    "grantedFeats": ""
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {},
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.feats.Wv6jNKrd7FM1MKPn",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "9BKJEmEF8eG00ORB",
+   "name": "Goblin",
+   "type": "race",
+   "img": "icons/svg/mystery-man.svg",
+   "system": {
+    "source": "TRG Prime Fiends & Fables 2.7",
+    "category": "Creature",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "",
+    "active": true,
+    "description": "The reusable Goblin Race shared by the published Goblin Warrior and Goblin Elite statblocks.",
+    "abilityModifiers": "Con +1, Dex +1, Int -1, Cha +1",
+    "maximumSize": "",
+    "languages": "",
+    "grantedFeats": "",
+    "racialAbilities": "Nimble Escape",
+    "grantedWeapons": "",
+    "specialistSkills": "",
+    "coreLanguages": "",
+    "additionalLanguages": "",
+    "languageChoices": ""
+   },
+   "effects": [
+    {
+     "_id": "MzkgaNmNs8nEUm1n",
+     "name": "Goblin: racial ability modifiers",
+     "img": "icons/svg/upgrade.svg",
+     "transfer": true,
+     "disabled": false,
+     "flags": {
+      "trg-prime": {
+       "featPassive": true
+      }
+     },
+     "type": "base",
+     "system": {},
+     "origin": null,
+     "duration": {},
+     "statuses": [],
+     "description": "Con +1, Dex +1, Int -1, Cha +1",
+     "tint": "#ffffff",
+     "_stats": {
+      "coreVersion": "14.365",
+      "systemId": "trg-prime",
+      "systemVersion": "3.288.1",
+      "createdTime": 1786500000000,
+      "modifiedTime": 1786500000000,
+      "lastModifiedBy": null,
+      "compendiumSource": null,
+      "duplicateSource": null,
+      "exportSource": null
+     },
+     "start": null,
+     "showIcon": 1,
+     "folder": null,
+     "sort": 0,
+     "changes": [
+      {
+       "key": "system.attributes.constitution.racial",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      },
+      {
+       "key": "system.attributes.dexterity.racial",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      },
+      {
+       "key": "system.attributes.intelligence.racial",
+       "mode": 2,
+       "value": "-1",
+       "priority": 20
+      },
+      {
+       "key": "system.attributes.charisma.racial",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      }
+     ]
+    }
+   ],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {},
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.fiends-and-fables-prime.races.VUswnhJcU0oSou7s",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "E5wL7uIVdrhtwhuw",
+   "name": "Chest Armour",
+   "type": "armour",
+   "img": "systems/trg-prime/assets/armour/leather.png",
+   "system": {
+    "quantity": 1,
+    "weight": 10,
+    "price": 20,
+    "equipped": true,
+    "invested": false,
+    "hp": {
+     "value": 20,
+     "max": 20
+    },
+    "traits": "-",
+    "description": "Leather armour, crafted from animal hides and tanned leather, strikes a balance between lightness and flexibility, offering moderate protection against minor attacks. Its pliable nature allows for ease of movement, making it a preferred choice for those seeking mobility and agility in combat. While it may not withstand heavy blows or powerful strikes, it provides a certain level of defence against lighter assaults.",
+    "category": "Light",
+    "material": "",
+    "isHelmet": false,
+    "dr": 1,
+    "hardness": 0,
+    "penalty": 0,
+    "proficiency": "",
+    "maxDexBonus": 6,
+    "speedPenalty": 0,
+    "itemLevel": 0,
+    "coversTorso": true,
+    "coversArms": false,
+    "coversLegs": false,
+    "stowed": false,
+    "quality": "standard",
+    "superiorTraits": "",
+    "runes": ""
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {},
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.armour.DOHBbsH0UhIm4pl9",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "LFbeW3R82Q01jCWn",
+   "name": "Tough (Creature Class)",
+   "type": "class",
+   "img": "icons/svg/statue.svg",
+   "system": {
+    "source": "Creature Codex",
+    "category": "",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "",
+    "active": true,
+    "description": "A tough is proficient in the use of all armour and shields (including tower shields). They may use all simple and martial weapons.\n\nClass Skills Athletics, Climbing, Culture, Diplomacy, Handle Animal, Intimidate, Survival\n\nSkill Points 4 + Int per level\n\nHit Points 10 + Con per level\n\nMagic They have no spell casting abilities but must select a magical tradition at 1st level.",
+    "traits": "",
+    "classType": "Martial",
+    "keyAbilityScores": "",
+    "classSkills": "athletics, climbing, culture, diplomacy, handleAnimal, intimidate, survival",
+    "grantedFeats": "",
+    "classAbilities": "",
+    "proficiencies": "A tough is proficient in the use of all armour and shields (including tower shields). They may use all simple and martial weapons.",
+    "hitPoints": 10,
+    "skillPoints": 4,
+    "skillPointAbility": "intelligence",
+    "magicalTradition": "",
+    "magicalAbility": "",
+    "casterStyle": "",
+    "repertoireCategory": "",
+    "memorisationStyle": "",
+    "cantripsPerDay": 0,
+    "spellBookFirstPicks": 0,
+    "grantedGear": "",
+    "progression": [
+     {
+      "level": 1,
+      "bab": 1,
+      "bdb": 1,
+      "fortitude": 6,
+      "reflex": 3,
+      "will": 0,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 1
+     },
+     {
+      "level": 2,
+      "bab": 2,
+      "bdb": 2,
+      "fortitude": 7,
+      "reflex": 4,
+      "will": 1,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 2
+     },
+     {
+      "level": 3,
+      "bab": 3,
+      "bdb": 3,
+      "fortitude": 8,
+      "reflex": 5,
+      "will": 2,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 3
+     },
+     {
+      "level": 4,
+      "bab": 4,
+      "bdb": 4,
+      "fortitude": 9,
+      "reflex": 6,
+      "will": 3,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 4
+     },
+     {
+      "level": 5,
+      "bab": 5,
+      "bdb": 5,
+      "fortitude": 10,
+      "reflex": 7,
+      "will": 4,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 5
+     },
+     {
+      "level": 6,
+      "bab": 6,
+      "bdb": 6,
+      "fortitude": 11,
+      "reflex": 8,
+      "will": 5,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 6
+     },
+     {
+      "level": 7,
+      "bab": 7,
+      "bdb": 7,
+      "fortitude": 12,
+      "reflex": 9,
+      "will": 6,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 7
+     },
+     {
+      "level": 8,
+      "bab": 8,
+      "bdb": 8,
+      "fortitude": 13,
+      "reflex": 10,
+      "will": 7,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 8
+     },
+     {
+      "level": 9,
+      "bab": 9,
+      "bdb": 9,
+      "fortitude": 14,
+      "reflex": 11,
+      "will": 8,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 9
+     },
+     {
+      "level": 10,
+      "bab": 10,
+      "bdb": 10,
+      "fortitude": 15,
+      "reflex": 12,
+      "will": 9,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 10
+     },
+     {
+      "level": 11,
+      "bab": 11,
+      "bdb": 11,
+      "fortitude": 16,
+      "reflex": 13,
+      "will": 10,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 11
+     },
+     {
+      "level": 12,
+      "bab": 12,
+      "bdb": 12,
+      "fortitude": 17,
+      "reflex": 14,
+      "will": 11,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 12
+     },
+     {
+      "level": 13,
+      "bab": 13,
+      "bdb": 13,
+      "fortitude": 18,
+      "reflex": 15,
+      "will": 12,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 13
+     },
+     {
+      "level": 14,
+      "bab": 14,
+      "bdb": 14,
+      "fortitude": 19,
+      "reflex": 16,
+      "will": 13,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 14
+     },
+     {
+      "level": 15,
+      "bab": 15,
+      "bdb": 15,
+      "fortitude": 20,
+      "reflex": 17,
+      "will": 14,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 15
+     },
+     {
+      "level": 16,
+      "bab": 16,
+      "bdb": 16,
+      "fortitude": 21,
+      "reflex": 18,
+      "will": 15,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 16
+     },
+     {
+      "level": 17,
+      "bab": 17,
+      "bdb": 17,
+      "fortitude": 22,
+      "reflex": 19,
+      "will": 16,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 17
+     },
+     {
+      "level": 18,
+      "bab": 18,
+      "bdb": 18,
+      "fortitude": 23,
+      "reflex": 20,
+      "will": 17,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 18
+     },
+     {
+      "level": 19,
+      "bab": 19,
+      "bdb": 19,
+      "fortitude": 24,
+      "reflex": 21,
+      "will": 18,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 19
+     },
+     {
+      "level": 20,
+      "bab": 20,
+      "bdb": 20,
+      "fortitude": 25,
+      "reflex": 22,
+      "will": 19,
+      "bonusFeats": 1,
+      "casterLevel": null,
+      "pp": null,
+      "bsb": 0,
+      "effectiveLevel": 20
+     }
+    ]
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {
+    "trg-prime": {
+     "creatureClass": {
+      "key": "TOUGH",
+      "ranks": {
+       "bab": "Primary",
+       "bdb": "Primary",
+       "fortitude": "Primary",
+       "reflex": "Secondary",
+       "will": "Tertiary",
+       "bsb": null,
+       "casterLevel": null
+      },
+      "ppPerLevel": 0,
+      "fixedRanksPerLevel": [],
+      "printedDefenceLabel": "Base Attack Bonus",
+      "combinedAttackDefence": false
+     }
+    }
+   },
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.creature-classes.gg3mPWzigGFbeg0Z",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "LS7gYlM1khob0rA9",
+   "name": "Bravery",
+   "type": "feat",
+   "img": "systems/trg-prime/assets/feats/class.png",
+   "system": {
+    "source": "Chapter 5",
+    "category": "Class",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "",
+    "active": true,
+    "description": "You have developed a will of iron when in the face of adversity.\n\nYou gain +2 circumstance bonus against all emotion and fear-based saving throws. Furthermore, you reduce the severity of the frightened condition by 1 each time you succumb to it.",
+    "usesPerDay": "",
+    "bonusUses": 0,
+    "usesValue": 0,
+    "sourceRace": "",
+    "sourceClass": "",
+    "sourceArchetype": "",
+    "traits": "Martial",
+    "grantedSpells": "",
+    "grantedAbilities": "",
+    "grantedFeats": ""
+   },
+   "effects": [
+    {
+     "_id": "v5nGmfRYQ4WnjH1m",
+     "name": "Bravery",
+     "img": "icons/svg/book.svg",
+     "transfer": true,
+     "disabled": false,
+     "description": "+2 circumstance bonus on saving throws against emotion and fear effects, applied automatically. Frightened also lands one step milder each time you succumb to it.",
+     "flags": {
+      "trg-prime": {
+       "featNote": true
+      }
+     },
+     "type": "base",
+     "system": {},
+     "origin": null,
+     "duration": {
+      "value": null,
+      "units": "seconds",
+      "expiry": null,
+      "expired": false
+     },
+     "statuses": [],
+     "tint": "#ffffff",
+     "_stats": {
+      "coreVersion": "14.363",
+      "systemId": null,
+      "systemVersion": null,
+      "createdTime": null,
+      "modifiedTime": null,
+      "lastModifiedBy": null,
+      "compendiumSource": null,
+      "duplicateSource": null,
+      "exportSource": null
+     },
+     "start": null,
+     "showIcon": 1,
+     "folder": null,
+     "sort": 0,
+     "changes": []
+    }
+   ],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {
+    "trg-prime": {
+     "conditionals": [
+      {
+       "kind": "modifier",
+       "value": 2,
+       "type": "circumstance",
+       "auto": true,
+       "label": "Bravery",
+       "scope": "saving throws against emotion and fear effects",
+       "when": {
+        "checkTypes": [
+         "save"
+        ],
+        "traits": [
+         "emotion",
+         "fear"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.feats.We2Fx60i7QNkW6Uu",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "S7OVAfbGEfFA6W00",
+   "name": "Humanoid",
+   "img": "icons/svg/mystery-man.svg",
+   "type": "creature-type",
+   "system": {
+    "source": "Creature Codex",
+    "category": "",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "",
+    "active": true,
+    "description": "A Humanoid usually has two arms, two legs, and one head, or a humanlike torso, arms, and a head. Humanoids have few or no supernatural or extraordinary abilities, but most can speak and usually have well-developed societies. They usually are small or medium although some are much larger. Every humanoid creature also has a subtype.\n\nTRAITS\n\n◆ Humanoids breathe, eat, and sleep.\n◆ Humanoid creatures will usually have a Death State of 5.",
+    "traits": "",
+    "abilityModifiers": "",
+    "grantedAbilities": "",
+    "deathState": 5,
+    "noDeathState": false,
+    "criticalResistance": 0,
+    "naturalDR": 0,
+    "elementalImmunity": "",
+    "elementalWeakness": "",
+    "critImmune": false,
+    "noFlanking": false,
+    "blindsight": false,
+    "critOnlyDamage": false
+   },
+   "effects": [
+    {
+     "_id": "RxdiV4M12XGjDSx2",
+     "name": "Humanoid: Death State",
+     "img": "icons/svg/upgrade.svg",
+     "transfer": true,
+     "disabled": false,
+     "changes": [
+      {
+       "key": "system.combat.deathState",
+       "mode": 5,
+       "value": "5",
+       "priority": 10
+      }
+     ],
+     "flags": {
+      "trg-prime": {
+       "featPassive": true
+      }
+     },
+     "type": "base",
+     "system": {},
+     "origin": null,
+     "duration": {},
+     "statuses": [],
+     "description": "Death State 5.",
+     "tint": "#ffffff",
+     "_stats": {
+      "coreVersion": "14.365",
+      "systemId": "trg-prime",
+      "systemVersion": "3.288.1",
+      "createdTime": 1786500000000,
+      "modifiedTime": 1786500000000,
+      "lastModifiedBy": null,
+      "compendiumSource": null,
+      "duplicateSource": null,
+      "exportSource": null
+     }
+    }
+   ],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {},
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.creature-types.SdkUz03hNIpUOq6v",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "Xcr1liA10H5OlqiO",
+   "name": "Shortsword",
+   "type": "weapon",
+   "img": "systems/trg-prime/assets/weapons/short-sword.png",
+   "system": {
+    "quantity": 1,
+    "weight": 2,
+    "price": 10,
+    "equipped": true,
+    "invested": false,
+    "hp": {
+     "value": 0,
+     "max": 0
+    },
+    "traits": "Agile, Finesse, Versatile P",
+    "description": "Published Shortsword attack.",
+    "attackBonus": 0,
+    "damage": "1d6",
+    "damageType": "slashing",
+    "baseDamage": 0,
+    "hands": 1,
+    "range": "",
+    "armourRending": 0,
+    "proficiency": "",
+    "fumbleDC": 6,
+    "attackMode": "melee",
+    "rangeIncrement": 0,
+    "group": "Sword",
+    "category": "Martial",
+    "size": "small",
+    "itemLevel": 0,
+    "stowed": false,
+    "twoHandedGrip": false,
+    "quality": "standard",
+    "material": "",
+    "superiorTraits": "",
+    "runes": "",
+    "loaded": true,
+    "magazine": 0,
+    "reloadProgress": 0,
+    "usedQuickLoadThisRound": false,
+    "spinBonus": 0,
+    "attackedThisTurn": false,
+    "natural": false
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {
+    "fiends-and-fables-prime": {
+     "expectedAttack": 3,
+     "expectedDamage": "1d6+3",
+     "secondaryDamage": "",
+     "manualSecondaryDamage": false
+    },
+    "trg-prime": {
+     "statBlockWeapon": true
+    }
+   },
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.weapons.FTGHXk99aDXH4QMt",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "anFml3J94GAn6vzJ",
+   "name": "Shield",
+   "type": "shield",
+   "img": "systems/trg-prime/assets/shields/light-wooden-shield.png",
+   "system": {
+    "quantity": 1,
+    "weight": 5,
+    "price": 10,
+    "equipped": true,
+    "invested": false,
+    "hp": {
+     "value": 10,
+     "max": 10
+    },
+    "traits": "",
+    "description": "Published light shield; Defence Bonus +1.",
+    "dr": 0,
+    "hardness": 0,
+    "brokenThreshold": 0,
+    "proficiency": "",
+    "penalty": -1,
+    "defenceBonus": 1,
+    "category": "light",
+    "metal": false,
+    "itemLevel": 0,
+    "shieldBashDamage": "1d4",
+    "shieldBashFumbleDC": 6,
+    "shieldBashDamageType": "bludgeoning",
+    "stowed": false,
+    "quality": "standard",
+    "material": "",
+    "superiorTraits": "",
+    "runes": "",
+    "size": "small"
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {},
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.shields.tQDdfajYiQHdL8x1",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "lXWtWozefQkgH6EK",
+   "name": "Shortbow",
+   "type": "weapon",
+   "img": "systems/trg-prime/assets/weapons/short-bow.png",
+   "system": {
+    "quantity": 1,
+    "weight": 2,
+    "price": 40,
+    "equipped": false,
+    "invested": false,
+    "hp": {
+     "value": 0,
+     "max": 0
+    },
+    "traits": "Deadly, 2-Handed, Quick Load, Range 60",
+    "description": "Published Shortbow attack.",
+    "attackBonus": 0,
+    "damage": "1d6",
+    "damageType": "piercing",
+    "baseDamage": 0,
+    "hands": 2,
+    "range": "60 ft",
+    "armourRending": 0,
+    "proficiency": "",
+    "fumbleDC": 8,
+    "attackMode": "missile",
+    "rangeIncrement": 60,
+    "group": "Bow",
+    "category": "Martial",
+    "size": "medium",
+    "itemLevel": 0,
+    "stowed": false,
+    "twoHandedGrip": false,
+    "quality": "standard",
+    "material": "",
+    "superiorTraits": "",
+    "runes": "",
+    "loaded": true,
+    "magazine": 0,
+    "reloadProgress": 0,
+    "usedQuickLoadThisRound": false,
+    "spinBonus": 0,
+    "attackedThisTurn": false,
+    "natural": false
+   },
+   "effects": [],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {
+    "fiends-and-fables-prime": {
+     "expectedAttack": 3,
+     "expectedDamage": "1d6",
+     "secondaryDamage": "",
+     "manualSecondaryDamage": false
+    },
+    "trg-prime": {
+     "statBlockWeapon": true
+    }
+   },
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.weapons.4FUS8YjZ7NImwoi5",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "r2cSUobJHkPgHqG5",
+   "name": "Weapon Finesse",
+   "type": "feat",
+   "img": "systems/trg-prime/assets/feats/general.png",
+   "system": {
+    "source": "Chapter 5",
+    "category": "General",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "Dex at least 1 higher than Str",
+    "active": true,
+    "description": "When a fight breaks out, you prefer swift, lightweight weapons, and you strike where it hurts.\n\nWhen you attack with a finesse melee weapon, you can add your Dex to damage rolls instead of Str.",
+    "usesPerDay": "",
+    "bonusUses": 0,
+    "usesValue": 0,
+    "sourceRace": "",
+    "sourceClass": "",
+    "sourceArchetype": "",
+    "traits": "",
+    "grantedSpells": "",
+    "grantedAbilities": "",
+    "grantedFeats": ""
+   },
+   "effects": [
+    {
+     "_id": "72oiTDUROeOqWfPF",
+     "name": "Weapon Finesse",
+     "img": "icons/svg/book.svg",
+     "transfer": true,
+     "disabled": false,
+     "description": "Finesse melee weapons add your Dex to damage instead of Str — applied automatically in the damage roll whenever Dex is the better stat.",
+     "flags": {
+      "trg-prime": {
+       "featNote": true
+      }
+     },
+     "type": "base",
+     "system": {},
+     "origin": null,
+     "duration": {
+      "value": null,
+      "units": "seconds",
+      "expiry": null,
+      "expired": false
+     },
+     "statuses": [],
+     "tint": "#ffffff",
+     "_stats": {
+      "coreVersion": "14.365",
+      "systemId": "trg-prime",
+      "systemVersion": "3.288.1",
+      "createdTime": 1786500000000,
+      "modifiedTime": 1786500000000,
+      "lastModifiedBy": null,
+      "compendiumSource": null,
+      "duplicateSource": null,
+      "exportSource": null
+     },
+     "start": null,
+     "showIcon": 1,
+     "folder": null,
+     "sort": 0,
+     "changes": []
+    }
+   ],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {},
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.feats.DSxENflv2A8LyFLj",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  },
+  {
+   "_id": "w8FuIcYKTOEug14o",
+   "name": "Darkvision (55 ft.)",
+   "type": "ability",
+   "img": "icons/environment/people/cleric-grey.webp",
+   "system": {
+    "source": "Chapter 2",
+    "category": "Racial",
+    "tier": "",
+    "level": 0,
+    "prerequisites": "",
+    "active": true,
+    "description": "You can see in darkness without the need of a light source, though your vision in darkness is in black and white.",
+    "usesPerDay": "",
+    "bonusUses": 0,
+    "usesValue": 0,
+    "sourceRace": "Ascendan, Dwarf, Kornargon, Orc",
+    "sourceClass": "",
+    "traits": ""
+   },
+   "effects": [
+    {
+     "_id": "eFxLIvnCGQAHiV37",
+     "name": "Darkvision",
+     "img": "icons/svg/book.svg",
+     "transfer": true,
+     "disabled": false,
+     "description": "Sees in darkness without a light source (black and white).",
+     "flags": {
+      "trg-prime": {
+       "featNote": true
+      }
+     },
+     "type": "base",
+     "system": {},
+     "origin": null,
+     "duration": {
+      "value": null,
+      "units": "seconds",
+      "expiry": null,
+      "expired": false
+     },
+     "statuses": [],
+     "tint": "#ffffff",
+     "_stats": {
+      "coreVersion": "14.363",
+      "systemId": null,
+      "systemVersion": null,
+      "createdTime": null,
+      "modifiedTime": null,
+      "lastModifiedBy": null,
+      "compendiumSource": null,
+      "duplicateSource": null,
+      "exportSource": null
+     },
+     "start": null,
+     "showIcon": 1,
+     "folder": null,
+     "sort": 0,
+     "changes": []
+    }
+   ],
+   "folder": null,
+   "sort": 0,
+   "ownership": {
+    "default": 0
+   },
+   "flags": {
+    "trg-prime": {
+     "creatureAbility": {
+      "derives": {
+       "sense": {
+        "category": "primary",
+        "special": true,
+        "modality": "visual",
+        "modalityFrom": "a form of sight; the chapter gives it a light-level step",
+        "fixedFeet": 55
+       },
+       "light": {
+        "raisesLevelBy": 2
+       }
+      },
+      "source": "Chapter 8"
+     }
+    }
+   },
+   "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "trg-prime",
+    "systemVersion": "3.315.1",
+    "createdTime": 1786500000000,
+    "modifiedTime": 1786806366500,
+    "lastModifiedBy": null,
+    "compendiumSource": "Compendium.trg-prime.abilities.vCbewmPdYNpHNnHl",
+    "duplicateSource": null,
+    "exportSource": null
+   }
+  }
+ ],
+ "effects": [],
+ "folder": null,
+ "sort": 0,
+ "ownership": {
+  "default": 0
+ },
+ "flags": {
+  "fiends-and-fables-prime": {
+   "pilot": true,
+   "source": {
+    "book": "TRG Prime Fiends & Fables 2.7",
+    "page": 114
+   },
+   "allocation": {
+    "available": 6,
+    "allocated": {
+     "strength": 1,
+     "constitution": 1,
+     "dexterity": 1,
+     "intelligence": 1,
+     "wisdom": 1,
+     "charisma": 1
+    }
+   },
+   "published": {
+    "abilities": {
+     "strength": 0,
+     "constitution": 2,
+     "dexterity": 3,
+     "intelligence": 0,
+     "wisdom": 1,
+     "charisma": 2
+    },
+    "initiative": 20,
+    "movement": {
+     "land": 20
+    },
+    "skills": {
+     "acrobatics": 3,
+     "athletics": 3,
+     "climbing": 5,
+     "handleAnimal": 4,
+     "intimidate": 4,
+     "perception": 2,
+     "stealth": 5,
+     "survival": 3,
+     "thievery": 4
+    },
+    "defence": 15,
+    "dr": 1,
+    "saves": {
+     "fortitude": 8,
+     "reflex": 6,
+     "will": 1
+    },
+    "hp": 30,
+    "level": 1,
+    "effectiveLevel": 0,
+    "dc": 15
+   },
+   "manualAutomation": [
+    "Nimble Escape trigger and Step are resolved manually."
+   ],
+   "codex": {
+    "audit": "2026-11-28",
+    "level": 1,
+    "dp": 137.6,
+    "dpLow": 136.6,
+    "dpHigh": 139.6,
+    "percentOfBenchmark": 55.04,
+    "benchmark": 250,
+    "xpm": -0.2,
+    "effectiveLevel": 0,
+    "effectiveLevelLow": 0,
+    "effectiveLevelHigh": 0,
+    "approvedComponents": 1,
+    "estimatedComponents": 1,
+    "unresolvedComponents": 0,
+    "status": "applied",
+    "printedEffectiveLevel": 0,
+    "classFeats": "free (ruling of 28 November 2026)",
+    "approvedValues": "component values 1 to 33 approved 28 November 2026"
+   }
+  },
+  "trg-prime": {
+   "exceptionalTraining": {
+    "skill": "stealth",
+    "written": 0
+   }
+  }
+ },
+ "_stats": {
+  "coreVersion": "14.365",
+  "systemId": "trg-prime",
+  "systemVersion": "3.315.1",
+  "createdTime": 1786500000000,
+  "modifiedTime": 1786806366500,
+  "lastModifiedBy": null,
+  "compendiumSource": null,
+  "duplicateSource": null,
+  "exportSource": null
+ }
+}

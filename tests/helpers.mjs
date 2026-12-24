@@ -13,7 +13,8 @@ export class FakeGitHub {
   }
   id(prefix) { this.n += 1; return (prefix + String(this.n).padStart(6, "0")).padEnd(40, "0"); }
   seed(files) { const tree = this.id("t"); this.trees.set(tree, new Map(Object.entries(files).map(([p, text]) => { const b = this.id("b"); this.blobs.set(b, text); return [p, b]; }))); const c = this.id("c"); this.commits.set(c, { tree, parents: [] }); this.head = c; return c; }
-  files(commit = this.head) { const t = this.trees.get(this.commits.get(commit).tree); return Object.fromEntries([...t].map(([p, b]) => [p, this.blobs.get(b)])); }
+  files(commit = this.head) { const t = this.trees.get(this.commits.get(commit).tree); return Object.fromEntries([...t].map(([p, b]) => [p, String(this.blobs.get(b))])); }
+  raw(path, commit = this.head) { const t = this.trees.get(this.commits.get(commit).tree); return this.blobs.get(t.get(path)); }
   fetch = async (url, init = {}) => {
     const method = init.method ?? "GET"; const path = url.replace("https://api.github.com", ""); const body = init.body ? JSON.parse(init.body) : null;
     this.calls.push({ method, path, headers: init.headers ?? {} });
@@ -26,13 +27,14 @@ export class FakeGitHub {
     let m;
     if ((m = path.match(/\/git\/trees\/([^?]+)\?recursive=1$/))) {
       if (!this.head) return response(409, { message: "Git Repository is empty." });
-      const commit = m[1] === "main" ? this.head : m[1]; const treeId = this.commits.get(commit)?.tree; if (!treeId) return response(404, {});
+      const commit = m[1] === "main" ? this.head : m[1]; this.treeReads = (this.treeReads ?? 0) + 1; if (this.onTree) { const hook = this.onTree; this.onTree = null; await hook(); } const treeId = this.commits.get(commit)?.tree; if (!treeId) return response(404, {});
       if (init.headers["If-None-Match"] === `"${treeId}"`) return response(304, null);
       return response(200, { sha: treeId, truncated: false, tree: [...this.trees.get(treeId)].map(([p, sha]) => ({ path: p, sha, type: "blob", size: this.blobs.get(sha).length })) }, { etag: `"${treeId}"` });
     }
-    if ((m = path.match(/\/contents\/(.+)\?ref=(.+)$/))) { if (!this.head) return response(404, {}); const t = this.trees.get(this.commits.get(this.head).tree); const p = decodeURIComponent(m[1]); return t.has(p) ? response(200, this.blobs.get(t.get(p))) : response(404, { message: "Not Found" }); }
+    if ((m = path.match(/\/contents\/(.+)\?ref=(.+)$/))) { if (!this.head) return response(404, {}); const ref = decodeURIComponent(m[2]); const t = this.trees.get(this.commits.get(this.commits.has(ref) ? ref : this.head).tree); const p = decodeURIComponent(m[1]); return t.has(p) ? response(200, String(this.blobs.get(t.get(p)))) : response(404, { message: "Not Found" }); }
     if (!this.push && method !== "GET") return response(403, { message: "Resource not accessible" }, { "x-ratelimit-remaining": "4000" });
-    if (path === `${R}/git/blobs` && method === "POST") { const sha = this.id("b"); this.blobs.set(sha, body.encoding === "base64" ? Buffer.from(body.content, "base64").toString() : body.content); return response(201, { sha }); }
+    if (path === `${R}/git/blobs` && method === "POST") { const sha = this.id("b"); this.blobs.set(sha, body.encoding === "base64" ? Buffer.from(body.content, "base64") : body.content); return response(201, { sha }); }
+    if ((m = path.match(/\/git\/blobs\/(\w+)$/)) && method === "GET") { if (!this.blobs.has(m[1])) return response(404, {}); const v = this.blobs.get(m[1]); return response(200, { sha: m[1], encoding: "base64", content: Buffer.from(v).toString("base64").replace(/(.{60})/g, "$1\n") }); }
     if ((m = path.match(/\/git\/commits\/(\w+)$/)) && method === "GET") { const c = this.commits.get(m[1]); return c ? response(200, { sha: m[1], tree: { sha: c.tree } }) : response(404, {}); }
     if (path === `${R}/git/trees` && method === "POST") { const base = new Map(this.trees.get(body.base_tree) ?? []); for (const e of body.tree) { if (e.sha === null) base.delete(e.path); else base.set(e.path, e.sha); } const sha = this.id("t"); this.trees.set(sha, base); return response(201, { sha }); }
     if (path === `${R}/git/commits` && method === "POST") { const sha = this.id("c"); this.commits.set(sha, { tree: body.tree, parents: body.parents, message: body.message }); return response(201, { sha }); }

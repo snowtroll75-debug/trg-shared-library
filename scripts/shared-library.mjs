@@ -6,6 +6,10 @@ import { DATA_VERSION, MODULE_ID, MODULE_TITLE } from "../module/constants.mjs";
 import { registerSettings, getSetting, setSetting } from "../module/settings.mjs";
 import { log, setDebugSource } from "../module/log.mjs";
 import { liveCompatibility, liveSourcebooks } from "../module/compat.mjs";
+import { registerMenus } from "../module/menus.mjs";
+import { copyLinkFrom, entryOf } from "../module/links.mjs";
+
+registerMenus();
 
 let usable = false;
 let ready = false;
@@ -35,6 +39,14 @@ async function openWizard() {
   return openSetupWizard();
 }
 
+/** The library's window once the world is set up; the wizard until then. */
+async function openMain() {
+  if (!game.user?.isGM) return null;
+  if (!getSetting("setupComplete")) return openWizard();
+  const { openLibraryWindow } = await import("../module/library-window.mjs");
+  return openLibraryWindow();
+}
+
 /** Stepwise world-data migrations. Each step is idempotent and touches only this module's own settings. */
 async function migrate() {
   const from = getSetting("dataVersion");
@@ -57,18 +69,43 @@ Hooks.once("ready", async () => {
   usable = true;
   addSidebarButton();
   const { library, connectionStatus, loginCheck } = await import("../module/library.mjs");
+  const flows = await import("../module/foundry.mjs");
   game.modules.get(MODULE_ID).api = Object.freeze({
-    openSetup: openWizard,
+    open: openMain, openSetup: openWizard,
     status: (options) => connectionStatus(options),
     session: () => library().auth.session(),
     signOut: () => library().auth.signOut(),
     sourcebooks: liveSourcebooks,
-    diagnostics: () => ({ version: game.modules.get(MODULE_ID).version, session: library().auth.session(), requests: library().github.requests, rate: { ...library().github.rate }, log: log.history() })
+    /** Synchronise now. `filter` may name `packs` or shared `ids`. Resolves with what happened; never throws. */
+    sync: (options) => flows.runSync(options),
+    check: () => flows.checkForChanges(),
+    /** Open the publishing window for a document. */
+    publish: async (document, mode = "new") => (await import("../module/publish-dialog.mjs")).openPublishDialog(document, mode),
+    pending: () => flows.services().queue.list(),
+    linkOf: flows.linkOf, entryOf: flows.entryOf,
+    diagnostics: () => ({ version: game.modules.get(MODULE_ID).version, session: library().auth.session(), requests: library().github.requests, rate: { ...library().github.rate }, queue: flows.services().queue.list().length, lastSync: (getSetting("syncHistory") ?? [])[0] ?? null, log: log.history() })
   });
   try { if (game.users.activeGM?.isSelf ?? true) await migrate(); } catch (error) { log.error("migration failed; nothing was changed by the failed step", error); }
   if (!getSetting("enabled")) return;
-  if (getSetting("loginCheck")) loginCheck();
+  if (!getSetting("setupComplete")) { if (getSetting("loginCheck")) loginCheck(); return; }
+  flows.startScheduler();
+  // GM login: one probe of the connection, then a look for new shared content (and anything queued while offline).
+  const status = getSetting("loginCheck") ? await loginCheck() : null;
+  if ((!status || status.state === "connected") && (game.users.activeGM?.isSelf ?? true)) flows.autoCheck("login").catch((error) => log.warn("login synchronisation check failed", error));
 });
+
+/**
+ * A document made from a shared compendium entry (dragged into the world, onto a sheet or a scene)
+ * is an independent local copy. It keeps a note of where it came from and nothing else ties it to
+ * the library: later revisions never change it, and it works with this module removed.
+ */
+for (const name of ["Actor", "Item", "JournalEntry", "RollTable"]) {
+  Hooks.on(`preCreate${name}`, (document) => {
+    if (document.pack) return;
+    const entry = entryOf(document); if (!entry) return;
+    document.updateSource({ flags: { [MODULE_ID]: { entry: null, link: copyLinkFrom(entry) } } });
+  });
+}
 
 /**
  * The library's button, in the sidebar's Settings tab beside the Codex's (GM only).
@@ -82,7 +119,7 @@ function addSidebarButton(root = document.querySelector("#settings")) {
   button.type = "button"; button.dataset.trgslOpen = "true";
   button.dataset.tooltip = game.i18n.localize("TRGSL.sidebar.tooltip");
   button.innerHTML = `<i class="fa-solid fa-book-atlas" inert></i> ${game.i18n.localize("TRGSL.sidebar.button")}`;
-  button.addEventListener("click", () => openWizard());
+  button.addEventListener("click", () => openMain());
   const first = section.querySelector("button"); if (first) first.before(button); else section.append(button);
 }
 Hooks.on("renderSettings", (application, html) => {

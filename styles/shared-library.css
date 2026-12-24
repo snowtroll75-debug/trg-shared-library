@@ -30,3 +30,54 @@
 .trgsl .trgsl-footer button, .trgsl .trgsl-step button { width: auto; min-width: 90px; color: var(--sl-ink); }
 .trgsl button.trgsl-primary { background: var(--sl-burgundy); color: var(--sl-gold-light); border-color: var(--sl-gold); }
 .trgsl button.trgsl-primary:disabled { opacity: .55; }
+
+/* --- Stage 2: publishing, reports and the library window --- */
+.trgsl .trgsl-publish-body, .trgsl .trgsl-library-body { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.trgsl .trgsl-publish-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); flex: 1; min-height: 0; }
+.trgsl .trgsl-publish-form, .trgsl .trgsl-publish-preview { overflow-y: auto; padding: 10px 14px; min-height: 0; }
+.trgsl .trgsl-publish-preview { background: var(--sl-panel); border-left: 1px solid var(--sl-line); }
+.trgsl-publish h2, .trgsl-library h2, .trgsl-dialog h2 { border-bottom: 2px solid var(--sl-gold); color: var(--sl-burgundy); margin: 0 0 8px; padding-bottom: 3px; font-size: 18px; }
+.trgsl-publish h3, .trgsl-library h3, .trgsl-dialog h3 { color: var(--sl-burgundy); border-bottom: 1px solid var(--sl-line); margin: 12px 0 5px; font-size: 14px; }
+.trgsl-publish p, .trgsl-publish li, .trgsl-publish label, .trgsl-publish td, .trgsl-publish span,
+.trgsl-library p, .trgsl-library li, .trgsl-library td, .trgsl-library span, .trgsl-dialog p, .trgsl-dialog li, .trgsl-dialog td, .trgsl-dialog label { color: var(--sl-ink); }
+.trgsl .trgsl-grid { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 8px; align-items: center; }
+.trgsl .trgsl-grid > label { font-weight: 600; color: var(--sl-muted); }
+.trgsl .trgsl-grid em, .trgsl .trgsl-muted, .trgsl .trgsl-muted li { color: var(--sl-muted); font-style: normal; }
+.trgsl .trgsl-block { display: block; font-weight: 600; color: var(--sl-muted); margin: 8px 0 2px; }
+.trgsl-publish input[type="text"], .trgsl-publish textarea, .trgsl-publish select, .trgsl-dialog input[type="text"], .trgsl-dialog select, .trgsl-library select { background: #fffaf0; color: var(--sl-ink); border: 1px solid var(--sl-line); }
+.trgsl-publish textarea { width: 100%; resize: vertical; min-height: 0; font-family: inherit; }
+.trgsl .trgsl-inline { width: auto; display: inline-block; margin-left: 6px; height: 24px; }
+.trgsl .trgsl-options { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.trgsl .trgsl-options-wide { grid-template-columns: 1fr; }
+.trgsl .trgsl-options label.checkbox { display: flex; align-items: center; gap: 5px; font-weight: normal; }
+.trgsl .trgsl-options input { flex: none; margin: 0; }
+.trgsl .trgsl-warnings { list-style: none; margin: 0 0 8px; padding: 6px 8px; background: #fbeed3; border: 1px solid var(--sl-gold); border-left: 4px solid var(--sl-red); }
+.trgsl .trgsl-warnings li { padding: 2px 0; }
+.trgsl .trgsl-warnings i { color: var(--sl-red); }
+.trgsl .trgsl-plain { margin: 0; padding-left: 18px; }
+.trgsl .trgsl-table tr.bad td { background: #f6dcd6; }
+.trgsl .trgsl-table .trgsl-num { text-align: right; white-space: nowrap; }
+.trgsl .trgsl-path { font-family: monospace; font-size: 11px; word-break: break-all; }
+.trgsl .trgsl-status { white-space: nowrap; font-weight: 600; }
+.trgsl .trgsl-status-installed, .trgsl .trgsl-status-library { color: var(--sl-green); }
+.trgsl .trgsl-status-missing, .trgsl .trgsl-status-incompatible { color: var(--sl-red); }
+.trgsl .trgsl-status-optional, .trgsl .trgsl-status-unresolved { color: var(--sl-muted); }
+.trgsl .trgsl-footer-right { display: flex; gap: 8px; }
+.trgsl .trgsl-library-head { flex: none; background: var(--sl-panel); border-bottom: 1px solid var(--sl-line); }
+.trgsl .trgsl-status-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 14px 4px; }
+.trgsl .trgsl-pill { border-radius: 12px; padding: 2px 10px; font-weight: 600; border: 1px solid var(--sl-line); background: #fffaf0; }
+.trgsl .trgsl-pill.ok, .trgsl .trgsl-pill.ok i { color: var(--sl-green); }
+.trgsl .trgsl-pill.bad, .trgsl .trgsl-pill.bad i { color: var(--sl-red); }
+.trgsl .trgsl-toolbar { display: flex; gap: 6px; align-items: center; padding: 4px 14px 8px; }
+.trgsl .trgsl-toolbar button { width: auto; flex: none; color: var(--sl-ink); }
+.trgsl .trgsl-toolbar select { width: auto; flex: 1; min-width: 0; }
+.trgsl .trgsl-progress { flex: 1; height: 22px; border: 1px solid var(--sl-gold); background: #fffaf0; position: relative; }
+.trgsl .trgsl-progress span { display: block; height: 100%; background: var(--sl-gold); }
+.trgsl .trgsl-progress em { position: absolute; inset: 0; text-align: center; line-height: 20px; color: var(--sl-ink); font-style: normal; }
+.trgsl .trgsl-tabs { display: flex; gap: 2px; padding: 0 14px; background: var(--sl-burgundy); }
+.trgsl .trgsl-tabs a { padding: 5px 12px; color: var(--sl-gold-light); cursor: pointer; }
+.trgsl .trgsl-tabs a.active { background: var(--sl-parchment); color: var(--sl-burgundy); font-weight: 700; }
+.trgsl .trgsl-library-main { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 14px 12px; }
+.trgsl-dialog .trgsl-report, .trgsl-dialog .trgsl-scroll { max-height: 440px; overflow-y: auto; }
+.trgsl-dialog .window-content { padding: 10px 14px; }
+.trgsl-actions .form-footer, .trgsl-actions footer { flex-direction: column; }

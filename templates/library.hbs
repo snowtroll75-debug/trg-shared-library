@@ -1,0 +1,71 @@
+<div class="trgsl-library-body">
+  <header class="trgsl-library-head">
+    <div class="trgsl-status-line">
+      <span class="trgsl-pill {{#if stateOk}}ok{{else}}bad{{/if}}"><i class="fa-solid {{#if stateOk}}fa-circle-check{{else}}fa-circle-exclamation{{/if}}" inert></i> {{stateLabel}}</span>
+      <span>{{repo}}{{#if login}} · {{login}}{{/if}}</span>
+      <span class="trgsl-muted">{{total}} {{localize 'TRGSL.library.entries'}} · {{localize 'TRGSL.library.lastSync'}} {{lastSync}}</span>
+    </div>
+    <div class="trgsl-toolbar">
+      {{#if running}}
+        <div class="trgsl-progress" role="progressbar" aria-valuenow="{{progress.percent}}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{progress.percent}}%"></span><em>{{progress.done}} / {{progress.total}}</em></div>
+        <button type="button" data-action="cancel"><i class="fa-solid fa-stop" inert></i> {{localize 'TRGSL.library.cancel'}}</button>
+      {{else}}
+        <button type="button" class="trgsl-primary" data-action="syncAll" {{#unless canSync}}disabled{{/unless}}><i class="fa-solid fa-rotate" inert></i> {{localize 'TRGSL.library.syncAll'}}</button>
+        <button type="button" data-action="check"><i class="fa-solid fa-magnifying-glass" inert></i> {{localize 'TRGSL.library.check'}}</button>
+        <select name="category">{{#each packs}}<option value="{{key}}">{{label}}</option>{{/each}}</select>
+        <button type="button" data-action="syncCategory" {{#unless canSync}}disabled{{/unless}}>{{localize 'TRGSL.library.syncCategory'}}</button>
+        <button type="button" data-action="setup" data-tooltip="{{localize 'TRGSL.menu.setup.label'}}"><i class="fa-solid fa-gear" inert></i></button>
+      {{/if}}
+    </div>
+    <nav class="trgsl-tabs">
+      <a data-action="tab" data-view="changes" class="{{#if is.changes}}active{{/if}}">{{localize 'TRGSL.library.tab.changes'}}</a>
+      <a data-action="tab" data-view="queue" class="{{#if is.queue}}active{{/if}}">{{localize 'TRGSL.library.tab.queue'}}{{#if queueCount}} ({{queueCount}}){{/if}}</a>
+      <a data-action="tab" data-view="contents" class="{{#if is.contents}}active{{/if}}">{{localize 'TRGSL.library.tab.contents'}}</a>
+      <a data-action="tab" data-view="history" class="{{#if is.history}}active{{/if}}">{{localize 'TRGSL.library.tab.history'}}</a>
+    </nav>
+  </header>
+
+  <section class="trgsl-library-main">
+    {{#if is.changes}}
+      {{#if checkError}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{checkError}}</p>{{/if}}
+      <h3>{{localize 'TRGSL.library.waiting'}} <em class="trgsl-muted">{{localize 'TRGSL.library.checked'}} {{checkedAt}}</em></h3>
+      {{#if upToDate}}<p class="trgsl-ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.library.upToDate'}}</p>{{/if}}
+      {{#if waiting.length}}
+        <p>{{waitingSummary}}{{#if held}} {{localize 'TRGSL.library.heldNote'}}{{/if}}</p>
+        <table class="trgsl-table"><thead><tr><th>{{localize 'TRGSL.library.col.change'}}</th><th>{{localize 'TRGSL.library.col.name'}}</th><th>{{localize 'TRGSL.library.col.category'}}</th></tr></thead>
+        <tbody>{{#each waiting}}<tr><td>{{kind}}</td><td>{{name}}</td><td>{{category}}</td></tr>{{/each}}</tbody></table>
+      {{/if}}
+      {{#if last}}
+        <h3>{{localize 'TRGSL.library.lastRun'}} <em class="trgsl-muted">{{last.at}}</em></h3>
+        {{#if last.stopped}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{last.stopped}} {{last.recovery}}</p>{{/if}}
+        {{#if last.cancelled}}<p class="trgsl-note">{{localize 'TRGSL.library.cancelled'}}</p>{{/if}}
+        <p>{{#if last.summary}}{{last.summary}}{{else}}{{localize 'TRGSL.library.nothingNew'}}{{/if}} <span class="trgsl-muted">{{last.requests}} {{localize 'TRGSL.library.requests'}} · {{last.artwork.downloaded}} {{localize 'TRGSL.library.artDownloaded'}}{{#if last.artwork.missing}} · {{last.artwork.missing}} {{localize 'TRGSL.library.artMissing'}}{{/if}}</span></p>
+        {{#if last.rows.length}}<table class="trgsl-table"><thead><tr><th>{{localize 'TRGSL.library.col.change'}}</th><th>{{localize 'TRGSL.library.col.name'}}</th><th>{{localize 'TRGSL.library.col.category'}}</th><th>{{localize 'TRGSL.library.col.detail'}}</th></tr></thead>
+        <tbody>{{#each last.rows}}<tr class="{{#if bad}}bad{{/if}}"><td>{{kind}}</td><td>{{name}}</td><td>{{category}}</td><td>{{detail}}</td></tr>{{/each}}</tbody></table>{{/if}}
+        {{#if last.unresolved.length}}<h3>{{localize 'TRGSL.library.unresolved'}}</h3>
+        <ul class="trgsl-plain">{{#each last.unresolved}}<li><strong>{{name}}</strong><ul>{{#each rows}}<li>{{label}}: {{note}}</li>{{/each}}</ul></li>{{/each}}</ul>{{/if}}
+      {{/if}}
+    {{/if}}
+
+    {{#if is.queue}}
+      <p>{{localize 'TRGSL.library.queueIntro'}}</p>
+      {{#if queue.length}}
+        <table class="trgsl-table"><thead><tr><th>{{localize 'TRGSL.library.col.name'}}</th><th>{{localize 'TRGSL.library.col.change'}}</th><th>{{localize 'TRGSL.library.col.queued'}}</th><th>{{localize 'TRGSL.library.col.detail'}}</th><th></th></tr></thead>
+        <tbody>{{#each queue}}<tr class="{{#if needsReview}}bad{{/if}}"><td>{{name}}</td><td>{{modeLabel}} · {{category}}</td><td>{{queuedAt}}</td><td>{{#if lastError}}{{lastError}}{{else}}{{localize 'TRGSL.library.queueWaiting'}}{{/if}}</td><td><a data-action="dropQueued" data-uuid="{{uuid}}" data-tooltip="{{localize 'TRGSL.library.queueDrop'}}"><i class="fa-solid fa-trash" inert></i></a></td></tr>{{/each}}</tbody></table>
+        <button type="button" data-action="retryQueue" {{#unless canSync}}disabled{{/unless}}><i class="fa-solid fa-cloud-arrow-up" inert></i> {{localize 'TRGSL.library.queueRetry'}}</button>
+      {{else}}<p class="trgsl-ok"><i class="fa-solid fa-circle-check" inert></i> {{localize 'TRGSL.library.queueEmpty'}}</p>{{/if}}
+    {{/if}}
+
+    {{#if is.contents}}
+      <table class="trgsl-table"><thead><tr><th>{{localize 'TRGSL.library.col.compendium'}}</th><th class="trgsl-num">{{localize 'TRGSL.library.entries'}}</th></tr></thead>
+      <tbody>{{#each packs}}<tr><td><a data-action="openPack" data-key="{{key}}">{{label}}</a></td><td class="trgsl-num">{{count}}</td></tr>{{/each}}</tbody></table>
+    {{/if}}
+
+    {{#if is.history}}
+      {{#if history.length}}
+      <table class="trgsl-table"><thead><tr><th>{{localize 'TRGSL.library.col.when'}}</th><th>{{localize 'TRGSL.library.col.job'}}</th><th>{{localize 'TRGSL.library.col.by'}}</th><th>{{localize 'TRGSL.library.col.result'}}</th><th class="trgsl-num">{{localize 'TRGSL.library.col.time'}}</th></tr></thead>
+      <tbody>{{#each history}}<tr class="{{#unless ok}}bad{{/unless}}"><td>{{at}}</td><td>{{kindLabel}}</td><td>{{by}}</td><td>+{{added}} · ~{{updated}} · −{{removed}}{{#if failed}} · {{failed}} {{localize 'TRGSL.library.failedShort'}}{{/if}}{{#if note}} — {{note}}{{/if}}</td><td class="trgsl-num">{{seconds}} s</td></tr>{{/each}}</tbody></table>
+      {{else}}<p>{{localize 'TRGSL.library.noHistory'}}</p>{{/if}}
+    {{/if}}
+  </section>
+</div>

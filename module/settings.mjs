@@ -31,10 +31,14 @@ export const SETTINGS = Object.freeze([
   { key: "clientId", scope: "world", type: "String", default: DEFAULT_CONNECTION.clientId, config: false },
   { key: "contributorName", scope: "world", type: "String", default: "", config: false },
   { key: "setupComplete", scope: "world", type: "Boolean", default: false, config: false },
-  { key: "dataVersion", scope: "world", type: "Number", default: 0, config: false }
+  { key: "dataVersion", scope: "world", type: "Number", default: 0, config: false },
+  // --- kept by the sync engine and the publisher; none holds content or credentials ---
+  { key: "jobLock", scope: "world", type: "Object", default: {}, config: false },
+  { key: "publishQueue", scope: "world", type: "Array", default: [], config: false },
+  { key: "syncHistory", scope: "world", type: "Array", default: [], config: false }
 ]);
 
-const TYPES = { Boolean, Number, String, Object };
+const TYPES = { Boolean, Number, String, Object, Array };
 
 /** Register with Foundry. `isGM` hides the Gamesmaster's client settings from players' menus. */
 export function registerSettings(settings, { isGM, localize = (k) => k }) {
