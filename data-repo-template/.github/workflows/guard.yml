@@ -1,0 +1,25 @@
+name: Library guard
+# Undoes any push that breaks the library's role rules. See .github/scripts/guard.mjs.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: library-guard
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Judge the push
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+        run: node .github/scripts/guard.mjs

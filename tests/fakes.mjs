@@ -40,4 +40,17 @@ export function installation(gh, { login = "gm-a", name = "GM A", modules = MODU
   const sync = new SyncEngine({ github, packs, assets, settings: () => ({ downloadNew: true, applyUpdates: true, localDeletion: false, downloadArtwork: true, dependencyChecks: true, ...settings }), environment: env, lock });
   return { github, packs, assets, io, publisher, sync, lock, world, files, context };
 }
-export function seeded() { const gh = new FakeGitHub(); gh.seed({ "README.md": "# data" }); return gh; }
+/**
+ * A library that gm-a initialised (so gm-a is its administrator), with gm-b a Contributor.
+ * Pass `roles` to add others, or `bare: true` for a repository nobody has published to yet.
+ */
+export function seeded({ roles = {}, bare = false } = {}) {
+  const gh = new FakeGitHub();
+  const files = { "README.md": "# data" };
+  if (!bare) {
+    files["manifest.json"] = JSON.stringify({ library: "TRG Prime – Shared Library", schemaVersion: 1, system: "trg-prime", created: { by: "gm-a", date: "2026-12-24T09:00:00Z" } });
+    for (const [login, role] of Object.entries({ "gm-b": "contributor", ...roles })) files[`contributors/${login}.json`] = JSON.stringify({ login, name: login, role, active: true });
+  }
+  gh.seed(files);
+  return gh;
+}
