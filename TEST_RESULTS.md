@@ -243,3 +243,4 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 
 ### Not checked
 - K49. Also: a non-administrator, a second installation, performance with a large library (search is a filter over the index rows in memory; not measured).
+- State of the Test world at the end of this part: every 0.6.0 file is installed except two written last, which could not be copied because the PC stopped answering: `module/preview-window.mjs` with the title-bar fix (so that fix is untested live) and `module.json` (the world still reports 0.5.0). Both are in the zip and on the branch.

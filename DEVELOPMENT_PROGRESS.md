@@ -75,6 +75,7 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 ## Working notes for the next session
 - Source: branch `stage4-search-preview` (from `stage4-validation`), module 0.6.0. `main` stays empty: a push to `main` publishes a release.
 - Tests: `npm test` (116); `node tools/mutate.mjs` (98, about 7 minutes with `TRGSL_FAST=1`); `npm run lint` (needs network)
+- TO DO at the start of the next session: copy `module/preview-window.mjs` and `module.json` (0.6.0) to the Test world's module folder; the PC was unreachable when they were ready. Then check the preview's title bar shows the entry's name.
 - Search test data left in place (25 Dec): world items "ZZ SL Test Pick", "ZZ SL Test Fire Line", "ZZ SL Test Feat" and their library entries (tag zz-test); a third "ZZ SL Val Goblin" (imported from the preview); saved search "ZZ test things" for Testing Dude.
 - Validation test data left in place (25 Dec): world actors "ZZ SL Val Goblin" (source, recorded DP set to 150) and its imported copy; library entry actors/creatures/2oBpxPSr2pN4cFXr; marks on "ZZ SL Captain Veyra" and its Ashen variant.
 - Calibration method worth repeating after any change to validate-live.mjs: run `validateData` over every official compendium document in the Test world and expect no validator failures and no new findings (25 Dec: 5,788 documents, 2 flagged, both real).; build: `node tools/build-zip.mjs`.
