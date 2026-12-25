@@ -2,6 +2,8 @@
 
 The guard is a GitHub Actions workflow in the **data** repository. It checks every push against the library's role rules and undoes a push that breaks them. The module already refuses what a role may not do; the guard is for anyone who changes the repository without the module.
 
+**Status: installed in `snowtroll75-debug/trg-shared-library-data` on 25 Dec 2026 and proven with one accepted and one refused push.**
+
 ## Before installing
 - Every Gamesmaster must be on module **0.3.0 or later**. An update published by an earlier version does not keep the revision it replaces, and the guard would undo it.
 - GitHub Actions must be allowed for the repository (Settings → Actions → General). A private repository on a free account includes 2,000 minutes a month; one check takes well under a minute.
@@ -15,7 +17,7 @@ Copy these three files from `data-repo-template/.github/` in the module's reposi
 
 The Shared Library's GitHub App cannot write workflow files, so this is done once by the repository's owner (on github.com: Add file → Create new file, or from a clone).
 
-In Settings → Actions → General → Workflow permissions, choose **Read and write permissions** so the guard can commit the undo.
+The workflow asks for write access itself (`permissions: contents: write`), which was enough in this repository. If an undo ever fails with a permission error, set Settings → Actions → General → Workflow permissions to **Read and write permissions**.
 
 ## What it does
 - Reads who pushed from GitHub's own record of the authenticated account, never from commit author fields.

@@ -31,3 +31,6 @@
 | K27 | Favourites and "already told about this proposal" are kept per browser, not per account. | By design |
 | K28 | Permanent deletion leaves an entry's artwork in the library, since other entries may use it. Unused artwork is not yet collected. | Later |
 | K29 | Proposal files carry the whole proposed entry (about 75 KB for a creature). Each is downloaded once per browser session when the dashboard or the login check reads the library. | Acceptable at this scale |
+| K30 | The guard is live in the data repository. An update published by module 0.2.0 or earlier would be undone (it keeps no snapshot of the revision it replaces). | Everyone uses 0.3.0 or later |
+| K31 | The guard keeps a record of each refused push in `archive/guard/` and the refused commit stays in the history. One test record exists (25 Dec 2026). GitHub emails the pusher and the owner when a push is undone. | By design |
+| K32 | No release exists (`main` is empty on purpose), so the module cannot yet be installed by manifest address. A second Gamesmaster needs either a release or the zip by hand. | Needs Graham's go-ahead to release |

@@ -40,7 +40,7 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 
 ## Stage 3 — ownership, revisions, dashboard (brief sections 19 to 25): built; passed live on ONE installation 24 Dec 2026
 - [x] 19 Roles in `contributors/` + manifest administrators; `module/roles.mjs` is the single rules file, copied byte-for-byte into the data repository for the guard
-- [x] 19 Guard workflow and script written and tested on a real git repository. **Not installed in the data repository** (needs Graham's go-ahead; installing it means every Gamesmaster must be on 0.3.0 or later)
+- [x] 19 Guard workflow and script written and tested on a real git repository. **Installed in the data repository 25 Dec 2026** (commit `173bf8b`, with Graham's go-ahead) and proven there: the installing push was accepted (run: success); a deliberate rule-breaking push (`301ee63`, an update that jumped from revision 4 to 9 and kept no snapshot) was undone by the guard in `f1661ae`, with its record in `archive/guard/`. Every Gamesmaster must now be on 0.3.0 or later
 - [x] 20 Revisions kept in `archive/revisions/<id>/<n>.json`; change summary per revision; import / compare / restore
 - [x] 21 Copy states; Update Local Copy with preview, backup and play state kept (`module/apply-plan.mjs`, `module/local.mjs`)
 - [x] 22 Conflict detection before commit; three-way window (`module/diff.mjs`, `module/merge-window.mjs`)
@@ -48,7 +48,7 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 - [x] 24 Archive (`archive/entries/`), restore, deprecate, dependents warning, permanent deletion
 - [x] 25 Dashboard, fourteen areas (`module/dashboard.mjs`)
 - [x] Automated 92/92; mutation 66/66; live pass in the Test world (TEST_RESULTS.md)
-- [ ] **Denied attempts have not been made live**: one account, an administrator, was available. Refusals are covered by automated tests and by replaying the real repository's history through the guard as other roles.
+- [ ] **Denied attempts by a lesser role have not been made live**: one account, an administrator, was available. The guard has refused a real push live (an administrator breaking the revision rule); refusals by role are covered by automated tests and by replaying the real repository's history through the guard as other roles. Lewi-88 (Graham's friend) is to be added as Contributor; until he signs in this stays open.
 - [ ] Not exercised live: proposal reject and withdraw; approving as a different person from the proposer; Keep Remote Version; Retain Local Changes; the archive / deprecate / delete / contributor dialogs (their operations were run directly); a structural conflict (an item added on one side).
 - [ ] Revisions published before 0.3.0 (the test entry's revisions 1 and 2) have no stored copy and cannot be restored.
 

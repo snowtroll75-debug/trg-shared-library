@@ -155,3 +155,11 @@ The brief's Stage 2 acceptance asks for two independent installations. One PC an
 - Token renewal after 8 hours, and a revoked authorisation, against the real GitHub (both covered by automated tests only).
 - A second Gamesmaster's sign-in from another PC.
 - Update of an installed copy with retained content (first possible at 0.2.0).
+
+## Guard installed in the data repository — 25 Dec 2026
+Commands and what they returned (data repository `snowtroll75-debug/trg-shared-library-data`, branch `main`):
+- Local dry run of the guard on the installing commit (`GUARD_NO_PUSH=1`): as `snowtroll75-debug` accepted (administrator); as `claude[bot]` and as `lewi-88` refused (viewer, three files).
+- `git push origin main` → `7b95b54..173bf8b`. GitHub check run `guard` on `173bf8b`: **completed, success**. No undo commit appeared.
+- Deliberate bad push `301ee63` (entry `lVeNrowCOEzN0mHR` revision 4 → 9, nothing else). Check run `guard`: **completed, failure** (as designed). 80 seconds later `main` head was `f1661ae` "Guard: undid a push by snowtroll75-debug (2 rules broken)"; `git diff 173bf8b f1661ae` = one added file, `archive/guard/2026-12-25T11-12-32-984Z.json`, naming both broken rules. The entry is back at revision 4.
+- Not checked: a push by an account that is not an administrator (none exists yet); the "library changed again before the undo" path live (unit-tested only); the Actions settings page (the workflow's own `permissions: contents: write` was enough, shown by the undo commit landing).
+- Not re-run today: `npm test`, the mutation check, anything in Foundry. No module code changed.
