@@ -162,4 +162,4 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 - `git push origin main` → `7b95b54..173bf8b`. GitHub check run `guard` on `173bf8b`: **completed, success**. No undo commit appeared.
 - Deliberate bad push `301ee63` (entry `lVeNrowCOEzN0mHR` revision 4 → 9, nothing else). Check run `guard`: **completed, failure** (as designed). 80 seconds later `main` head was `f1661ae` "Guard: undid a push by snowtroll75-debug (2 rules broken)"; `git diff 173bf8b f1661ae` = one added file, `archive/guard/2026-12-25T11-12-32-984Z.json`, naming both broken rules. The entry is back at revision 4.
 - Not checked: a push by an account that is not an administrator (none exists yet); the "library changed again before the undo" path live (unit-tested only); the Actions settings page (the workflow's own `permissions: contents: write` was enough, shown by the undo commit landing).
-- Not re-run today: `npm test`, the mutation check, anything in Foundry. No module code changed.
+- `npm test` after the record changes: 92 of 92. Not re-run today: the mutation check, anything in Foundry. No module code changed.
