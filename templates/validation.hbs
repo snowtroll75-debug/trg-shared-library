@@ -1,0 +1,40 @@
+<div class="trgsl-validation-body">
+  <header class="trgsl-validation-head">
+    {{#if loading}}<p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.validation.running'}}</p>{{/if}}
+    {{#if error}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{error}}</p>{{/if}}
+    {{#if status}}
+    <p class="trgsl-verdict trgsl-sev-{{status}}"><i class="fa-solid {{statusIcon}}" inert></i> <strong>{{statusLabel}}</strong> {{verdict}}</p>
+    <p class="trgsl-validation-counts">{{#each counts}}<span class="trgsl-sev-{{key}}"><i class="fa-solid {{icon}}" inert></i> {{n}} {{label}}</span>{{/each}}{{#if acknowledged}}<span class="trgsl-muted">{{acknowledged}} {{localize 'TRGSL.validation.acknowledgedCount'}}</span>{{/if}}</p>
+    <p class="trgsl-muted">{{scope}} {{environment}}</p>
+    {{/if}}
+  </header>
+  <section class="trgsl-validation-rows">
+    {{#each groups}}
+    <h3>{{label}}</h3>
+    {{#each rows}}
+    <article class="trgsl-finding trgsl-sev-{{severity}}{{#if acknowledged}} acknowledged{{/if}}" data-finding="{{id}}">
+      <p class="trgsl-finding-title"><i class="fa-solid {{icon}}" inert></i> <span class="trgsl-sev-label">{{severityLabel}}</span> {{title}}</p>
+      <dl>
+        {{#if location}}<dt>{{localize 'TRGSL.validation.col.location'}}</dt><dd>{{location}}</dd>{{/if}}
+        {{#if current}}<dt>{{localize 'TRGSL.validation.col.current'}}</dt><dd>{{current}}</dd>{{/if}}
+        {{#if expected}}<dt>{{localize 'TRGSL.validation.col.expected'}}</dt><dd>{{expected}}</dd>{{/if}}
+        {{#if explanation}}<dt>{{localize 'TRGSL.validation.col.why'}}</dt><dd>{{explanation}}</dd>{{/if}}
+        {{#if suggestion}}<dt>{{localize 'TRGSL.validation.col.fix'}}</dt><dd>{{suggestion}}</dd>{{/if}}
+        {{#if reference}}<dt>{{localize 'TRGSL.validation.col.reference'}}</dt><dd>{{reference}}</dd>{{/if}}
+        {{#if ack}}<dt>{{localize 'TRGSL.validation.acknowledged'}}</dt><dd>{{ack}}</dd>{{/if}}
+      </dl>
+      {{#if canAcknowledge}}<button type="button" class="trgsl-small" data-action="acknowledge">{{localize 'TRGSL.validation.acknowledge'}}</button>{{/if}}
+      {{#if canWithdraw}}<button type="button" class="trgsl-small" data-action="withdraw">{{localize 'TRGSL.validation.withdraw'}}</button>{{/if}}
+    </article>
+    {{/each}}
+    {{/each}}
+  </section>
+  <footer class="trgsl-footer">
+    <button type="button" data-action="close">{{localize 'TRGSL.action.close'}}</button>
+    <span class="trgsl-footer-right">
+      {{#if passed}}<button type="button" data-action="togglePassed">{{#if showPassed}}{{localize 'TRGSL.validation.hidePassed'}}{{else}}{{localize 'TRGSL.validation.showPassed'}} ({{passed}}){{/if}}</button>{{/if}}
+      <button type="button" data-action="copy" {{#unless status}}disabled{{/unless}}>{{localize 'TRGSL.validation.copy'}}</button>
+      <button type="button" class="trgsl-primary" data-action="retest" {{#if loading}}disabled{{/if}}><i class="fa-solid fa-rotate" inert></i> {{localize 'TRGSL.validation.retest'}}</button>
+    </span>
+  </footer>
+</div>

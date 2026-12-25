@@ -19,7 +19,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "TRGSL.publish.title", icon: "fa-solid fa-cloud-arrow-up", resizable: true },
     position: { width: 860, height: 680 },
     form: { handler: PublishDialog.#noSubmit, submitOnChange: false, closeOnSubmit: false },
-    actions: { publish: PublishDialog.#publish, saveDraft: PublishDialog.#saveDraft, cancel: PublishDialog.#cancel, refresh: PublishDialog.#refresh, resolve: PublishDialog.#resolve, switchMode: PublishDialog.#switchMode }
+    actions: { publish: PublishDialog.#publish, saveDraft: PublishDialog.#saveDraft, cancel: PublishDialog.#cancel, refresh: PublishDialog.#refresh, resolve: PublishDialog.#resolve, switchMode: PublishDialog.#switchMode, validation: PublishDialog.#validation }
   };
   static PARTS = { body: { template: `modules/${MODULE_ID}/templates/publish.hbs`, scrollable: [".trgsl-publish-form", ".trgsl-publish-preview"] } };
 
@@ -106,6 +106,14 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       if (p.report.scripts) warnings.push({ text: game.i18n.format("TRGSL.publish.warn.scripts", { n: p.report.scripts }) });
       const same = findSameName(this.remote?.index?.entries, { name: p.entry.name, type: p.entry.type, id: this.sharedId });
       for (const d of same) warnings.push({ text: game.i18n.format("TRGSL.publish.warn.sameName", { name: d.name, author: d.author, version: d.version }) });
+      try {
+        const live = await import("./validate-live.mjs");
+        if (live.validationEnabled()) {
+          const v = live.validateData(p.entry.document, { documentName: this.doc.documentName, acknowledged: live.acknowledgementsFor(this.doc) });
+          this.validation = { status: v.summary.status, usable: v.summary.usable, errors: v.summary.findings.filter((f) => f.severity === "error" && !f.acknowledged).length, first: v.summary.findings.find((f) => f.severity === "critical")?.title ?? "" };
+        } else this.validation = null;
+      } catch { this.validation = null; }
+      if (this.validation && !this.validation.usable && !blocked) blocked = `${game.i18n.localize("TRGSL.validation.publishBlocked")} ${this.validation.first}`;
       const sc = p.report.scene; const F = (key, data) => game.i18n.format(key, data);
       if (sc) {
         if (sc.tokens) notes.push(F("TRGSL.publish.note.sceneTokens", { n: sc.tokens }));
@@ -135,6 +143,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       contents: p ? [["items", p.entry.contents.items], ["spells", p.entry.contents.spells], ["feats", p.entry.contents.feats], ["abilities", p.entry.contents.abilities], ["equipment", p.entry.contents.equipment], ["effects", p.entry.contents.effects], ["pages", p.entry.contents.pages], ["results", p.entry.contents.results], ...["levels", "walls", "lights", "tiles", "drawings", "notes", "sounds", "regions", "lines"].map((k) => [k, p.entry.contents[k] ?? 0])].filter(([, n]) => n > 0).map(([k, n]) => `${n} ${game.i18n.localize(`TRGSL.publish.contents.${k}`)}`).join(", ") : "",
       reset: p?.report.reset.slice(0, 12).map((r) => `${r.what}: ${r.from} → ${r.to}`) ?? [], resetMore: Math.max(0, (p?.report.reset.length ?? 0) - 12),
       removedEffects: p?.report.removedEffects.map((e) => `${e.name} (${e.on})`) ?? [],
+      validation: this.validation ? { status: this.validation.status, line: game.i18n.format("TRGSL.validation.publishLine", { status: game.i18n.localize(`TRGSL.validation.severity.${this.validation.status}`) }) } : null,
       files, rows, warnings, notes, blocked, busy: this.busy, loading: this.busy === "loading", error: this.error, canPublish: Boolean(p) && !blocked && !this.busy && session.state === "signedIn"
     };
   }
@@ -163,6 +172,8 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #resolve() { (await import("./merge-window.mjs")).openMergeWindow(this.doc, "conflict"); this.close(); }
   static async #switchMode() { openPublishDialog(this.doc, "propose"); this.close(); }
 
+  static async #validation() { (await import("./validation-window.mjs")).openValidation(this.doc); }
+
   static async #saveDraft() {
     if (this.doc.pack) { ui.notifications.warn(game.i18n.localize("TRGSL.publish.draftPack")); return; }
     await this.doc.update({ [`flags.${MODULE_ID}.draft`]: { pack: this.values.pack, meta: this.#meta(), options: { ...this.values.options }, savedAt: new Date().toISOString() } }, { render: false, trgSharedLibrarySync: true });
@@ -172,6 +183,10 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #publish() {
     if (this.busy) return;
+    if (this.validation?.errors) {
+      const yes = await foundry.applications.api.DialogV2.confirm({ window: { title: game.i18n.localize("TRGSL.validation.title") }, classes: ["trgsl", "trgsl-dialog"], content: `<p>${foundry.utils.escapeHTML(game.i18n.format("TRGSL.validation.publishConfirm", { name: this.doc.name, n: this.validation.errors }))}</p>`, rejectClose: false });
+      if (!yes) return;
+    }
     this.busy = "publishing"; this.error = null; this.render();
     if (this.mode === "propose") {
       const sent = await proposeUpdate({ doc: this.doc, meta: this.#meta(), options: { ...this.values.options } });

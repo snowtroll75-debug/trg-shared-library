@@ -98,7 +98,7 @@ export function indexRow(entry, path) {
     author: entry.author.login, authorName: entry.author.name ?? entry.author.login, owner: entry.owner ?? entry.author.login, created: entry.created ?? entry.origin?.created ?? null,
     updated: entry.updated, updatedBy: entry.updatedBy ?? null, level: entry.meta.level ?? null, effectiveLevel: entry.meta.effectiveLevel ?? null, traits: entry.meta.traits ?? [], tags: entry.meta.tags ?? [],
     description: String(entry.meta.description ?? "").slice(0, 300), source: entry.meta.source ?? "", status: entry.meta.status ?? "published", replacement: entry.meta.replacement ?? null,
-    parent: entry.parent?.id ?? null, checksum: entry.checksum,
+    parent: entry.parent?.id ?? null, checksum: entry.checksum, validation: entry.validation?.status ?? null,
     requires: entry.requires.filter((r) => r.kind === "module" && !r.optional).map((r) => r.id), shared: entry.dependencies.filter((d) => d.kind === "shared" && !d.optional).map((d) => d.id)
   };
 }
@@ -119,12 +119,16 @@ export function reviseFrom(previous, source, { by, notes, bump = "patch", now, m
     ...clone(previous), name: source.name, type: source.type, document: clone(source.document), checksum: source.checksum,
     assets: clone(source.assets), dependencies: clone(source.dependencies), requires: clone(source.requires), options: clone(source.options ?? previous.options), contents: clone(source.contents ?? previous.contents), system: clone(source.system ?? previous.system),
     meta: { ...clone(previous.meta), ...clone(source.meta ?? {}), status: previous.meta?.status ?? "published", replacement: previous.meta?.replacement ?? null, ...meta },
-    owner: owner ?? previous.owner ?? previous.author.login, version, revision, updated: now, updatedBy: by
+    owner: owner ?? previous.owner ?? previous.author.login, version, revision, updated: now, updatedBy: by,
+    validation: clone(source.validation ?? null)
   };
   delete entry.archived;
   entry.revisions = [...clone(previous.revisions), { revision, version, date: now, by, notes: String(notes ?? "").slice(0, 2000), checksum: entry.checksum, changes: summariseChanges(changesFrom.document, entry.document), ...(approvedBy ? { approvedBy } : {}) }];
   return entry;
 }
+
+/** Which findings were marked as intended. A new mark, or one withdrawn, is a change worth publishing even when the document is the same. */
+const ackIds = (entry) => (entry?.validation?.acknowledged ?? []).map((a) => a.id).sort();
 
 /** Entries with the same name and type under a different shared ID: a warning, never an identity. */
 export function findSameName(rows, { name, type, id }) {
@@ -133,7 +137,17 @@ export function findSameName(rows, { name, type, id }) {
 }
 
 export class Publisher {
-  constructor({ github, author, context, io, now = () => new Date().toISOString() }) { Object.assign(this, { github, author, context, io, now }); }
+  /**
+   * @param {Function} [o.validate]  async (entry, request) => record | null. Runs on what is about to be published; the record it
+   *   returns is stored with the entry. It may throw a LibraryError to stop the publication (unusable content).
+   */
+  constructor({ github, author, context, io, validate = null, now = () => new Date().toISOString() }) { Object.assign(this, { github, author, context, io, validate, now }); }
+  async #validated(built, request) {
+    if (!this.validate) return built;
+    built.entry.validation = (await this.validate(built.entry, request)) ?? null;
+    built.text = entryText(built.entry);
+    return built;
+  }
 
   /** The library as it stands: head, files, manifest, index, who has which role, what is archived or proposed. */
   async remote() {
@@ -233,7 +247,8 @@ export class Publisher {
           if (remote.entries.has(request.id) || remote.archived.has(request.id)) throw new LibraryError("publish.idTaken", "That shared ID is already in use. Nothing was uploaded.");
         }
         const built = await buildPublication({ ...request, previous, author: this.author, context: { ...this.context, sharedFor }, io: this.io, existingAssets: assetsNow, now: this.now });
-        if (previous && previous.checksum === built.entry.checksum && previous.pack === built.entry.pack && canonical(previous.meta) === canonical(built.entry.meta)) { unchanged.push({ id: request.id, name: previous.name }); continue; }
+        await this.#validated(built, request);
+        if (previous && previous.checksum === built.entry.checksum && previous.pack === built.entry.pack && canonical(previous.meta) === canonical(built.entry.meta) && canonical(ackIds(previous)) === canonical(ackIds(built.entry))) { unchanged.push({ id: request.id, name: previous.name }); continue; }
         files.set(built.path, { path: built.path, text: built.text });
         if (was) { files.set(PATHS.snapshot(request.id, previous.revision), { path: PATHS.snapshot(request.id, previous.revision), text: was.text }); if (was.where.path !== built.path) files.set(was.where.path, { path: was.where.path, remove: true }); }
         for (const up of built.uploads) { files.set(up.path, { path: up.path, base64: bytesToBase64(up.bytes) }); assetsNow.set(parseAssetPath(up.path).sha256, up.path); }
@@ -352,6 +367,7 @@ export class Publisher {
       const was = await this.#entry(remote, request.id);
       if (!was) throw new LibraryError("publish.gone", "That entry is no longer in the library.");
       const built = await buildPublication({ ...request, mode: "update", previous: was.entry, author: this.author, context: this.context, io: this.io, existingAssets: remote.assets, now: this.now });
+      await this.#validated(built, request);
       if (built.entry.checksum === was.entry.checksum) throw new LibraryError("proposal.same", "Your copy is the same as the shared entry: there is nothing to propose.");
       const proposal = { format: "trg-shared-proposal", schemaVersion: SCHEMA_VERSION, id: proposalId, entry: request.id, name: was.entry.name, baseRevision: was.entry.revision, by: this.author.login, byName: this.author.name ?? this.author.login, date: this.now(), notes: String(request.meta?.notes ?? "").slice(0, 2000), status: "pending", changes: summariseChanges(was.entry.document, built.entry.document), proposed: built.entry };
       const path = PATHS.proposal(request.id, proposalId);

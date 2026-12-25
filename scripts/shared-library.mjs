@@ -107,10 +107,19 @@ Hooks.once("ready", async () => {
  * is an independent local copy. It keeps a note of where it came from and nothing else ties it to
  * the library: later revisions never change it, and it works with this module removed.
  */
+/** Loaded once the game is ready (it needs the system); the hook below is synchronous. */
+let validationGate = null;
+Hooks.once("ready", async () => { if (game.user?.isGM) validationGate = await import("../module/validate-live.mjs").catch(() => null); });
 for (const name of ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"]) {
   Hooks.on(`preCreate${name}`, (document) => {
     if (document.pack) return;
     const entry = entryOf(document); if (!entry) return;
+    // Content the validator finds unusable never reaches the world, however it was brought in (a drag from the compendium included).
+    if (validationGate && getSetting("validation") !== false) {
+      const data = document.toObject(); delete data.flags?.[MODULE_ID];
+      const { summary } = validationGate.validateData(data, { documentName: name, acknowledged: entry.validation?.acknowledged ?? [] });
+      if (!summary.usable) { ui.notifications.error(game.i18n.format("TRGSL.validation.blocked", { name: document.name }) + " " + (summary.findings.find((f) => f.severity === "critical")?.title ?? ""), { permanent: true }); return false; }
+    }
     document.updateSource({ flags: { [MODULE_ID]: { entry: null, link: copyLinkFrom(entry) } } });
   });
 }

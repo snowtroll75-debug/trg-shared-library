@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (Stage 4, part 1: mechanical validation and Codex integration; passed live on one installation, not released)
+- **Validate Content** now opens a validation report: a verdict (Passed, Information, Unverified, Warning, Error, Critical) and every finding with where it is, the current value, the expected value and where that comes from, why it matters, a suggested correction, and a Retest button. Passed checks are counted and can be shown.
+- **Where expected values come from.** Nothing is invented: Foundry's own validation and the system's list of document types; a blank prepared TRG Prime actor (Active Effect keys); the system's own calculation (statistics); statistics a sourcebook module recorded on a creature; and the Codex's own analysis for Design Points and Effective Level. What none of these can check is listed as "Not checked by any rules engine".
+- **Codex**: for a creature, recorded Design Points and Effective Level are compared with the Codex's ledger for the creature as it stands. Components the Codex cannot value, an actor with no creature type, a Codex error and a missing Codex each give "Unverified", never a guess. Feats, abilities and spells are reviewed only when they carry a Codex design record. The library works without the Codex.
+- **Checked in memory.** The document is built from a copy of its data; nothing is created in the world, rolled or changed.
+- **Mark as intended**: a Gamesmaster can mark a Warning or Error as deliberate homebrew, with a reason. The mark stays visible, stops counting against the verdict, is published with the entry, and lapses if the values change. A Critical finding cannot be marked.
+- **Gates**: Critical content cannot be published (whatever starts the publication) or brought into a world (the module's Import and a drag from the shared compendium alike). An unmarked Error asks for confirmation.
+- The publish window shows the verdict; a published entry stores its verdict and marks (`validation`), and the index lists the verdict for searching later. Marking or unmarking a finding counts as a change to publish.
+- `npm run lint`: finds a function that is called but no longer exists, which the Node tests cannot see in code that only runs inside Foundry (found one during this work).
+
 ## 0.4.0 (Scenes and Macros; passed live on one installation, not released)
 - **Two new categories: Shared Scenes and Shared Macros.** Publish, update, variant, propose, history, archive, Update Local Copy and the dashboard work for them as for everything else. A world set up on an earlier version gets the two new compendia by itself at the next Gamesmaster login.
 - **A scene is shared as a map and its fittings**: levels, backgrounds, walls and doors, lights, tiles, drawings, map notes, regions, grid, darkness and weather. Custom pictures (map, tiles, thumbnail) are uploaded once like any other artwork.

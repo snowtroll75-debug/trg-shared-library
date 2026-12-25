@@ -40,6 +40,7 @@
     <section class="trgsl-publish-preview">
       <h2>{{localize 'TRGSL.publish.preview'}} <a data-action="refresh" data-tooltip="{{localize 'TRGSL.publish.refresh'}}"><i class="fa-solid fa-rotate" inert></i></a></h2>
       {{#if loading}}<p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.publish.loading'}}</p>{{/if}}
+      {{#if validation}}<p class="trgsl-validation-line trgsl-sev-{{validation.status}}"><i class="fa-solid fa-clipboard-check" inert></i> {{validation.line}} <button type="button" class="trgsl-small" data-action="validation">{{localize 'TRGSL.validation.publishOpen'}}</button></p>{{/if}}
       {{#if blocked}}<p class="trgsl-bad"><i class="fa-solid fa-ban" inert></i> {{blocked}}</p>
         {{#if offerResolve}}<p><button type="button" class="trgsl-primary" data-action="resolve"><i class="fa-solid fa-code-compare" inert></i> {{localize 'TRGSL.publish.resolve'}}</button></p>{{/if}}
         {{#if offerPropose}}<p><button type="button" class="trgsl-primary" data-action="switchMode"><i class="fa-solid fa-paper-plane" inert></i> {{localize 'TRGSL.menu.propose'}}</button></p>{{/if}}{{/if}}

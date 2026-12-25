@@ -114,7 +114,16 @@ export function services() {
   const publisher = new Publisher({
     github: base.github, author,
     context: { get system() { return { id: game.system.id, version: game.system.version }; }, get modules() { return liveModules(); }, sharedFor, get repository() { return `${getSetting("repoOwner")}/${getSetting("repoName")}`; } },
-    io: { read: readLocalFile, hash: (bytes) => sha256Hex(bytes) }
+    io: { read: readLocalFile, hash: (bytes) => sha256Hex(bytes) },
+    // Mechanical validation of exactly what is about to be published. Unusable content stops here whatever started the publication
+    // (the window, a bulk run, the offline queue); the verdict and any accepted deviations are stored with the entry.
+    validate: async (entry, request) => {
+      const live = await import("./validate-live.mjs");
+      if (!live.validationEnabled()) return null;
+      const { summary, record } = live.validateData(entry.document, { documentName: entry.documentType, acknowledged: request?.acknowledged ?? [] });
+      if (!summary.usable) { const first = summary.findings.find((f) => f.severity === "critical"); throw new LibraryError("validation.critical", `"${entry.name}" cannot be published: ${first?.title ?? "it failed validation"}.`, { recovery: "Open Validate on the document to see what is wrong." }); }
+      return record;
+    }
   });
   const lock = new JobLock({ read: () => { const v = getSetting("jobLock"); return v?.owner ? v : null; }, write: (v) => setSetting("jobLock", v ?? {}), owner: `${game.userId}.${foundry.utils.randomID(6)}`, settle: () => wait(250 + Math.random() * 350) });
   lock.by = game.user.name;
@@ -181,7 +190,7 @@ export function liveMeta(doc) {
  */
 export async function publishDocuments(items, { fromQueue = false } = {}) {
   const s = services();
-  const requests = items.map((i) => ({ source: sourceOf(i.doc), documentType: i.doc.documentName, pack: i.pack, mode: i.mode, id: i.id ?? undefined, baseRevision: i.baseRevision ?? undefined, force: i.force === true, parent: i.parent ?? null, meta: { ...liveMeta(i.doc), ...i.meta }, options: i.options, live: liveState(i.doc) }));
+  const requests = items.map((i) => ({ source: sourceOf(i.doc), documentType: i.doc.documentName, pack: i.pack, mode: i.mode, id: i.id ?? undefined, baseRevision: i.baseRevision ?? undefined, force: i.force === true, parent: i.parent ?? null, meta: { ...liveMeta(i.doc), ...i.meta }, options: i.options, live: liveState(i.doc), acknowledged: i.doc.flags?.[MODULE_ID]?.validation?.acknowledged ?? [] }));
   try {
     const result = await s.publisher.publish(requests);
     for (const [n, item] of items.entries()) {

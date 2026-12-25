@@ -135,3 +135,30 @@
 .trgsl .trgsl-pick input { margin: 0 3px 0 0; }
 .trgsl .trgsl-merge-footer { flex-wrap: wrap; }
 .trgsl .trgsl-merge-footer .trgsl-footer-right { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Validation (0.5.0) */
+.trgsl .trgsl-sev-passed { --sev: var(--sl-green); }
+.trgsl .trgsl-sev-information { --sev: #2f5d8a; }
+.trgsl .trgsl-sev-unverified { --sev: var(--sl-muted); }
+.trgsl .trgsl-sev-warning { --sev: #9a6a00; }
+.trgsl .trgsl-sev-error { --sev: var(--sl-red); }
+.trgsl .trgsl-sev-critical { --sev: #7a0012; }
+.trgsl-validation .trgsl-validation-body { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.trgsl-validation .trgsl-validation-head { padding: 8px 14px 4px; border-bottom: 1px solid var(--sl-gold); }
+.trgsl-validation .trgsl-validation-head p { margin: 2px 0; }
+.trgsl .trgsl-verdict { font-size: 15px; color: var(--sev); }
+.trgsl .trgsl-validation-counts { display: flex; gap: 14px; flex-wrap: wrap; }
+.trgsl .trgsl-validation-counts span { color: var(--sev, var(--sl-muted)); }
+.trgsl-validation .trgsl-validation-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 14px 10px; }
+.trgsl-validation .trgsl-validation-rows h3 { margin: 10px 0 4px; border-bottom: 1px solid var(--sl-gold); color: var(--sl-burgundy); font-size: 14px; }
+.trgsl .trgsl-finding { border-left: 4px solid var(--sev); background: #fffaf0; padding: 5px 8px; margin: 5px 0; border-radius: 0 4px 4px 0; }
+.trgsl .trgsl-finding.acknowledged { opacity: 0.75; border-left-style: dashed; }
+.trgsl .trgsl-finding-title { margin: 0 0 2px; font-weight: 600; }
+.trgsl .trgsl-finding-title i, .trgsl .trgsl-sev-label { color: var(--sev); }
+.trgsl .trgsl-sev-label { text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; margin-right: 4px; }
+.trgsl .trgsl-finding dl { display: grid; grid-template-columns: 150px 1fr; gap: 1px 8px; margin: 2px 0; }
+.trgsl .trgsl-finding dt { color: var(--sl-muted); font-size: 12px; }
+.trgsl .trgsl-finding dd { margin: 0; overflow-wrap: anywhere; }
+.trgsl button.trgsl-small { width: auto; flex: 0 0 auto; padding: 1px 8px; font-size: 12px; line-height: 20px; min-height: 0; height: auto; }
+.trgsl .trgsl-validation-line { color: var(--sev); }
+.trgsl .trgsl-finding dd { color: #2b1a10; }

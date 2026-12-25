@@ -156,7 +156,7 @@ export class SyncEngine {
             result.unresolved += unresolved;
           }
           document._id = entry.id;
-          document.flags = { ...(document.flags ?? {}), [MODULE_ID]: { entry: { id: entry.id, pack: entry.pack, path: job.path, blobSha: job.sha, revision: entry.revision, version: entry.version, checksum: entry.checksum, author: entry.author.login, authorName: entry.author.name ?? entry.author.login, updated: entry.updated, parent: entry.parent?.id ?? null, incomplete: missingArt.length > 0 && s.downloadArtwork, unresolved, meta: entry.meta, revisions: entry.revisions, requires: entry.requires, dependencies: entry.dependencies, system: entry.system } } };
+          document.flags = { ...(document.flags ?? {}), [MODULE_ID]: { entry: { validation: entry.validation ? { status: entry.validation.status ?? null, acknowledged: entry.validation.acknowledged ?? [] } : null, id: entry.id, pack: entry.pack, path: job.path, blobSha: job.sha, revision: entry.revision, version: entry.version, checksum: entry.checksum, author: entry.author.login, authorName: entry.author.name ?? entry.author.login, updated: entry.updated, parent: entry.parent?.id ?? null, incomplete: missingArt.length > 0 && s.downloadArtwork, unresolved, meta: entry.meta, revisions: entry.revisions, requires: entry.requires, dependencies: entry.dependencies, system: entry.system } } };
           if (job.movedFrom) await this.packs.remove(job.movedFrom, [entry.id]);
           await this.packs.write(entry.pack, [document], entry.documentType);
           localShared.add(entry.id);

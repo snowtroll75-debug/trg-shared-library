@@ -2,6 +2,19 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  // --- Stage 4a: mechanical validation ---
+  ["module/validation.mjs", 'const ack = canAcknowledge(f) ? acks.get(f.id) ?? null : null;', 'const ack = acks.get(f.id) ?? null;', "a Critical finding can be marked as intended"],
+  ["module/validation.mjs", 'usable: counts.critical === 0,', 'usable: true,', "unusable content is called usable"],
+  ["module/validation.mjs", 'if (!ack && !f.standing && rank(f.severity) > rank(worst)) worst = f.severity;', 'if (!ack && rank(f.severity) > rank(worst)) worst = f.severity;', "the standing list of unchecked things decides every verdict"],
+  ["module/validation.mjs", 'if (!summary.usable) return { allow: false, confirm: false, reason: "critical" };', '', "Critical content may be imported"],
+  ["module/validation.mjs", 'else if (close(cx.storedDP, cx.calculatedDP) && !unresolved.length) add("codex", "dp", "passed",', 'else if (true) add("codex", "dp", "passed",', "any Design Point total passes"],
+  ["module/validation.mjs", 'add("codex", "dp", unresolved.length ? "unverified" : "warning",', 'add("codex", "dp", "warning",', "an incomplete Codex total is compared as if complete"],
+  ["module/validation.mjs", 'else if (!cx.available) add("codex", "available", "unverified",', 'else if (!cx.available) add("codex", "available", "passed",', "a missing Codex reads as a pass"],
+  ["module/validation.mjs", 'const same = close(p.stored, p.calculated);', 'const same = true;', "recorded statistics always match"],
+  ["module/validation.mjs", 'const text = [area, check, location, show(current), show(expected)].join("|");', 'const text = [area, check, location].join("|");', "a mark survives a change of the values"],
+  ["module/validation.mjs", 'if (!m.known) add("structure", "embeddedType", "error",', 'if (false) add("structure", "embeddedType", "error",', "an unknown embedded type is not reported"],
+  ["module/publish.mjs", 'built.entry.validation = (await this.validate(built.entry, request)) ?? null;', 'built.entry.validation = null;', "the validation hook is not called at publication"],
+  ["module/publish.mjs", '&& canonical(ackIds(previous)) === canonical(ackIds(built.entry))) { unchanged.push', ') { unchanged.push', "a new mark is not worth publishing"],
   ["module/serialise.mjs", "  delete doc.tokens;\n", "", "a scene's tokens are shared"],
   ["module/serialise.mjs", "if (AUTOMATIC_BEHAVIOURS.includes(b?.type)) out.behaviours.push", "if (false) out.behaviours.push", "a region's script is shared"],
   ["module/serialise.mjs", "    delete doc.author;\n", "", "a macro keeps its world user"],

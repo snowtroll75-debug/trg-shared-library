@@ -64,3 +64,10 @@ The rules for who may change what are `module/roles.mjs` (`can` for the module, 
 - `contents` gains `levels, walls, lights, tiles, drawings, notes, sounds, regions, lines`. `meta.level` is null for both.
 - Update Local Copy (`apply-plan.mjs`): scenes, macros and a scene's embedded documents are patched generically (every field the entry carries). A scene's present state is first reduced to what would be shared, so anything the library never carries is outside the comparison.
 
+## Added in 0.5.0: validation
+- An entry may carry `validation`: `{ status, counts, at, by, system, codex, acknowledged: [{ id, title, severity, by, at, note }] }`. It is the publisher's verdict at publication, not the report: any Gamesmaster can retest. `status` is one of `passed, information, unverified, warning, error, critical` (never `critical` in practice: such an entry is not published). The index row carries `validation` (the status). Entries published before 0.5.0 have none.
+- `validation` is outside the checksum (which covers `document` only). A change to the set of acknowledged finding IDs makes an otherwise identical publication a new revision.
+- A finding's `id` is `<area>.<check>.<hash of area, check, location, current, expected>`: stable between tests, different when the values differ.
+- World documents keep their own marks in `flags.trg-shared-library.validation.acknowledged`; marks made on this PC for a shared entry are in the world setting `validationAcks`. Neither is ever part of a published document.
+- Code: `module/validation.mjs` (pure: probe → findings → verdict, gates), `module/validate-live.mjs` (gathers the probe from Foundry, the system and the Codex), `module/validation-window.mjs`.
+

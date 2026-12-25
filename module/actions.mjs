@@ -25,13 +25,13 @@ export function report(title, html, { width = 640 } = {}) {
 
 export const actionsFor = (doc) => pureActionsFor(doc, { isGM: game.user?.isGM, login: services().auth.session().login });
 
-async function dryBuild(doc) {
+export async function dryBuild(doc) {
   const s = services(); const session = s.auth.session(); const link = linkOf(doc);
   const source = doc.toObject(); source._id = doc.id;
   const pack = link?.pack && packsFor(doc.documentName, doc.type, source).some((p) => p.key === link.pack) ? link.pack : packsFor(doc.documentName, doc.type, source)[0]?.key;
   return buildPublication({ source, documentType: doc.documentName, pack, id: link?.id ?? newSharedId(), mode: "new", meta: liveMeta(doc), live: liveState(doc), options: { ...DEFAULT_OPTIONS, gmNotes: getSetting("includeGmNotes") }, author: { login: session.login ?? "local", name: session.name ?? "" }, context: s.publisher.context, io: { read: readLocalFile, hash: (b) => sha256Hex(b) }, existingAssets: new Map() });
 }
-async function contextFor(included = new Set()) {
+export async function contextFor(included = new Set()) {
   const s = services(); const env = environment(); let remote = null;
   try { remote = await s.publisher.remote(); } catch { remote = null; }
   return { online: Boolean(remote), ctx: { system: env.system, modules: env.modules, hasCompendium: env.hasCompendium, localShared: new Set((await s.packs.localIndex()).keys()), libraryShared: new Set(remote?.entries.keys() ?? []), localAssets: await s.assets.list(), libraryAssets: new Set(remote?.assets.keys() ?? []), included } };
@@ -58,23 +58,8 @@ export const ACTIONS = {
     return report(`${L("menu.dependencies")}: ${doc.name}`, `${online ? "" : `<p class="trgsl-note">${esc(L("action.offlineCheck"))}</p>`}<p>${esc(L("action.depSummary", { total: c.rows.length, missing: c.missing, unresolved: c.unresolved + c.incompatible }))}</p>${table([L("action.col.needs"), L("action.col.status"), L("action.col.detail")], rows)}`, { width: 760 });
   },
 
-  /** Structural checks: can this be serialised, does it pass the entry schema, what would be flagged. Rules checks come with Stage 4. */
-  async validate(doc) {
-    const lines = [];
-    try {
-      const b = await dryBuild(doc);
-      lines.push({ ok: true, text: L("validate.schema") }, { ok: true, text: L("validate.size", { kb: Math.max(1, Math.round(b.text.length / 1024)) }) });
-      for (const i of b.issues) lines.push({ ok: false, text: `${i.text} (${i.value})` });
-      for (const w of b.report.worldLinks) lines.push({ ok: false, text: L("publish.warn.worldLink", { ref: w.ref }) });
-      if (b.report.scripts) lines.push({ ok: false, text: L("publish.warn.scripts", { n: b.report.scripts }) });
-      if (b.report.removedEffects.length) lines.push({ ok: true, text: L("validate.tempEffects", { n: b.report.removedEffects.length }) });
-      if (b.report.privateFields.length) lines.push({ ok: true, text: L("publish.note.private", { n: b.report.privateFields.length }) });
-      const { ctx } = await contextFor(new Set(b.entry.assets.map((a) => a.sha256))); const c = classifyDependencies(b.entry, ctx);
-      lines.push({ ok: c.missing + c.incompatible === 0, text: L("action.depSummary", { total: c.rows.length, missing: c.missing, unresolved: c.unresolved + c.incompatible }) });
-    } catch (error) { lines.push({ ok: false, text: redact(error.message) }); }
-    const html = `<ul class="trgsl-checks">${lines.map((l) => `<li class="${l.ok ? "ok" : "bad"}"><i class="fa-solid ${l.ok ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i> ${esc(l.text)}</li>`).join("")}</ul><p class="trgsl-note">${esc(L("validate.scope"))}</p>`;
-    return report(`${L("menu.validate")}: ${doc.name}`, html);
-  },
+  /** Mechanical validation: structure, automation, references, the system's calculations and the Codex's Design Points. Changes nothing. */
+  async validate(doc) { return (await import("./validation-window.mjs")).openValidation(doc); },
 
   /** Revisions of an entry: what changed in each, import any of them, compare, or restore one as a new revision. */
   async history(doc) {
@@ -103,6 +88,9 @@ export const ACTIONS = {
   /** Import Local Copy: an independent document in this world, which later revisions never change. */
   async import(doc) {
     const e = entryOf(doc); if (!e) return null;
+    // Unusable content is stopped by the preCreate hook as well (a drag from the compendium does not come through here); an Error needs a yes.
+    const { checkBeforeUse } = await import("./validation-window.mjs");
+    if (!(await checkBeforeUse(doc))) return null;
     const made = await game.collections.get(doc.documentName).importFromCompendium(game.packs.get(doc.pack), doc.id, {}, { keepId: false });
     ui.notifications.info(L("action.imported", { name: made.name }));
     return made;

@@ -61,12 +61,22 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 - [x] Automated 100/100; mutation result in TEST_RESULTS.md; live pass in the Test world
 - [ ] Not tried live: see K39. Graham has not said whether tokens should travel with a scene (K33).
 
-## Stage 4 — validation, Codex, search, promotion: not started
+## Stage 4 — in parts. Part 1 (brief 26 to 28: validation engine, Codex integration, results) built as 0.5.0; passed live on ONE installation 25 Dec 2026
+- [x] 26 Validation engine: structure, Active Effect keys, links and requirements, system-calculated statistics, recorded statistics; runs in memory; changes nothing
+- [x] 27 Codex: Design Points and Effective Level, stored against calculated, through `api.templates.analyseSource`; design review for items with a Codex design record; works without the Codex
+- [x] 28 Results: six severities, summary, finding detail (location, current, expected, why, correction, reference), Retest, mark as intended, gates on publish and import
+- [ ] 26, in the brief but not possible honestly: the long lists of fields to "check" for creatures, items, spells and feats have no rules engine behind them (K40, K42, K43). They are listed in every report as not checked.
+- [ ] Part 2 (29 search and filters, 30 preview): not started
+- [ ] Part 3 (31 automation verification): not started
+- [ ] Part 4 (32 sourcebook promotion, 33 playtesting and feedback): not started
+- [ ] Stage 4 acceptance, including the repeat with optional sourcebooks disabled: not started
 ## Regression, documentation (four guides), release: not started
 
 ## Working notes for the next session
-- Source: branch `scenes-macros` (from `stage3-ownership-dashboard`), module 0.4.0. `main` stays empty: a push to `main` publishes a release.
-- Tests: `npm test` (100); `node tools/mutate.mjs` (78, about 5 minutes with `TRGSL_FAST=1`); build: `node tools/build-zip.mjs`.
+- Source: branch `stage4-validation` (from `scenes-macros`), module 0.5.0. `main` stays empty: a push to `main` publishes a release.
+- Tests: `npm test` (108); `node tools/mutate.mjs` (90, about 6 minutes with `TRGSL_FAST=1`); `npm run lint` (needs network)
+- Validation test data left in place (25 Dec): world actors "ZZ SL Val Goblin" (source, recorded DP set to 150) and its imported copy; library entry npcs-or-bestiary/2oBpxPSr2pN4cFXr; marks on "ZZ SL Captain Veyra" and its Ashen variant.
+- Calibration method worth repeating after any change to validate-live.mjs: run `validateData` over every official compendium document in the Test world and expect no validator failures and no new findings (25 Dec: 5,788 documents, 2 flagged, both real).; build: `node tools/build-zip.mjs`.
 - Installed in the Test world = this branch. Foundry still lists it as 0.1.0 until the world is next relaunched.
 - Scene and macro test data left in place (25 Dec): world scenes "ZZ SL Lava Test" (source, id oxymsPAfMRGH1YFW) and its imported copy (iWhwQEAiwPBcPltI, one token and an aura region added, one wall edited); world macros "ZZ SL Macro" (source) and its imported copy (edited); library entries scenes/OiqyJaAksxnYscnw (rev 2) and macros/dxSh5JpU7XiH0DKU (rev 2).
 - Earlier test data left in place: world actors "ZZ SL Captain Veyra" (published source), "ZZ SL Captain Veyra (Ashen)" (variant), "ZZ SL Veyra (campaign copy)" (imported copy, deliberately two revisions behind); `worlds/test/zz-shared-library-test/`; backups in `Data/trg-shared-library/backups/`; in the library: Veyra at revision 8, Ashen at revision 4, one approved proposal record, `contributors/snowtroll75-debug.json` (display name "Graham").

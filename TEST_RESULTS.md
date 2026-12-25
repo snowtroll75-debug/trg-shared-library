@@ -186,3 +186,44 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 ### Not checked
 - See K39. In particular nothing here was done on a second installation or as a non-administrator.
 - The 0.3.0 live pass was not repeated after these changes; the automated suite is the evidence that actors, items, journals and tables still behave.
+
+## Stage 4, part 1: mechanical validation — 25 December 2026, module 0.5.0 (unreleased), branch `stage4-validation`
+### Automated
+- `npm test`: **108 of 108** (8 new in `tests/validation.test.mjs`).
+- `TRGSL_FAST=1 node tools/mutate.mjs`: **90 of 90** caught (12 new).
+- `npm run lint` (ESLint `no-undef` over `module/` and `scripts/`): clean. It was added after a live run showed 685 "Validation could not be carried out" findings: a helper had been deleted while still called. The validator reported its own failure instead of crashing, as designed, but no Node test could have seen it.
+
+### Calibration against official content (Test world, Foundry 14.367, TRG Prime 3.721.99, Codex module 0.21.2)
+- `validateData` over every document in every system and sourcebook compendium of types Actor, Item, Scene, Macro, JournalEntry and RollTable: **5,788 documents in 7.4 s**. Verdicts: 5,472 Passed, 314 Information, 2 Warning, 0 validator failures.
+- Active Effect changes checked: 7,686; flagged: 0.
+- The two flagged: Arcane Lich (the Codex's own two problems; no Design Point total) and Dusky Muck (Reflex recorded 4, calculated 3).
+- Three checks were dropped or changed because official content failed them: field types against the system template (2,011 false errors: `castAP` text, `uses` number); Active Effect keys tested on the document itself (always true, because applying an effect creates its path; now tested on a blank actor); key must exist exactly (72 creatures use `…initiative.circumstance`, which the system honours; now the group must exist).
+- The Codex's design review on items without a design record: prompts on 60 of 60 spells, 60 of 60 feats, 40 of 40 abilities sampled, so it is not run on those.
+
+### Altered copies of an official creature (Ankheg, Queen), in memory; the world's actor and item counts were unchanged and the data passed in was byte-identical afterwards
+| Change | Verdict | Finding |
+|---|---|---|
+| none | Information | (statistics listed; Design Points 224.6 and Effective Level 8 pass) |
+| recorded DP 200, EL 6 | Warning | Design Points: recorded 200, calculated 224.6; Effective Level: recorded 6, calculated 8 |
+| type "mech" | Critical | The system has no Actor of type "mech" |
+| name removed | Critical | The system cannot open this document (name: may not be undefined) |
+| embedded item of type "raygun" | Error | "Laser" is of a type the system does not have |
+| an item's picture set to a number | Error | "Beast" is not accepted by Foundry; statistics and Codex not compared |
+| effect key `system.combat.atack.total` | Warning | changes a value the system does not have |
+| effect key `system.combat.attack.totl` | Information | not detected (K41) |
+| link to a compendium that is not installed | Warning | A linked document cannot be found on this PC |
+| recorded Hit Points 999 | Warning | Hit Points: recorded 999, calculated 249 |
+| strength "abc" | Warning | the Codex's own message "strength must be an integer between -10 and 20"; no total |
+
+### Live flows
+- Validate Content on "ZZ SL Captain Veyra": Warning, Hit Points recorded 83 (Fiends & Fables 2.7) against 89 calculated; Defence, Initiative and three saves pass; Effective Level 3 against 3 passes; "No Design Points are recorded; the Codex calculates 166".
+- Mark as intended through the window, with a reason: verdict became Information, the finding stayed with who, when and why, the document's statistics were untouched.
+- Publish window: "Validation: Warning. View validation". An update of a document whose library entry had moved on stayed blocked as before.
+- New creature "ZZ SL Val Goblin" (recorded DP 150) published: the entry carries `validation` (status warning, 2 warnings, the Hit Points mark with its reason, system 3.721.99, Codex 0.21.2); index row `validation: "warning"`; the published document has no validation flag. Guard run on that commit: success.
+- The same entry validated in the Shared compendium after a fresh download: the author's mark applies; Design Points 150 against 166 is the one open Warning. A mark made on this PC for the shared entry is kept in the world setting and applied.
+- Import Local Copy of that entry: went through without a prompt (no Error).
+- Found and fixed live: the author's marks were not carried into the compendium copy; a new mark alone was "unchanged" and could not be published; pale text in the report.
+
+### Not checked
+- K45. Also: the report for items, spells, scenes and macros was exercised only through the calibration run and unit tests, not looked at in the window; a non-administrator; a second installation.
+- The earlier live passes (Stages 2 and 3, scenes and macros) were not repeated; the scene and macro publish path was not re-run with validation on. The automated suite is the evidence there.
