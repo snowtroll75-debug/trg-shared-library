@@ -227,3 +227,4 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 ### Not checked
 - K45. Also: the report for items, spells, scenes and macros was exercised only through the calibration run and unit tests, not looked at in the window; a non-administrator; a second installation.
 - The earlier live passes (Stages 2 and 3, scenes and macros) were not repeated; the scene and macro publish path was not re-run with validation on. The automated suite is the evidence there.
+- After the records above were written: the test scene (world and Shared compendium copies) and the test script macro were validated through the same path the publish window uses. Scene: Passed, usable. Macro: Passed, with the standing "Script macro, 4 line(s): the code is not analysed". Neither was republished with validation on.

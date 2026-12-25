@@ -75,7 +75,7 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 ## Working notes for the next session
 - Source: branch `stage4-validation` (from `scenes-macros`), module 0.5.0. `main` stays empty: a push to `main` publishes a release.
 - Tests: `npm test` (108); `node tools/mutate.mjs` (90, about 6 minutes with `TRGSL_FAST=1`); `npm run lint` (needs network)
-- Validation test data left in place (25 Dec): world actors "ZZ SL Val Goblin" (source, recorded DP set to 150) and its imported copy; library entry npcs-or-bestiary/2oBpxPSr2pN4cFXr; marks on "ZZ SL Captain Veyra" and its Ashen variant.
+- Validation test data left in place (25 Dec): world actors "ZZ SL Val Goblin" (source, recorded DP set to 150) and its imported copy; library entry actors/creatures/2oBpxPSr2pN4cFXr; marks on "ZZ SL Captain Veyra" and its Ashen variant.
 - Calibration method worth repeating after any change to validate-live.mjs: run `validateData` over every official compendium document in the Test world and expect no validator failures and no new findings (25 Dec: 5,788 documents, 2 flagged, both real).; build: `node tools/build-zip.mjs`.
 - Installed in the Test world = this branch. Foundry still lists it as 0.1.0 until the world is next relaunched.
 - Scene and macro test data left in place (25 Dec): world scenes "ZZ SL Lava Test" (source, id oxymsPAfMRGH1YFW) and its imported copy (iWhwQEAiwPBcPltI, one token and an aura region added, one wall edited); world macros "ZZ SL Macro" (source) and its imported copy (edited); library entries scenes/OiqyJaAksxnYscnw (rev 2) and macros/dxSh5JpU7XiH0DKU (rev 2).
