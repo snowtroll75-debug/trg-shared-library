@@ -10,11 +10,11 @@
 import { MODULE_ID, ASSET_ROOT } from "./constants.mjs";
 import { canonical, clone } from "./ids.mjs";
 
-const EMBEDDED = new Set(["items", "effects", "pages", "results"]);
+const EMBEDDED = new Set(["items", "effects", "pages", "results", "levels", "walls", "lights", "tiles", "drawings", "notes", "sounds", "regions"]);
 const SKIP_ROOT = new Set(["_id", "_stats", "ownership", "folder", "sort"]);
 const PLAY_STATE = [/^system\.resources\.(hp|pp|ap|reactions|conviction|luck|endeavour)\.(value|temp|locked|spent)$/, /^flags\.trg-prime\.convictionGranted$/, /\.system\.(usesValue|prepared|sustained|reloadProgress|usedQuickLoadThisRound|attackedThisTurn|loaded|incubating|currentStage)$/];
 const LOCAL_ASSET = new RegExp(`^/?${ASSET_ROOT}/([0-9a-f]{64}\\.[a-z0-9]+)$`);
-const IMAGE_KEYS = new Set(["img", "src", "icon"]);
+const IMAGE_KEYS = new Set(["img", "src", "icon", "thumb"]);
 
 export const isPlayState = (label) => PLAY_STATE.some((re) => re.test(label));
 const isEmbeddedList = (key, value) => EMBEDDED.has(key) && Array.isArray(value) && value.every((x) => x && typeof x === "object" && typeof x._id === "string");

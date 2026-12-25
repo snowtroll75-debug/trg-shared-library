@@ -57,7 +57,9 @@ export const SHARED_PACKS = Object.freeze([
   { key: "archetypes", label: "Shared Archetypes", type: "Item", repo: "items/archetypes", types: ["feat"], tag: "archetype" },
   { key: "formulas", label: "Shared Formulas", type: "Item", repo: "items/formulas", types: ["gear"], tag: "formula" },
   { key: "journals", label: "Shared Journals", type: "JournalEntry", repo: "journals", types: [] },
-  { key: "tables", label: "Shared Roll Tables", type: "RollTable", repo: "tables", types: [] }
+  { key: "tables", label: "Shared Roll Tables", type: "RollTable", repo: "tables", types: [] },
+  { key: "scenes", label: "Shared Scenes", type: "Scene", repo: "scenes", types: [] },
+  { key: "macros", label: "Shared Macros", type: "Macro", repo: "macros", types: [] }
 ]);
 
 export const packName = (key) => `shared-${key}`;

@@ -34,3 +34,11 @@
 | K30 | The guard is live in the data repository. An update published by module 0.2.0 or earlier would be undone (it keeps no snapshot of the revision it replaces). | Everyone uses 0.3.0 or later |
 | K31 | The guard keeps a record of each refused push in `archive/guard/` and the refused commit stays in the history. One test record exists (25 Dec 2026). GitHub emails the pusher and the owner when a push is undone. | By design |
 | K32 | No release exists (`main` is empty on purpose), so the module cannot yet be installed by manifest address. A second Gamesmaster needs either a release or the zip by hand. | Needs Graham's go-ahead to release |
+| K33 | A shared scene has no tokens. Creatures are shared as actors and placed by each Gamesmaster. | By design; could carry tokens whose actors are in the library, if wanted |
+| K34 | A region behaviour that runs a script or macro, a custom ambient sound file, a video background or tile, and journal links on map notes are not shared with a scene. Each is listed in the publish window. | By design (the first: nothing downloaded may run by itself). Sound and video upload: later, if wanted |
+| K35 | A picture over 20 MB is not uploaded (a placeholder is used and the publish window says so). Large maps should be saved as WebP. | Limit unchanged from 0.2.0 |
+| K36 | Update Local Copy on a scene removes walls, lights, tiles, drawings, notes and regions the Gamesmaster added that the library's version does not have (as it removes added items from an actor). The preview lists them and a backup is written first. | By design |
+| K37 | A script macro's code is shared unchanged and unreviewed by the module. Trust is the library's membership: only invited collaborators can publish, and the importer is told to read the code. | By design |
+| K38 | Entries published before a fix on 25 Dec 2026 (the test scene, revisions 1 and 2) store `_stats` on region behaviours and level 0; the next update of each removes them. Test data only. | Test data |
+| K39 | Not tried live for scenes and macros: a second installation; Propose, variant, archive, restore, conflict; the comparison window; a scene with tiles, drawings, sounds, several levels or a video; a picture over 20 MB; a chat macro; dragging from the compendium by hand. | Open |
+

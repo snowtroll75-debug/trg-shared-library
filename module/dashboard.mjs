@@ -85,7 +85,7 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
     switch (this.area) {
       case "dashboard": {
         const n = (pred) => live.filter(pred).length; const people = new Set([...v.administrators, ...v.contributors.keys(), ...live.map((e) => String(e.author).toLowerCase())]);
-        out.cards = [[L("card.documents"), live.length], [L("card.creatures"), n((e) => e.pack === "bestiary")], [L("card.npcs"), n((e) => e.pack === "npcs" || e.pack === "merchants")], [L("card.items"), n((e) => e.documentType === "Item" && e.type !== "spell")], [L("card.spells"), n((e) => e.type === "spell")], [L("card.contributors"), people.size]].map(([label, value]) => ({ label, value }));
+        out.cards = [[L("card.documents"), live.length], [L("card.creatures"), n((e) => e.pack === "bestiary")], [L("card.npcs"), n((e) => e.pack === "npcs" || e.pack === "merchants")], [L("card.items"), n((e) => e.documentType === "Item" && e.type !== "spell")], [L("card.spells"), n((e) => e.type === "spell")], [L("card.scenes"), n((e) => e.documentType === "Scene")], [L("card.macros"), n((e) => e.documentType === "Macro")], [L("card.contributors"), people.size]].map(([label, value]) => ({ label, value }));
         out.lines = [
           { label: L("line.connection"), value: game.i18n.localize(`TRGSL.library.state.${this.status?.state ?? "checking"}`), ok: this.status?.state === "connected" },
           { label: L("line.role"), value: v.ok ? ROLE_LABEL[v.role] : "–", ok: true },

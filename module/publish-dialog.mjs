@@ -106,22 +106,33 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       if (p.report.scripts) warnings.push({ text: game.i18n.format("TRGSL.publish.warn.scripts", { n: p.report.scripts }) });
       const same = findSameName(this.remote?.index?.entries, { name: p.entry.name, type: p.entry.type, id: this.sharedId });
       for (const d of same) warnings.push({ text: game.i18n.format("TRGSL.publish.warn.sameName", { name: d.name, author: d.author, version: d.version }) });
+      const sc = p.report.scene; const F = (key, data) => game.i18n.format(key, data);
+      if (sc) {
+        if (sc.tokens) notes.push(F("TRGSL.publish.note.sceneTokens", { n: sc.tokens }));
+        if (sc.regions.length) notes.push(F("TRGSL.publish.note.sceneRegions", { list: sc.regions.join(", ") }));
+        if (sc.cleared.length) notes.push(F("TRGSL.publish.note.sceneCleared", {}));
+        for (const b of sc.behaviours) warnings.push({ text: F("TRGSL.publish.warn.sceneBehaviour", { region: b.region, type: b.type }) });
+        if (sc.sounds.length) warnings.push({ text: F("TRGSL.publish.warn.sceneSounds", { list: sc.sounds.join(", ") }) });
+        if (sc.media.length) warnings.push({ text: F("TRGSL.publish.warn.sceneMedia", { list: sc.media.join(", ") }) });
+      }
+      if (p.report.macro?.type === "script") warnings.push({ text: F("TRGSL.publish.warn.macroScript", { lines: p.report.macro.lines }) });
+      if (p.report.macro && p.report.worldLinks.length) warnings.push({ text: F("TRGSL.publish.warn.macroWorld", { list: [...new Set(p.report.worldLinks.map((w) => w.ref))].slice(0, 6).join(", ") }) });
       if (p.report.privateFields.length) notes.push(game.i18n.format("TRGSL.publish.note.private", { n: p.report.privateFields.length }));
       if (p.report.droppedFlags.length) notes.push(game.i18n.format("TRGSL.publish.note.flags", { list: p.report.droppedFlags.join(", ") }));
       if (p.report.remapped.length) notes.push(game.i18n.format("TRGSL.publish.note.remapped", { n: p.report.remapped.length }));
     }
-    const o = this.values.options; const isActor = this.doc.documentName === "Actor";
+    const o = this.values.options; const isActor = this.doc.documentName === "Actor"; const plain = ["Scene", "Macro"].includes(this.doc.documentName);
     return {
-      name: this.doc.name, mode: this.mode, isUpdate: this.mode === "update" || this.mode === "propose", isPropose: this.mode === "propose", isVariant: this.mode === "variant", isActor, offerPropose: offer === "propose", offerResolve: offer === "resolve", role: role ? game.i18n.localize(`TRGSL.role.${role}`) : "",
+      name: this.doc.name, mode: this.mode, isUpdate: this.mode === "update" || this.mode === "propose", isPropose: this.mode === "propose", isVariant: this.mode === "variant", isActor, plain, offerPropose: offer === "propose", offerResolve: offer === "resolve", role: role ? game.i18n.localize(`TRGSL.role.${role}`) : "",
       author: getSetting("contributorName") || session.name || session.login, login: session.login,
       packs: this.packs.map((x) => ({ key: x.key, label: x.label.replace(/^Shared /, ""), selected: x.key === this.values.pack })),
       version: p?.entry.version ?? (this.mode === "update" && this.previous ? bumpVersion(this.previous.version, this.values.bump) : "1.0.0"), previousVersion: this.previous?.version ?? null,
       bumps: ["patch", "minor", "major"].map((b) => ({ key: b, label: game.i18n.localize(`TRGSL.publish.bump.${b}`), selected: b === this.values.bump })),
       form: this.values, facts: { level: this.facts.level ?? "–", el: this.facts.effectiveLevel ?? "–", dp: this.facts.designPoints ?? "–", traits: (p?.entry.meta.traits ?? []).join(", ") || "–" },
       status: game.i18n.localize(this.mode === "propose" ? "TRGSL.publish.status.propose" : this.mode === "update" ? "TRGSL.publish.status.update" : this.link ? "TRGSL.publish.status.linked" : "TRGSL.publish.status.new"), parent: this.mode === "variant" ? this.link : null,
-      options: OPTION_KEYS.filter((k) => isActor || !["token", "embeddedItems", "spells", "abilities"].includes(k)).map((k) => ({ key: k, label: game.i18n.localize(`TRGSL.publish.option.${k}`), checked: o[k] === true, disabled: (k === "spells" || k === "abilities") && !o.embeddedItems })),
+      options: OPTION_KEYS.filter((k) => isActor || !["token", "embeddedItems", "spells", "abilities"].includes(k)).filter((k) => !plain || !["portrait", "icons", "effects", "gmNotes"].includes(k)).map((k) => ({ key: k, label: game.i18n.localize(k === "otherArt" && this.doc.documentName === "Scene" ? "TRGSL.publish.option.otherArtScene" : k === "otherArt" && this.doc.documentName === "Macro" ? "TRGSL.publish.option.otherArtMacro" : `TRGSL.publish.option.${k}`), checked: o[k] === true, disabled: (k === "spells" || k === "abilities") && !o.embeddedItems })),
       restored: o.state === "restored", asIs: o.state === "asIs",
-      contents: p ? [["items", p.entry.contents.items], ["spells", p.entry.contents.spells], ["feats", p.entry.contents.feats], ["abilities", p.entry.contents.abilities], ["equipment", p.entry.contents.equipment], ["effects", p.entry.contents.effects], ["pages", p.entry.contents.pages], ["results", p.entry.contents.results]].filter(([, n]) => n > 0).map(([k, n]) => `${n} ${game.i18n.localize(`TRGSL.publish.contents.${k}`)}`).join(", ") : "",
+      contents: p ? [["items", p.entry.contents.items], ["spells", p.entry.contents.spells], ["feats", p.entry.contents.feats], ["abilities", p.entry.contents.abilities], ["equipment", p.entry.contents.equipment], ["effects", p.entry.contents.effects], ["pages", p.entry.contents.pages], ["results", p.entry.contents.results], ...["levels", "walls", "lights", "tiles", "drawings", "notes", "sounds", "regions", "lines"].map((k) => [k, p.entry.contents[k] ?? 0])].filter(([, n]) => n > 0).map(([k, n]) => `${n} ${game.i18n.localize(`TRGSL.publish.contents.${k}`)}`).join(", ") : "",
       reset: p?.report.reset.slice(0, 12).map((r) => `${r.what}: ${r.from} → ${r.to}`) ?? [], resetMore: Math.max(0, (p?.report.reset.length ?? 0) - 12),
       removedEffects: p?.report.removedEffects.map((e) => `${e.name} (${e.on})`) ?? [],
       files, rows, warnings, notes, blocked, busy: this.busy, loading: this.busy === "loading", error: this.error, canPublish: Boolean(p) && !blocked && !this.busy && session.state === "signedIn"
@@ -174,7 +185,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       // Linked world documents that are not shared yet travel in the same commit, so the links resolve everywhere.
       const seen = new Set([this.doc.uuid]);
       for (const w of this.preview.report.worldLinks) {
-        const linked = ["Actor", "Item", "JournalEntry", "RollTable"].includes(w.type) ? game.collections.get(w.type)?.get(w.ref.split(".")[1]) : null;
+        const linked = ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"].includes(w.type) ? game.collections.get(w.type)?.get(w.ref.split(".")[1]) : null;
         if (!linked || seen.has(linked.uuid) || linkOf(linked)) continue;
         seen.add(linked.uuid);
         const pack = packsFor(linked.documentName, linked.type, linked.toObject())[0]?.key; if (!pack) continue;

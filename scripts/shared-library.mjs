@@ -92,6 +92,10 @@ Hooks.once("ready", async () => {
   try { if (game.users.activeGM?.isSelf ?? true) await migrate(); } catch (error) { log.error("migration failed; nothing was changed by the failed step", error); }
   if (!getSetting("enabled")) return;
   if (!getSetting("setupComplete")) { if (getSetting("loginCheck")) loginCheck(); return; }
+  // A newer version of the module may add categories (0.4.0: scenes and macros). Make their compendia in a world that was set up earlier.
+  try {
+    if (game.users.activeGM?.isSelf ?? true) { const packs = await import("../module/packs.mjs"); const missing = packs.planPacks(packs.existingPacks()).create; if (missing.length) { await packs.ensurePacks(); log.info(`added shared compendia: ${missing.map((m) => m.label).join(", ")}`); } }
+  } catch (error) { log.warn("could not add the new shared compendia; open the setup wizard to add them", error); }
   flows.startScheduler();
   // GM login: one probe of the connection, then a look for new shared content (and anything queued while offline).
   const status = getSetting("loginCheck") ? await loginCheck() : null;
@@ -103,13 +107,20 @@ Hooks.once("ready", async () => {
  * is an independent local copy. It keeps a note of where it came from and nothing else ties it to
  * the library: later revisions never change it, and it works with this module removed.
  */
-for (const name of ["Actor", "Item", "JournalEntry", "RollTable"]) {
+for (const name of ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"]) {
   Hooks.on(`preCreate${name}`, (document) => {
     if (document.pack) return;
     const entry = entryOf(document); if (!entry) return;
     document.updateSource({ flags: { [MODULE_ID]: { entry: null, link: copyLinkFrom(entry) } } });
   });
 }
+
+/** A script macro taken from the library is somebody else's code: say so once, when it arrives in the world. Nothing runs it. */
+Hooks.on("createMacro", (macro, options, userId) => {
+  if (userId !== game.user?.id || macro.pack || macro.type !== "script") return;
+  const link = macro.flags?.[MODULE_ID]?.link; if (link?.role !== "copy") return;
+  ui.notifications.warn(game.i18n.format("TRGSL.import.macroScript", { name: macro.name, author: link.author ?? "another Gamesmaster" }), { permanent: true });
+});
 
 /**
  * The library's button, in the sidebar's Settings tab beside the Codex's (GM only).
@@ -132,7 +143,7 @@ Hooks.on("renderSettings", (application, html) => {
 });
 
 /** Shared entries are read-only: an accidental edit to a shared compendium entry is refused, with the reason. */
-for (const hook of ["preUpdateActor", "preUpdateItem", "preUpdateJournalEntry", "preUpdateRollTable"]) {
+for (const hook of ["preUpdateActor", "preUpdateItem", "preUpdateJournalEntry", "preUpdateRollTable", "preUpdateScene", "preUpdateMacro"]) {
   Hooks.on(hook, (document, changes, options) => {
     if (!document.pack?.startsWith("world.shared-") || options?.trgSharedLibrarySync === true) return true;
     ui.notifications.warn(game.i18n.localize("TRGSL.pack.readOnly"));

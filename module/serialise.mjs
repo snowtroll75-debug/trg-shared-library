@@ -5,6 +5,14 @@
  */
 import { KNOWN_SOURCEBOOKS, MODULE_ID, SYSTEM_ID, packCollection } from "./constants.mjs";
 import { clone, getPath, setPath, walk } from "./ids.mjs";
+import { AUTOMATIC_BEHAVIOURS } from "./schema.mjs";
+
+/** A scene's embedded collections that are shared. Tokens are not: they belong to the world's actors and the session. */
+export const SCENE_LISTS = Object.freeze(["levels", "walls", "lights", "tiles", "drawings", "notes", "sounds", "regions"]);
+/** Scene fields that say how the scene stands in this world, not what it is. Left out, so an update never changes them. */
+const SCENE_WORLD_STATE = ["active", "navigation", "navOrder", "playlist", "playlistSound", "journal", "journalEntryPage"];
+const MEDIA_RE = /\.(ogg|oga|mp3|wav|flac|m4a|aac|opus|webm|mp4|m4v)(?:[?#].*)?$/i;
+const isBundled = (path) => /^\/?(icons|ui|sounds|systems|modules)\//.test(decodeURI(String(path ?? "")));
 
 /** GM-only text, left out unless the author ticks "Include GM notes". */
 export const PRIVATE_FIELDS = Object.freeze(["system.gm.notes", "system.gm.treasure", "system.gm.faction", "system.gm.role", "system.details.notes"]);
@@ -81,9 +89,41 @@ function restoreItem(item, report) {
 }
 
 /**
+ * A scene keeps its map, levels, walls, lights, tiles, drawings, notes, sounds and regions.
+ * It loses what belongs to the world it was in: tokens, whether it is active or in the navigation
+ * bar, its playlist and journal, who drew a drawing, and any region behaviour that runs code.
+ */
+function cleanScene(doc, keep, report) {
+  const out = { tokens: (doc.tokens ?? []).length, behaviours: [], regions: [], sounds: [], cleared: [], counts: {} };
+  delete doc.tokens;
+  for (const key of SCENE_WORLD_STATE) { if (doc[key] && !["active", "navigation", "navOrder"].includes(key)) out.cleared.push(key); delete doc[key]; }
+  if (doc.fog && typeof doc.fog === "object") delete doc.fog.reset;
+  // An aura or other region tied to a token goes with the token.
+  doc.regions = (doc.regions ?? []).filter((r) => { const tied = r?.attachment?.token || r?.flags?.[SYSTEM_ID]?.auraRegion; if (tied) out.regions.push(r.name ?? "(region)"); return !tied; });
+  for (const region of doc.regions) {
+    const kept = [];
+    for (const b of region.behaviors ?? []) { if (AUTOMATIC_BEHAVIOURS.includes(b?.type)) out.behaviours.push({ region: region.name ?? "(region)", type: b.type, name: b.name ?? "" }); else { delete b.ownership; cleanFlags(b, keep, report, "behaviour"); delete b._stats; kept.push(b); } }
+    region.behaviors = kept;
+  }
+  // Sound files are not uploaded: a sound that uses the author's own file would be silent elsewhere.
+  doc.sounds = (doc.sounds ?? []).filter((s) => { const ok = !s?.path || isBundled(s.path) || /^(https?:)?\/\//i.test(s.path); if (!ok) out.sounds.push(String(s.path).split("/").pop()); return ok; });
+  out.modules = [...new Set(doc.sounds.map((s) => /^\/?modules\/([^/]+)\//.exec(decodeURI(String(s?.path ?? "")))?.[1]).filter(Boolean))];
+  for (const note of doc.notes ?? []) { if (note.entryId || note.pageId) out.cleared.push("note"); note.entryId = null; note.pageId = null; }
+  for (const list of SCENE_LISTS) {
+    for (const x of doc[list] ?? []) { delete x.ownership; delete x.author; delete x.folder; cleanFlags(x, keep, report, list); cleanStats(x); }
+    out.counts[list] = (doc[list] ?? []).length;
+  }
+  // A film as a map or tile cannot be uploaded; say so and leave the place empty, not a placeholder picture.
+  out.media = [];
+  walk(doc, (value, key) => { if (key === "src" && typeof value === "string" && MEDIA_RE.test(value) && !isBundled(value) && !/^(https?:)?\/\//i.test(value)) { out.media.push(value.split("/").pop()); return null; } return undefined; });
+  out.cleared = [...new Set(out.cleared)];
+  return out;
+}
+
+/**
  * @param {object} source          the document's stored data
  * @param {object} o
- * @param {"Actor"|"Item"|"JournalEntry"|"RollTable"} o.documentType
+ * @param {"Actor"|"Item"|"JournalEntry"|"RollTable"|"Scene"|"Macro"} o.documentType
  * @param {"restored"|"asIs"} [o.state]       "restored" publishes an injured creature whole
  * @param {boolean} [o.gmNotes]               keep GM-only text
  * @param {boolean} [o.effects]               keep Active Effects
@@ -95,7 +135,7 @@ function restoreItem(item, report) {
  */
 export function sanitise(source, { documentType, state = "restored", gmNotes = false, effects = true, embeddedItems = true, keepFlagScopes: extra = [], sharedFor = () => null, self = null, live = {} } = {}) {
   const doc = clone(source);
-  const report = { reset: [], removedEffects: [], droppedFlags: new Set(), privateFields: [], privateKept: [], scripts: 0, worldLinks: [], remapped: [], compendiumLinks: [], itemsRemoved: 0, playerOwned: false, originalId: doc._id ?? null };
+  const report = { reset: [], removedEffects: [], droppedFlags: new Set(), privateFields: [], privateKept: [], scripts: 0, scene: null, macro: null, worldLinks: [], remapped: [], compendiumLinks: [], itemsRemoved: 0, playerOwned: false, originalId: doc._id ?? null };
   const keep = keepFlagScopes(extra);
   report.playerOwned = typeof live.hasPlayerOwner === "boolean" ? live.hasPlayerOwner : Number(doc.ownership?.default ?? 0) >= 3;
   delete doc._id;
@@ -110,6 +150,11 @@ export function sanitise(source, { documentType, state = "restored", gmNotes = f
   }
   if (documentType === "Item" && state === "restored") restoreItem(doc, report);
   if (documentType === "JournalEntry") for (const page of doc.pages ?? []) { delete page.ownership; cleanFlags(page, keep, report, page.name); cleanStats(page); }
+  if (documentType === "Macro") {
+    delete doc.author;
+    report.macro = { type: doc.type, lines: String(doc.command ?? "").split("\n").length, characters: String(doc.command ?? "").length };
+  }
+  if (documentType === "Scene") report.scene = cleanScene(doc, keep, report);
   if (documentType === "RollTable") for (const result of doc.results ?? []) { cleanFlags(result, keep, report, "result"); cleanStats(result); }
 
   for (const path of PRIVATE_FIELDS) {
@@ -121,6 +166,8 @@ export function sanitise(source, { documentType, state = "restored", gmNotes = f
   // Every string: no executable markup, and world references either remapped to a shared entry or reported.
   walk(doc, (value, key, parent, path) => {
     if (typeof value !== "string" || value.length < 8) return undefined;
+    // A macro's command is its content: it is shared exactly as written, and only reported on.
+    if (documentType === "Macro" && path === "command") { for (const m of value.matchAll(new RegExp(WORLD_RE.source, "g"))) report.worldLinks.push({ ref: m[0], type: m[1], path }); return undefined; }
     let text = value;
     if (text.includes("<")) {
       const stripped = text.replace(SCRIPT_RE, "").replace(HANDLER_RE, "").replace(/javascript:/gi, "");
@@ -130,7 +177,7 @@ export function sanitise(source, { documentType, state = "restored", gmNotes = f
     if (new RegExp(WORLD_RE.source).test(text)) {
       text = text.replace(WORLD_RE, (whole, type, id) => {
         const target = self && id === report.originalId ? self : sharedFor(type, id);
-        if (target && ["Actor", "Item", "JournalEntry", "RollTable"].includes(type)) {
+        if (target && ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"].includes(type)) {
           const uuid = `Compendium.${packCollection(target.pack)}.${type}.${target.id}`;
           report.remapped.push({ from: whole, to: uuid, path }); return uuid;
         }
@@ -154,6 +201,9 @@ export function summarise(source, documentType) {
     items: items.length, spells: count("spell"), feats: count("feat"), abilities: count("ability"),
     equipment: items.filter((i) => ["weapon", "armour", "shield", "gear", "consumable", "ammunition"].includes(i.type)).length,
     effects, pages: (source.pages ?? []).length, results: (source.results ?? []).length, traits,
+    levels: (source.levels ?? []).length, walls: (source.walls ?? []).length, lights: (source.lights ?? []).length, tiles: (source.tiles ?? []).length, drawings: (source.drawings ?? []).length,
+    notes: (source.notes ?? []).length, sounds: (source.sounds ?? []).length, regions: (source.regions ?? []).length,
+    lines: documentType === "Macro" ? String(source.command ?? "").split("\n").length : 0,
     source: String(source.system?.source ?? ""),
     storedLevel: Number(source.system?.identity?.level ?? source.system?.level ?? source.system?.itemLevel ?? 0) || 0,
     effectiveLevel: gm.challengeZero === true ? 0 : Number(gm.challenge) > 0 ? Number(gm.challenge) : null,

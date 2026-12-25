@@ -208,7 +208,7 @@ test("validation: a damaged, renamed, private or too-new entry is refused before
   await refused(await base({ checksum: "0".repeat(64) }), "data.checksum");
   const edited = await base(); edited.document.system.resources.hp.max = 999; await refused(edited, "data.checksum");
   await refused(await base(), "data.path", "actors/npcs/SharedGoblin0001.json"); await refused(await base(), "data.path", "actors/creatures/OtherGoblin00001.json");
-  await refused(await base({ schemaVersion: 2 }), "data.newer"); await refused(await base({ pack: "spells" }), "data.pack"); await refused(await base({ documentType: "Macro" }), "data.type");
+  await refused(await base({ schemaVersion: 2 }), "data.newer"); await refused(await base({ pack: "spells" }), "data.pack"); await refused(await base({ documentType: "Playlist" }), "data.type");
   const owned = await base(); owned.document.ownership = { default: 3 }; owned.checksum = await checksumOf(owned.document); await refused(owned, "data.private");
   await refused(await base({ system: { id: "dnd5e" } }), "data.system"); await refused({ hello: 1 }, "data.notEntry");
   let n = 0; walk(document, () => { n += 1; }); assert.ok(n > 500);

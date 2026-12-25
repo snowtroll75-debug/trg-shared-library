@@ -52,14 +52,24 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 - [ ] Not exercised live: proposal reject and withdraw; approving as a different person from the proposer; Keep Remote Version; Retain Local Changes; the archive / deprecate / delete / contributor dialogs (their operations were run directly); a structural conflict (an item added on one side).
 - [ ] Revisions published before 0.3.0 (the test entry's revisions 1 and 2) have no stored copy and cannot be restored.
 
+## Scenes and Macros (asked for by Graham 25 Dec 2026, outside the brief's stages): built as 0.4.0; passed live on ONE installation
+- [x] Categories `scenes` and `macros`; compendia added by themselves in a world set up earlier
+- [x] Scene serialiser (no tokens, no world state, no self-running region behaviour); macro serialiser (code untouched, no world user)
+- [x] Validation on arrival refuses what the serialiser would have removed
+- [x] Update Local Copy for scenes and macros; comparison; dashboard cards; menus on the Scenes and Macros directories
+- [x] Guard rules know both folders; copy in the data repository updated (commit `88e654e`, guard run: success)
+- [x] Automated 100/100; mutation result in TEST_RESULTS.md; live pass in the Test world
+- [ ] Not tried live: see K39. Graham has not said whether tokens should travel with a scene (K33).
+
 ## Stage 4 — validation, Codex, search, promotion: not started
 ## Regression, documentation (four guides), release: not started
 
 ## Working notes for the next session
-- Source: branch `stage3-ownership-dashboard` (from `stage2-publishing-sync`). `main` stays empty: a push to `main` publishes a release.
-- Tests: `npm test` (92); `node tools/mutate.mjs` (66, about 5 minutes); build: `node tools/build-zip.mjs`.
+- Source: branch `scenes-macros` (from `stage3-ownership-dashboard`), module 0.4.0. `main` stays empty: a push to `main` publishes a release.
+- Tests: `npm test` (100); `node tools/mutate.mjs` (78, about 5 minutes with `TRGSL_FAST=1`); build: `node tools/build-zip.mjs`.
 - Installed in the Test world = this branch. Foundry still lists it as 0.1.0 until the world is next relaunched.
-- Test data left in place: world actors "ZZ SL Captain Veyra" (published source), "ZZ SL Captain Veyra (Ashen)" (variant), "ZZ SL Veyra (campaign copy)" (imported copy, deliberately two revisions behind); `worlds/test/zz-shared-library-test/`; backups in `Data/trg-shared-library/backups/`; in the library: Veyra at revision 8, Ashen at revision 4, one approved proposal record, `contributors/snowtroll75-debug.json` (display name "Graham").
+- Scene and macro test data left in place (25 Dec): world scenes "ZZ SL Lava Test" (source, id oxymsPAfMRGH1YFW) and its imported copy (iWhwQEAiwPBcPltI, one token and an aura region added, one wall edited); world macros "ZZ SL Macro" (source) and its imported copy (edited); library entries scenes/OiqyJaAksxnYscnw (rev 2) and macros/dxSh5JpU7XiH0DKU (rev 2).
+- Earlier test data left in place: world actors "ZZ SL Captain Veyra" (published source), "ZZ SL Captain Veyra (Ashen)" (variant), "ZZ SL Veyra (campaign copy)" (imported copy, deliberately two revisions behind); `worlds/test/zz-shared-library-test/`; backups in `Data/trg-shared-library/backups/`; in the library: Veyra at revision 8, Ashen at revision 4, one approved proposal record, `contributors/snowtroll75-debug.json` (display name "Graham").
 - NEVER update a world document with `recursive: false`: the core reuses an update's options for its own follow-up update (conviction bookkeeping), which then replaces the whole `flags` object. Use a merging patch (`apply-plan.mjs`).
 - `game.actors.importFromCompendium` keeps the compendium ID when it is free in the world; pass `{ keepId: false }` for a fresh one.
 - Live-test route and core facts: see the Stage 2 notes in git history; unchanged.

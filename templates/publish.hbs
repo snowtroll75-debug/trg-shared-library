@@ -28,11 +28,13 @@
       <div class="trgsl-options">
         {{#each options}}<label class="checkbox"><input type="checkbox" name="opt.{{key}}" {{#if checked}}checked{{/if}} {{#if disabled}}disabled{{/if}}> {{label}}</label>{{/each}}
       </div>
+      {{#unless plain}}
       <h3>{{localize 'TRGSL.publish.state'}}</h3>
       <div class="trgsl-options trgsl-options-wide">
         <label class="checkbox"><input type="radio" name="state" value="restored" {{#if restored}}checked{{/if}}> {{localize 'TRGSL.publish.stateRestored'}}</label>
         <label class="checkbox"><input type="radio" name="state" value="asIs" {{#if asIs}}checked{{/if}}> {{localize 'TRGSL.publish.stateAsIs'}}</label>
       </div>
+      {{/unless}}
     </section>
 
     <section class="trgsl-publish-preview">

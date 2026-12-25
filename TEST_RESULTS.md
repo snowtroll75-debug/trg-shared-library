@@ -163,3 +163,26 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 - Deliberate bad push `301ee63` (entry `lVeNrowCOEzN0mHR` revision 4 → 9, nothing else). Check run `guard`: **completed, failure** (as designed). 80 seconds later `main` head was `f1661ae` "Guard: undid a push by snowtroll75-debug (2 rules broken)"; `git diff 173bf8b f1661ae` = one added file, `archive/guard/2026-12-25T11-12-32-984Z.json`, naming both broken rules. The entry is back at revision 4.
 - Not checked: a push by an account that is not an administrator (none exists yet); the "library changed again before the undo" path live (unit-tested only); the Actions settings page (the workflow's own `permissions: contents: write` was enough, shown by the undo commit landing).
 - `npm test` after the record changes: 92 of 92. Not re-run today: the mutation check, anything in Foundry. No module code changed.
+
+## Scenes and Macros — 25 December 2026, module 0.4.0 (unreleased), branch `scenes-macros`
+### Automated
+- `npm test`: **100 of 100** (92 before; 8 new in `tests/scenes-macros.test.mjs`; one old assertion changed, which had used "Macro" as its example of a type the library does not share).
+- `TRGSL_FAST=1 node tools/mutate.mjs`: **78 of 78** caught (12 new). The first run caught 77: "tokens are patched" survived, so an assertion was added.
+
+### Live, Test world, Foundry 14.367, signed in as snowtroll75-debug (administrator), one installation
+- After installing the files and reloading: compendia Shared Scenes and Shared Macros existed, locked, in the module's folder, players NONE. Nothing was done by hand.
+- Test scene "ZZ SL Lava Test": a copy of Badlands Lava Flow (503 walls, 5 tokens, an aura region) with a custom background, a light, a map note, and a region with an `executeScript` and a `pauseGame` behaviour.
+- Publish window for it showed: category Scenes; the warning that the script behaviour is not shared; "5 token(s) … not shared"; "Regions tied to a token are not shared: Marilith: Aura of Command"; contents 1 level, 503 walls, 1 light, 1 map note, 1 region; document 195 KB.
+- Published (commit `7e9419f`, guard: success). In the library file: no `tokens`, behaviours `["pauseGame"]`, 503 walls, none of `active/navigation/playlist/journal`, the script text absent. In the Shared Scenes compendium: 0 tokens, background and thumbnail under `trg-shared-library/assets/`.
+- Import Local Copy: a world scene with 503 walls, 0 tokens, not active, not in navigation, linked as a copy.
+- Script macro "ZZ SL Macro" (3 lines, with an HTML string containing `onclick`): publish window showed the script warning; published (`e3328bf`, guard: success); the compendium copy's command is identical to the source. Importing it showed "…is a script macro written by snowtroll75-debug. Read its code before you run it…". The macro was never run.
+- Scene update: moved a wall, darkness 0.6, light removed; published as revision 2, version 1.1.0 (`faaddc1`, guard: success). On the imported copy (to which a token, a region with a script and an aura region had been added, and navigation switched on): state "behind"; Update Local Copy changed 1 wall, removed 1 light, set darkness, wrote a backup, and left the token, the aura region and navigation as they were. It removed the added region that held a script (K36).
+- Found and fixed: every imported scene and macro read as "Locally Modified" (10 false differences on the scene: defaults Foundry adds to a stored scene, and `_stats` on region behaviours; 1 on the macro: `author`). After the fix: 0 differences for both; 1 after editing one wall; 1 after adding a line to the macro.
+- Also fixed after seeing it: the artwork option was labelled "Pictures in text" for a scene's map; Level showed 0 for scenes and macros.
+- Macro update published as revision 2, 1.0.1 (`f702f6a`, guard: success); revision 1 is kept and readable (3 lines against 4).
+- Dashboard: Scenes 1 and Macros 1 cards; both entries in Recent publications and under Browse Library, with Scenes and Macros in the category filter. Right-click on the scene in the Scenes directory: Update Shared Entry, Update Local Copy, Publish as Variant, Shared Library….
+- Console: no errors in the buffer at the end; 19 earlier messages had already dropped out of the buffer unread, so "no errors" is not established for the whole pass.
+
+### Not checked
+- See K39. In particular nothing here was done on a second installation or as a non-administrator.
+- The 0.3.0 live pass was not repeated after these changes; the automated suite is the evidence that actors, items, journals and tables still behave.

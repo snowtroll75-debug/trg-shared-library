@@ -10,7 +10,9 @@ export const SCHEMA_VERSION = 1;
 export const ENTRY_FORMAT = "trg-shared-entry";
 export const MANIFEST_PATH = "manifest.json";
 export const MAX_ENTRY_BYTES = 4 * 1024 * 1024;
-export const DOCUMENT_TYPES = Object.freeze(["Actor", "Item", "JournalEntry", "RollTable"]);
+export const DOCUMENT_TYPES = Object.freeze(["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"]);
+/** Region behaviours that run code when a token moves. A shared scene never carries one. */
+export const AUTOMATIC_BEHAVIOURS = Object.freeze(["executeScript", "executeMacro"]);
 export const ASSET_KINDS = Object.freeze(["portraits", "tokens", "icons", "other"]);
 export const ASSET_EXTENSIONS = Object.freeze(["png", "jpg", "jpeg", "webp", "gif", "avif"]);
 
@@ -48,7 +50,7 @@ export function newManifest({ by, date }) {
     layout: {
       actors: ["npcs", "creatures", "merchants", "templates"],
       items: ["weapons", "armour", "shields", "equipment", "consumables", "magical-items", "spells", "feats", "abilities", "backgrounds", "races", "heritages", "classes", "archetypes", "runes", "formulas"],
-      assets: [...ASSET_KINDS], other: ["journals", "tables", "contributors", "schemas", "archive"]
+      assets: [...ASSET_KINDS], other: ["journals", "tables", "scenes", "macros", "contributors", "schemas", "archive"]
     }
   };
 }
@@ -88,6 +90,17 @@ export async function validateEntry(entry, { path = null } = {}) {
   if (entry.documentType === "Actor" || entry.documentType === "Item") {
     if (entry.document.type !== entry.type) fail("data.document", "The entry's document type does not match its listing.");
     if (!isObject(entry.document.system)) fail("data.document", "The entry's document has no system data.");
+  }
+  if (entry.documentType === "Macro") {
+    if (!["script", "chat"].includes(entry.document.type) || entry.document.type !== entry.type) fail("data.document", "The macro's kind does not match its listing.");
+    if (typeof entry.document.command !== "string") fail("data.document", "The macro has no command text.");
+    if ("author" in entry.document) fail("data.private", "The macro carries a world user, which is never shared.");
+  }
+  if (entry.documentType === "Scene") {
+    // A scene is a map and its fittings. Nothing in one may act by itself on the receiving PC.
+    if (Array.isArray(entry.document.tokens) && entry.document.tokens.length) fail("data.scene", "The scene carries tokens, which are never shared.");
+    for (const key of ["active", "navigation", "playlist", "playlistSound", "journal", "journalEntryPage"]) if (entry.document[key]) fail("data.scene", "The scene carries world state or world references, which are never shared.");
+    for (const region of entry.document.regions ?? []) for (const b of region?.behaviors ?? []) if (AUTOMATIC_BEHAVIOURS.includes(b?.type)) fail("data.scene", `The scene "${entry.name}" has a region that runs a script or macro by itself, so it was not used.`);
   }
   if (!isObject(entry.author) || typeof entry.author.login !== "string") fail("data.author", "The entry does not say who published it.");
   if (!(Number.isInteger(entry.revision) && entry.revision >= 1) || !/^\d+\.\d+\.\d+$/.test(entry.version ?? "")) fail("data.revision", "The entry's version or revision is malformed.");

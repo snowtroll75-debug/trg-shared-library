@@ -17,7 +17,7 @@ import { services, environment, liveState, linkOf, entryOf, sharedPack, runSync,
 import { LibraryError, log } from "./log.mjs";
 
 const FilePickerClass = () => foundry.applications.apps.FilePicker.implementation;
-const COLLECTIONS = ["Actor", "Item", "JournalEntry", "RollTable"];
+const COLLECTIONS = ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"];
 
 let view = null; const proposalCache = new Map();
 /** The library as it stands, cached for the dashboard. `force` reads it again. Never throws: `error` says why it could not be read. */
@@ -91,7 +91,12 @@ export async function copyState(doc) {
   if (shared && !behind) differences = diffDocuments(await publishableForComparison(doc, link), cleanShared(shared)).length;
   return { kind: differences ? "modified" : "copy", behind, differences, revision: link.revision, latest: entry?.revision ?? null };
 }
-function cleanShared(shared) { const data = clone(shared.toObject()); delete data._id; delete data.ownership; delete data.folder; delete data.sort; if (data.flags) delete data.flags[MODULE_ID]; return data; }
+function cleanShared(shared) {
+  let data = clone(shared.toObject()); delete data._id; delete data.ownership; delete data.folder; delete data.sort; if (data.flags) delete data.flags[MODULE_ID];
+  // Foundry fills a stored scene or macro with defaults the library never carries (an empty token list, "not active", the user who made it). Take them out the same way they are taken out of the world copy.
+  if (shared.documentName === "Scene" || shared.documentName === "Macro") data = sanitise(data, { documentType: shared.documentName, keepFlagScopes: Object.keys(data.flags ?? {}) }).document;
+  return data;
+}
 
 /** Make sure an entry's custom artwork is on this PC, then return its document with local picture paths. */
 export async function materialise(entry) {
@@ -144,7 +149,7 @@ export async function applyToDocument(doc, target, { link = null } = {}) {
     if (list.remove.length) await parent.deleteEmbeddedDocuments(list.type, list.remove, options);
     if (list.change.length) await parent.updateEmbeddedDocuments(list.type, list.change.map(real), options);
     if (list.create.length) await parent.createEmbeddedDocuments(list.type, list.create, { keepId: true, keepEmbeddedIds: true, trgSharedLibrarySync: true });
-    for (const inner of list.nested ?? []) { const child = parent.items?.get(inner.parentId); if (child) await carryOut(child, inner); }
+    for (const inner of list.nested ?? []) { const child = parent[inner.collection ?? "items"]?.get(inner.parentId); if (child) await carryOut(child, inner); }
   };
   const counts = {};
   for (const list of plan.lists) { await carryOut(doc, list); counts[list.key] = { removed: list.remove.length, changed: list.change.length, created: list.create.length }; }

@@ -55,6 +55,7 @@ export async function buildPublication({ source, documentType, pack, id, mode = 
   }
   const { document, report } = sanitise(working, { documentType, state: opts.state, gmNotes: opts.gmNotes, effects: opts.effects, embeddedItems: opts.embeddedItems, keepFlagScopes: activeScopes, sharedFor: context.sharedFor, self: { pack, id }, live });
   const art = await prepareAssets(document, documentType, { include: { portrait: opts.portrait, token: opts.token, icons: opts.icons, other: opts.otherArt }, read: io.read, hash: io.hash, existing: existingAssets });
+  for (const m of report.scene?.modules ?? []) art.modules.add(m);
   const deps = collectDependencies(document, { report, assets: art.assets, artModules: art.modules, system: context.system, modules: context.modules ?? [] });
   const facts = summarise(document, documentType);
   const checksum = await checksumOf(document);
@@ -67,7 +68,7 @@ export async function buildPublication({ source, documentType, pack, id, mode = 
     format: ENTRY_FORMAT, schemaVersion: SCHEMA_VERSION, id, documentType, type: source.type ?? documentType, pack, name: document.name,
     meta: {
       description: String(meta.description ?? "").trim().slice(0, 4000), category: spec.label.replace(/^Shared /, ""),
-      level: meta.level ?? facts.storedLevel ?? null, effectiveLevel: meta.effectiveLevel ?? facts.effectiveLevel ?? null, designPoints: meta.designPoints ?? facts.designPoints ?? null,
+      level: ["Scene", "Macro"].includes(documentType) ? null : meta.level ?? facts.storedLevel ?? null, effectiveLevel: meta.effectiveLevel ?? facts.effectiveLevel ?? null, designPoints: meta.designPoints ?? facts.designPoints ?? null,
       traits: facts.traits, source: String(meta.source ?? facts.source ?? "").trim().slice(0, 200), tags: tidyList(meta.tags),
       visibility: "library", status: mode === "update" && previous?.meta?.status === "deprecated" ? "deprecated" : "published", replacement: mode === "update" ? previous?.meta?.replacement ?? null : null
     },
@@ -82,7 +83,7 @@ export async function buildPublication({ source, documentType, pack, id, mode = 
     dependencies: opts.dependencies ? deps.dependencies : deps.dependencies.filter((d) => d.kind === "asset"),
     assets: art.assets.map(({ sha256, ext, path, role, bytes, original }) => ({ sha256, ext, path, role, bytes: bytes ?? null, original: original ?? null })),
     options: { state: opts.state, gmNotes: opts.gmNotes, embeddedItems: opts.embeddedItems, effects: opts.effects },
-    contents: { items: facts.items, spells: facts.spells, feats: facts.feats, abilities: facts.abilities, equipment: facts.equipment, effects: facts.effects, pages: facts.pages, results: facts.results },
+    contents: { items: facts.items, spells: facts.spells, feats: facts.feats, abilities: facts.abilities, equipment: facts.equipment, effects: facts.effects, pages: facts.pages, results: facts.results, levels: facts.levels, walls: facts.walls, lights: facts.lights, tiles: facts.tiles, drawings: facts.drawings, notes: facts.notes, sounds: facts.sounds, regions: facts.regions, lines: facts.lines },
     checksum, document
   };
   const path = entryPath(pack, id);

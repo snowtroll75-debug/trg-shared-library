@@ -55,7 +55,7 @@ export const REFUSAL = Object.freeze({
   decideProposal: "Only the entry's owner, an Editor or an Administrator may approve or reject a proposal."
 });
 
-const ENTRY_RE = /^(?:(?:actors|items)\/[a-z-]+|journals|tables)\/([A-Za-z0-9]{16})\.json$/;
+const ENTRY_RE = /^(?:(?:actors|items)\/[a-z-]+|journals|tables|scenes|macros)\/([A-Za-z0-9]{16})\.json$/;
 const ARCHIVED_RE = /^archive\/entries\/([A-Za-z0-9]{16})\.json$/;
 const SNAPSHOT_RE = /^archive\/revisions\/([A-Za-z0-9]{16})\/(\d+)\.json$/;
 const PROPOSAL_RE = /^proposals\/([A-Za-z0-9]{16})\/([A-Za-z0-9]{16})\.json$/;

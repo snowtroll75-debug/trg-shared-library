@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (Scenes and Macros; passed live on one installation, not released)
+- **Two new categories: Shared Scenes and Shared Macros.** Publish, update, variant, propose, history, archive, Update Local Copy and the dashboard work for them as for everything else. A world set up on an earlier version gets the two new compendia by itself at the next Gamesmaster login.
+- **A scene is shared as a map and its fittings**: levels, backgrounds, walls and doors, lights, tiles, drawings, map notes, regions, grid, darkness and weather. Custom pictures (map, tiles, thumbnail) are uploaded once like any other artwork.
+- **Not shared from a scene**: tokens; whether the scene is active or in the navigation bar; its playlist and journal; the journal a map note points at (the note keeps its text and place); regions tied to a token (auras); ambient sounds that use the Gamesmaster's own sound file; video backgrounds and tiles. The publish window lists each of these.
+- **Nothing runs by itself.** A region behaviour that runs a script or a macro when a token moves is never published, and an entry that carries one is refused on arrival. 
+- **A macro is shared exactly as written** (its code is not rewritten or cleaned), without the world user who made it. The publish window warns for a script macro and lists any world IDs the code names; a Gamesmaster who imports a script macro is told whose code it is and to read it first. The module never runs a macro.
+- **Update Local Copy on a scene** compares only what the library carries, so tokens, aura regions, the Gamesmaster's own sounds and navigation settings are never removed or changed by it.
+- The guard's rules know the two new folders (`scenes/`, `macros/`); the copy in the data repository was updated.
+- Dashboard: Scenes and Macros cards.
+
 ## 0.3.0 (Stage 3: ownership, revisions and the dashboard; passed live on one installation, not released)
 - **Roles**: Administrator, Editor, Contributor, Viewer, kept in the library itself (`contributors/`). The Gamesmaster who initialised the library is its administrator; anyone else is a Viewer until an administrator adds them. The module refuses what a role may not do.
 - **Guard workflow** for the data repository (`data-repo-template/.github`): judges every push by the same rules file the module uses and undoes a push that breaks them, in a new commit, with a record. Not yet installed in the data repository.

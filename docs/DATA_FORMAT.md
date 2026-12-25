@@ -55,3 +55,12 @@ Entry additions: `created`; `meta.status` may be `deprecated`, with `meta.replac
 Index rows add `owner`, `authorName`, `created`, `updatedBy`, `effectiveLevel`, `traits`, `description`, `source`, `status` (`archived` for an archived entry, whose `path` then points into the archive), `replacement`.
 
 The rules for who may change what are `module/roles.mjs` (`can` for the module, `judgePush` for the guard).
+
+## Added in 0.4.0: scenes and macros
+- Folders `scenes/` and `macros/`, compendia `world.shared-scenes` and `world.shared-macros`. `documentType` is `Scene` or `Macro`; a macro's `type` is `script` or `chat`, a scene's is `Scene`. Schema version is still 1: a module older than 0.4.0 ignores both folders.
+- **Scene document**: no `tokens`, `active`, `navigation`, `navOrder`, `playlist`, `playlistSound`, `journal`, `journalEntryPage`, `fog.reset`; no `author` or `ownership` on embedded documents; map notes have `entryId` and `pageId` null; regions with `attachment.token` or `flags.trg-prime.auraRegion` are left out; behaviours of type `executeScript` or `executeMacro` are left out; ambient sounds are kept only when their file is Foundry's, the system's, a module's or a web address (the module is then listed in `requires`); a video `src` is null. `thumb` is an image field like `img` and `src`.
+- **Macro document**: no `author`. `command` is stored byte for byte; world IDs in it are reported in `dependencies` (kind `world`), never rewritten.
+- **`validateEntry` refuses** a scene with tokens, with any of the world-state fields set, or with an `executeScript` / `executeMacro` behaviour (`data.scene`); a macro whose type is not `script` or `chat`, differs from the listing, has no `command` (`data.document`), or carries `author` (`data.private`).
+- `contents` gains `levels, walls, lights, tiles, drawings, notes, sounds, regions, lines`. `meta.level` is null for both.
+- Update Local Copy (`apply-plan.mjs`): scenes, macros and a scene's embedded documents are patched generically (every field the entry carries). A scene's present state is first reduced to what would be shared, so anything the library never carries is outside the comparison.
+

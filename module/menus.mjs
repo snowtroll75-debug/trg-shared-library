@@ -6,7 +6,7 @@
 import { MODULE_ID } from "./constants.mjs";
 import { ACTION_ICONS, actionsFor, linkOf } from "./links.mjs";
 
-const DOCUMENTS = ["Actor", "Item", "JournalEntry", "RollTable"];
+const DOCUMENTS = ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"];
 const setting = (key) => { try { return game.settings.get(MODULE_ID, key); } catch { return false; } };
 const usable = () => Boolean(game.user?.isGM) && setting("enabled") === true && setting("setupComplete") === true && game.modules.get(MODULE_ID)?.api;
 const who = () => ({ isGM: Boolean(game.user?.isGM), login: game.modules.get(MODULE_ID)?.api?.session?.()?.login ?? null });

@@ -108,7 +108,7 @@
 .trgsl-dashboard h2 { border-bottom: 2px solid var(--sl-gold); color: var(--sl-burgundy); margin: 0 0 4px; padding-bottom: 3px; font-size: 18px; }
 .trgsl-dashboard h3, .trgsl-merge h3 { color: var(--sl-burgundy); border-bottom: 1px solid var(--sl-line); margin: 12px 0 4px; font-size: 14px; }
 .trgsl-dashboard p, .trgsl-dashboard td, .trgsl-dashboard dd, .trgsl-dashboard dt, .trgsl-dashboard label, .trgsl-dashboard label span, .trgsl-merge p, .trgsl-merge td, .trgsl-merge label { color: var(--sl-ink); }
-.trgsl .trgsl-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.trgsl .trgsl-cards { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
 .trgsl .trgsl-card { background: #fffaf0; border: 1px solid var(--sl-gold); border-radius: 4px; padding: 6px 4px; text-align: center; }
 .trgsl .trgsl-card strong { display: block; font-size: 22px; color: var(--sl-burgundy); }
 .trgsl .trgsl-card span { color: var(--sl-muted); font-size: 12px; }

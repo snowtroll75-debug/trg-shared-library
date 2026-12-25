@@ -2,6 +2,18 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  ["module/serialise.mjs", "  delete doc.tokens;\n", "", "a scene's tokens are shared"],
+  ["module/serialise.mjs", "if (AUTOMATIC_BEHAVIOURS.includes(b?.type)) out.behaviours.push", "if (false) out.behaviours.push", "a region's script is shared"],
+  ["module/serialise.mjs", "    delete doc.author;\n", "", "a macro keeps its world user"],
+  ["module/serialise.mjs", 'if (documentType === "Macro" && path === "command") {', 'if (false) {', "a macro's code is rewritten"],
+  ["module/serialise.mjs", "const ok = !s?.path || isBundled(s.path)", "const ok = true || isBundled(s.path)", "a sound with the author's own file is shared"],
+  ["module/serialise.mjs", "note.entryId = null;", "", "a map note keeps its world journal"],
+  ["module/schema.mjs", "if (Array.isArray(entry.document.tokens) && entry.document.tokens.length) fail", "if (false) fail", "a scene with tokens is accepted"],
+  ["module/schema.mjs", "if (AUTOMATIC_BEHAVIOURS.includes(b?.type)) fail", "if (false) fail", "a self-running region is accepted"],
+  ["module/schema.mjs", 'if ("author" in entry.document) fail', "if (false) fail", "a macro with a world user is accepted"],
+  ["module/apply-plan.mjs", 'if (documentName === "Scene") current = sanitise(', 'if (false) current = sanitise(', "Update Local Copy removes a scene's aura regions"],
+  ["module/apply-plan.mjs", 'const NEVER = ["_id", "_stats", "ownership", "folder", "sort", "flags", "author", "tokens", "behaviors"];', 'const NEVER = ["_id", "_stats", "ownership", "folder", "sort", "flags", "author", "behaviors"];', "tokens are patched"],
+  ["module/roles.mjs", "|journals|tables|scenes|macros)", "|journals|tables)", "the guard does not know scenes and macros"],
   ["module/github.mjs", "force: false", "force: true", "a branch may be force-moved"],
   ["module/github.mjs", 'if (cached) headers["If-None-Match"] = cached.etag;', "", "conditional requests dropped"],
   ["module/github.mjs", "this.onUnauthorised();", "", "a revoked token is kept"],

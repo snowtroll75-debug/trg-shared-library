@@ -18,8 +18,13 @@
 import { MODULE_ID } from "./constants.mjs";
 import { canonical, clone } from "./ids.mjs";
 import { isPlayState } from "./diff.mjs";
+import { sanitise } from "./serialise.mjs";
 
-export const EMBEDDED_TYPES = Object.freeze({ Actor: [["items", "Item"], ["effects", "ActiveEffect"]], Item: [["effects", "ActiveEffect"]], JournalEntry: [["pages", "JournalEntryPage"]], RollTable: [["results", "TableResult"]] });
+export const EMBEDDED_TYPES = Object.freeze({ Actor: [["items", "Item"], ["effects", "ActiveEffect"]], Item: [["effects", "ActiveEffect"]], JournalEntry: [["pages", "JournalEntryPage"]], RollTable: [["results", "TableResult"]],
+  Scene: [["levels", "Level"], ["walls", "Wall"], ["lights", "AmbientLight"], ["tiles", "Tile"], ["drawings", "Drawing"], ["notes", "Note"], ["sounds", "AmbientSound"], ["regions", "Region"]], Macro: [] });
+/** Documents with no TRG Prime data model of their own: every field the library's version carries is compared, none is assumed. */
+const PLAIN = new Set(["Scene", "Macro", "Level", "Wall", "AmbientLight", "Tile", "Drawing", "Note", "AmbientSound", "Region", "RegionBehavior"]);
+const NEVER = ["_id", "_stats", "ownership", "folder", "sort", "flags", "author", "tokens", "behaviors"];
 /** Marks a key to be removed. The Foundry side turns it into the running version's deletion operator. */
 export const DELETE = Object.freeze({ "trg-shared-library-delete": true });
 const SCALAR_KEYS = ["name", "img", "description", "formula", "replacement", "displayRoll", "type", "text", "weight", "range", "drawn", "disabled", "transfer", "tint", "origin", "statuses", "changes", "duration"];
@@ -39,10 +44,14 @@ export function patch(from, to, { remove = false, label = "" } = {}) {
   return out;
 }
 
-function fieldsPatch(current, target, label) {
-  const out = {};
-  for (const key of SCALAR_KEYS) if (key in target && canonical(target[key]) !== canonical(current[key])) out[key] = clone(target[key]);
-  for (const key of OBJECT_KEYS) if (isObject(target[key])) { const p = isObject(current[key]) ? patch(current[key], target[key], { label: label ? `${label}.${key}` : key }) : clone(target[key]); if (Object.keys(p).length) out[key] = p; } else if (key in target && !isObject(target[key]) && canonical(target[key]) !== canonical(current[key])) out[key] = clone(target[key]);
+function fieldsPatch(current, target, label, type = null) {
+  let out = {};
+  if (PLAIN.has(type)) {
+    // A merging patch of everything the target says, lists of embedded documents apart. What the target does not mention (a scene's tokens, whether it is active) is not touched.
+    const t = { ...target }; for (const key of NEVER) delete t[key]; for (const [key] of EMBEDDED_TYPES[type] ?? []) delete t[key];
+    out = patch(current, t);
+  } else for (const key of SCALAR_KEYS) if (key in target && canonical(target[key]) !== canonical(current[key])) out[key] = clone(target[key]);
+  if (!PLAIN.has(type)) for (const key of OBJECT_KEYS) if (isObject(target[key])) { const p = isObject(current[key]) ? patch(current[key], target[key], { label: label ? `${label}.${key}` : key }) : clone(target[key]); if (Object.keys(p).length) out[key] = p; } else if (key in target && !isObject(target[key]) && canonical(target[key]) !== canonical(current[key])) out[key] = clone(target[key]);
   const flags = {};
   for (const scope of Object.keys(target.flags ?? {})) {
     if (scope === MODULE_ID || !isObject(target.flags[scope])) continue;
@@ -59,9 +68,10 @@ function planList(wanted, have, type) {
   const plan = { type, remove: have.filter((x) => !wantedIds.has(x._id)).map((x) => x._id), change: [], create: wanted.filter((x) => !haveById.has(x._id)).map(strip), nested: [] };
   for (const w of wanted) {
     const h = haveById.get(w._id); if (!h) continue;
-    const p = fieldsPatch(h, w, type === "Item" ? "x" : "");
+    const p = fieldsPatch(h, w, type === "Item" ? "x" : "", type);
     if (Object.keys(p).length) plan.change.push({ _id: w._id, ...p });
     if (type === "Item" && Array.isArray(w.effects)) { const inner = planList(w.effects, h.effects ?? [], "ActiveEffect"); if (inner.remove.length || inner.change.length || inner.create.length) plan.nested.push({ parentId: w._id, ...inner }); }
+    if (type === "Region" && Array.isArray(w.behaviors)) { const inner = planList(w.behaviors, h.behaviors ?? [], "RegionBehavior"); if (inner.remove.length || inner.change.length || inner.create.length) plan.nested.push({ parentId: w._id, collection: "regions", ...inner }); }
   }
   return plan;
 }
@@ -72,7 +82,10 @@ function planList(wanted, have, type) {
  * @returns {{update:object, lists:object[], touched:boolean}}
  */
 export function planUpdate(current, target, documentName) {
-  const update = fieldsPatch(current, target, "");
+  // A scene is compared as it would be shared: what the library never carries (tokens, aura regions, a region's
+  // script, the Gamesmaster's own sound files, journal links on map notes) is not in the comparison, so it is never removed or cleared.
+  if (documentName === "Scene") current = sanitise(current, { documentType: "Scene", keepFlagScopes: Object.keys(current.flags ?? {}) }).document;
+  const update = fieldsPatch(current, target, "", documentName);
   const lists = [];
   for (const [key, type] of EMBEDDED_TYPES[documentName] ?? []) if (Array.isArray(target[key])) { const p = planList(target[key], current[key] ?? [], type); if (p.remove.length || p.change.length || p.create.length || p.nested.length) lists.push({ key, ...p }); }
   return { update, lists, touched: Object.keys(update).length > 0 || lists.length > 0 };

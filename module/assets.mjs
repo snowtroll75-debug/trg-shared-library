@@ -49,7 +49,7 @@ export function collectImages(document, documentType) {
   const found = [];
   walk(document, (value, key, parent, path) => {
     if (typeof value !== "string" || !value) return undefined;
-    if (key === "img" || key === "icon" || key === "src") { found.push({ path, value, role: roleOf(path, documentType), field: true }); return undefined; }
+    if (key === "img" || key === "icon" || key === "src" || key === "thumb") { found.push({ path, value, role: roleOf(path, documentType), field: true }); return undefined; }
     if (value.includes("<img")) for (const m of value.matchAll(IMG_TAG_RE)) found.push({ path, value: m[3], role: "other", field: false });
     return undefined;
   });
@@ -60,7 +60,7 @@ export function collectImages(document, documentType) {
 export function rewriteImages(document, map) {
   walk(document, (value, key) => {
     if (typeof value !== "string" || !value) return undefined;
-    if (key === "img" || key === "icon" || key === "src") return map(value);
+    if (key === "img" || key === "icon" || key === "src" || key === "thumb") return map(value);
     if (value.includes("<img")) {
       const next = value.replace(IMG_TAG_RE, (whole, head, quote, src) => { const to = map(src); return to === undefined ? whole : `${head}${quote}${to}${quote}`; });
       return next === value ? undefined : next;
