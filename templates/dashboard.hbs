@@ -23,10 +23,32 @@
 
       {{#if toolbar.length}}<div class="trgsl-toolbar trgsl-dash-tools">{{#each toolbar}}<button type="button" class="{{#if primary}}trgsl-primary{{/if}}" data-action="tool" data-op="{{op}}" {{#if disabled}}disabled{{/if}}><i class="fa-solid {{icon}}" inert></i> {{label}}</button>{{/each}}</div>{{/if}}
 
-      {{#if filter}}<div class="trgsl-filter">
-        <input type="search" name="filter.text" value="{{filter.text}}" placeholder="{{localize 'TRGSL.dash.filter.placeholder'}}" autocomplete="off">
-        <select name="filter.pack">{{#each filter.packs}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-        <select name="filter.status">{{#each filter.statuses}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if filter}}<div class="trgsl-search">
+        <div class="trgsl-search-top">
+          <input type="search" name="q.text" value="{{filter.text}}" placeholder="{{localize 'TRGSL.dash.filter.placeholder'}}" autocomplete="off">
+          <select name="q.sort" data-tooltip="{{localize 'TRGSL.dash.filter.sortBy'}}">{{#each filter.sorts}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <button type="button" data-action="tool" data-op="sortDir" data-tooltip="{{localize 'TRGSL.dash.filter.direction'}}"><i class="fa-solid {{#if filter.desc}}fa-arrow-down-wide-short{{else}}fa-arrow-up-short-wide{{/if}}" inert></i></button>
+          <button type="button" data-action="tool" data-op="clearFilters" {{#unless filter.active}}disabled{{/unless}}><i class="fa-solid fa-filter-circle-xmark" inert></i> {{localize 'TRGSL.dash.filter.clear'}}</button>
+        </div>
+        <div class="trgsl-filter">
+          {{#each filter.general}}<select name="{{name}}">{{#each options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/each}}
+          <label class="trgsl-inline"><input type="checkbox" name="q.favourite" {{#if filter.favourite}}checked{{/if}}> {{localize 'TRGSL.dash.filter.favourites'}}</label>
+          <label class="trgsl-inline">{{localize 'TRGSL.dash.filter.from'}} <input type="date" name="q.from" value="{{filter.from}}"></label>
+          <label class="trgsl-inline">{{localize 'TRGSL.dash.filter.to'}} <input type="date" name="q.to" value="{{filter.to}}"></label>
+        </div>
+        {{#if filter.facets.length}}<div class="trgsl-filter trgsl-facets">
+          {{#each filter.facets}}<label class="trgsl-facet"><span>{{label}}</span>
+            {{#if isNumber}}<span class="trgsl-range"><input type="number" name="q.f.{{key}}.min" value="{{minValue}}" placeholder="{{min}}" step="any"><input type="number" name="q.f.{{key}}.max" value="{{maxValue}}" placeholder="{{max}}" step="any"></span>{{/if}}
+            {{#if isList}}<select name="q.f.{{key}}.value">{{#each options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+            {{#if isFlag}}<select name="q.f.{{key}}.value">{{#each options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+            {{#if isText}}<input type="text" name="q.f.{{key}}.value" value="{{value}}">{{/if}}
+          </label>{{/each}}
+        </div>{{/if}}
+        <div class="trgsl-search-saved">
+          {{#if filter.hasSaved}}<select name="q.saved"><option value="">{{localize 'TRGSL.dash.filter.savedSearches'}}</option>{{#each filter.saved}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>{{/if}}
+          <button type="button" data-action="tool" data-op="saveSearch" {{#unless filter.active}}disabled{{/unless}}><i class="fa-solid fa-floppy-disk" inert></i> {{localize 'TRGSL.dash.filter.saveSearch'}}</button>
+          {{#if filter.savedName}}<button type="button" data-action="tool" data-op="deleteSearch"><i class="fa-solid fa-trash" inert></i> {{localize 'TRGSL.dash.filter.deleteSearch'}}</button>{{/if}}
+        </div>
       </div>{{/if}}
 
       {{#if settings}}<div class="trgsl-settings">{{#each settings}}

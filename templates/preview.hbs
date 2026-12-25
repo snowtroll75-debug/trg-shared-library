@@ -1,0 +1,32 @@
+<div class="trgsl-preview-body">
+  {{#if loading}}<p class="trgsl-pad"><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.preview.loading'}}</p>{{/if}}
+  {{#if error}}<p class="trgsl-bad trgsl-pad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{error}}</p>{{/if}}
+  {{#if name}}
+  <header class="trgsl-preview-head">
+    {{#if img}}<img src="{{img}}" alt="" class="trgsl-preview-art">{{/if}}
+    <div>
+      <h2>{{name}}</h2>
+      <p class="trgsl-muted">{{category}} · {{author}} · {{localize 'TRGSL.preview.version'}} {{version}} ({{localize 'TRGSL.preview.revision'}} {{revision}}){{#if updated}} · {{updated}}{{/if}}{{#if source}} · {{source}}{{/if}}</p>
+      <p>{{#if status}}<span class="trgsl-badge">{{status}}</span> {{/if}}{{#if variant}}<span class="trgsl-badge">{{localize 'TRGSL.dash.badge.variant'}}</span> {{/if}}{{#if validation}}<span class="trgsl-badge trgsl-sev-{{validation.status}}"><i class="fa-solid fa-clipboard-check" inert></i> {{validation.label}}</span> {{/if}}{{#each requires}}<span class="trgsl-badge {{#if missing}}trgsl-bad{{/if}}">{{label}}</span> {{/each}}</p>
+      {{#if summary}}<p>{{summary}}</p>{{/if}}
+      {{#if tags}}<p class="trgsl-muted">{{tags}}</p>{{/if}}
+    </div>
+    {{#if token}}<img src="{{token}}" alt="" class="trgsl-preview-token">{{/if}}
+  </header>
+  <section class="trgsl-preview-main">
+    {{#unless here}}{{#unless archived}}<p class="trgsl-note">{{localize 'TRGSL.preview.notHere'}}</p>{{/unless}}{{/unless}}
+    {{#if facts.length}}<h3>{{localize 'TRGSL.preview.sec.facts'}}</h3><dl class="trgsl-preview-facts">{{#each facts}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>{{/if}}
+    {{#each sections}}<h3>{{title}}</h3><dl class="trgsl-preview-facts">{{#each rows}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>{{/each}}
+    {{#if command}}<h3>{{localize 'TRGSL.preview.sec.macro'}} ({{macroType}})</h3><pre class="trgsl-preview-code">{{command}}</pre>{{/if}}
+    {{#if description}}<h3>{{localize 'TRGSL.preview.sec.description'}}</h3><p class="trgsl-preview-text">{{description}}</p>{{/if}}
+  </section>
+  <footer class="trgsl-footer trgsl-preview-footer">
+    {{#if here}}
+      <span class="trgsl-drag" draggable="true" data-drag data-tooltip="{{localize 'TRGSL.preview.dragHint'}}"><i class="fa-solid fa-hand" inert></i> {{localize 'TRGSL.preview.drag'}}</span>
+      {{#each actions}}<button type="button" data-action="act" data-key="{{key}}"><i class="fa-solid {{icon}}" inert></i> {{label}}</button>{{/each}}
+      <button type="button" data-action="sheet"><i class="fa-solid fa-up-right-from-square" inert></i> {{localize 'TRGSL.preview.sheet'}}</button>
+    {{else}}{{#unless archived}}<button type="button" class="trgsl-primary" data-action="download"><i class="fa-solid fa-cloud-arrow-down" inert></i> {{localize 'TRGSL.dash.op.download'}}</button>{{/unless}}{{/if}}
+    <button type="button" data-action="favourite" class="{{#if favourite}}on{{/if}}"><i class="fa-solid fa-star" inert></i> {{#if favourite}}{{localize 'TRGSL.preview.unfavourite'}}{{else}}{{localize 'TRGSL.preview.favourite'}}{{/if}}</button>
+  </footer>
+  {{/if}}
+</div>

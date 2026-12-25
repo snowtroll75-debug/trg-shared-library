@@ -71,3 +71,9 @@ The rules for who may change what are `module/roles.mjs` (`can` for the module, 
 - World documents keep their own marks in `flags.trg-shared-library.validation.acknowledged`; marks made on this PC for a shared entry are in the world setting `validationAcks`. Neither is ever part of a published document.
 - Code: `module/validation.mjs` (pure: probe → findings → verdict, gates), `module/validate-live.mjs` (gathers the probe from Foundry, the system and the Codex), `module/validation-window.mjs`.
 
+## Added in 0.6.0: facts for searching
+- The index row carries `facets`: `{ kind: "creature" | "item" | "spell" | "feat", ...facts }`, or null for other kinds. Facts are read by `module/facets.mjs` from the published document; a fact is present only when the document has a value. They are not stored in the entry file (they are derived from `document`).
+- Sources of each fact: creature `system.gm.challenge`, `system.gm.dp`, `system.identity.{level,race,size}`, `system.details.traits`, `system.combat.{immunities,resistances,weaknesses,movement}`, `system.magic.tradition`, creature-type and spell items; item `system.{itemLevel,price,category,group,damageType,traits,runes,slot,quality,material}`; spell `system.{ppCost,components.focus,tradition,category,availability,specialist,specialistClass,traits,defence,range,area,damage.type,castAP}`; feat and ability `system.{level,category,sourceClass,sourceRace,sourceArchetype,prerequisites,traits}`.
+- Saved searches are in the client setting `savedSearches` (`[{ name, query }]`); they never leave the PC.
+- Code: `module/facets.mjs`, `module/search.mjs` (both pure), `module/preview-window.mjs`.
+

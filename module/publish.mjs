@@ -6,6 +6,7 @@
  */
 import { SYSTEM_ID } from "./constants.mjs";
 import { bytesToBase64, canonical, checksumOf, clone, isSharedId, newSharedId, sha256Hex } from "./ids.mjs";
+import { facetsOf } from "./facets.mjs";
 import { ENTRY_FORMAT, MANIFEST_PATH, SCHEMA_VERSION, checkManifest, entryPath, entryText, newManifest, packByKey, packsFor, parseAssetPath, parseEntryPath, validateEntry } from "./schema.mjs";
 import { sanitise, summarise } from "./serialise.mjs";
 import { prepareAssets } from "./assets.mjs";
@@ -98,7 +99,7 @@ export function indexRow(entry, path) {
     author: entry.author.login, authorName: entry.author.name ?? entry.author.login, owner: entry.owner ?? entry.author.login, created: entry.created ?? entry.origin?.created ?? null,
     updated: entry.updated, updatedBy: entry.updatedBy ?? null, level: entry.meta.level ?? null, effectiveLevel: entry.meta.effectiveLevel ?? null, traits: entry.meta.traits ?? [], tags: entry.meta.tags ?? [],
     description: String(entry.meta.description ?? "").slice(0, 300), source: entry.meta.source ?? "", status: entry.meta.status ?? "published", replacement: entry.meta.replacement ?? null,
-    parent: entry.parent?.id ?? null, checksum: entry.checksum, validation: entry.validation?.status ?? null,
+    parent: entry.parent?.id ?? null, checksum: entry.checksum, validation: entry.validation?.status ?? null, facets: facetsOf(entry.documentType, entry.type, entry.document),
     requires: entry.requires.filter((r) => r.kind === "module" && !r.optional).map((r) => r.id), shared: entry.dependencies.filter((d) => d.kind === "shared" && !d.optional).map((d) => d.id)
   };
 }

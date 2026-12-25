@@ -228,3 +228,18 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 - K45. Also: the report for items, spells, scenes and macros was exercised only through the calibration run and unit tests, not looked at in the window; a non-administrator; a second installation.
 - The earlier live passes (Stages 2 and 3, scenes and macros) were not repeated; the scene and macro publish path was not re-run with validation on. The automated suite is the evidence there.
 - After the records above were written: the test scene (world and Shared compendium copies) and the test script macro were validated through the same path the publish window uses. Scene: Passed, usable. Macro: Passed, with the standing "Script macro, 4 line(s): the code is not analysed". Neither was republished with validation on.
+
+## Stage 4, part 2: search, filters and preview — 25 December 2026, module 0.6.0 (unreleased), branch `stage4-search-preview`
+### Automated
+- `npm test`: **116 of 116** (8 new in `tests/search.test.mjs`). `TRGSL_FAST=1 node tools/mutate.mjs`: **98 of 98** (8 new). `npm run lint`: clean.
+- One defect found by the new tests before anything ran live: an entry with no source produced a source filter option reading "undefined".
+
+### Live, Test world, one installation, administrator
+- Published three test items copied from official content under ZZ names (a weapon, a spell, a feat) and an update of the test goblin. The library's index then held facts for all four, for example the goblin: Effective Level 3, Design Points 166, level 4, Humanoid, Goblin, small, casts spells, land.
+- Browse Library, by real change events on the controls: "More filters for… Creatures" offered Effective Level, Design Points, Level, Creature type, Race, Size, Traits, Casts spells and Movement, and not Immunities, Resistances, Weaknesses or Tradition (no creature in the library has them). Effective Level from 5: none. From 2 with Size small: the goblin. Clear filters: all 8 entries, and the button disabled again. Tag zz-test sorted by category: Feat, Fire Line, Pick; descending: reversed. Saved as "ZZ test things", cleared, loaded: the same three in the same order. Spells with damage type fire: the test spell. Text "invocation" (a trait): the test spell.
+- Preview of the goblin: artwork and token, key facts, statistics (Hit Points 89, Power Points 12, Defence 21, Attack 10, Initiative 25, saves 11/10/4), four attacks with damage and traits, abilities, feats, spells, equipment, build. No input, select or text area in the window. Its buttons opened: Validation, Check Dependencies, View Version History, Publish as Variant, Compare with Shared Version; the full sheet opened with `isEditable` false; Add to Favourites toggled; Import made one world copy. The drag handle hands Foundry `{type: "Actor", uuid: "Compendium.world.shared-bestiary.Actor.2oBpxPSr2pN4cFXr"}`.
+- Preview of the test macro shows its four lines of code as text; of the test scene, its thumbnail, 1 level, 503 walls, 1 map note, 1 region and its size. An ID that is not in the library: "This entry is no longer in the library."
+- Fixed after seeing it: the preview's title bar had no name.
+
+### Not checked
+- K49. Also: a non-administrator, a second installation, performance with a large library (search is a filter over the index rows in memory; not measured).

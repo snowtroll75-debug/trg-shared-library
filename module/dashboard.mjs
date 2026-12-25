@@ -13,6 +13,7 @@ import { ROLE_LABEL } from "./roles.mjs";
 import { services, runSync, cancelSync, checkForChanges, processQueue, onStateChange, sharedPack, linkOf } from "./foundry.mjs";
 import { remoteView, allowed, favourites, toggleFavourite, linkedWorldDocuments, importRevision, packLabel } from "./local.mjs";
 import { log, redact } from "./log.mjs";
+import { available, dropSearch, emptyQuery, isActive, loadSearch, saveSearch, search, SORTS } from "./search.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (key, data) => (data ? game.i18n.format(`TRGSL.dash.${key}`, data) : game.i18n.localize(`TRGSL.dash.${key}`));
@@ -36,7 +37,7 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
   };
   static PARTS = { body: { template: `modules/${MODULE_ID}/templates/dashboard.hbs`, scrollable: [".trgsl-dash-main", ".trgsl-dash-nav"] } };
 
-  area = "dashboard"; status = null; local = new Map(); view = null; filter = { text: "", pack: "", status: "" }; test = null; #stop = null; #pending = false; #reloading = false;
+  area = "dashboard"; status = null; local = new Map(); view = null; filter = emptyQuery(); savedName = ""; test = null; #stop = null; #pending = false; #reloading = false;
 
   async _preFirstRender(context, options) { await super._preFirstRender?.(context, options); this.#stop = onStateChange(() => { const st = services().state; if (st.remoteStale && !st.progress && !this.#reloading) this.reload(); else this.refresh(); }); this.reload(); }
   refresh() { if (this.#pending || !this.rendered) return; this.#pending = true; requestAnimationFrame(() => { this.#pending = false; if (this.rendered) this.render(); }); }
@@ -61,7 +62,7 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
     const badges = [archived ? L("badge.archived") : null, e.status === "deprecated" ? L("badge.deprecated") : null, !here && !archived ? L("badge.notHere") : null, e.parent ? L("badge.variant") : null].filter(Boolean).join(" · ");
     const mine = String(e.owner ?? "").toLowerCase() === this.view.me;
     const standard = archived ? [allowed("restoreArchived", e) ? op("restoreArchived", e.id) : null, allowed("deleteForever") ? op("deleteForever", e.id) : null]
-      : [here ? op("open", e.id) : op("download", e.id), here ? op("import", e.id) : null, op("favourite", e.id, { on: fav }), op("history", e.id)];
+      : [op("open", e.id), here ? op("import", e.id) : op("download", e.id), op("favourite", e.id, { on: fav }), op("history", e.id)];
     return { id: e.id, bad: archived, cells: [e.name, packLabel(e.pack), e.level ?? "–", e.authorName ?? e.author, e.version, day(e.updated), badges], tip: e.description || (e.tags ?? []).join(", "), ops: (ops ? ops(e, { here, mine, archived }) : standard).filter(Boolean) };
   }
   get #entryColumns() { return [L("col.name"), L("col.category"), L("col.level"), L("col.author"), L("col.version"), L("col.updated"), L("col.status")]; }
@@ -79,7 +80,7 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
     const counts = { updates: (plan?.changes ?? 0) + (plan?.pending ?? 0) + copiesBehind.length, pending: queue.length + linked.filter((x) => x.draft).length, proposals: incoming.length, conflicts: conflicts.length + queue.filter((q) => q.needsReview).length, dependencies: unresolved.length };
     const out = { intro: L(`intro.${this.area}`), cards: null, toolbar: [], tables: [], filter: null, lines: null, settings: null, counts };
     const tool = (key, extra = {}) => ({ op: key, label: L(`tool.${key}`), icon: extra.icon ?? "fa-circle", ...extra });
-    const matches = (e) => { const f = this.filter; const text = f.text.trim().toLowerCase(); return (!f.pack || e.pack === f.pack) && (!f.status || (f.status === "here" ? this.local.has(e.id) : f.status === "notHere" ? !this.local.has(e.id) && e.status !== "archived" : e.status === f.status)) && (!text || [e.name, e.description, e.authorName, e.author, e.source, ...(e.tags ?? []), ...(e.traits ?? []), packLabel(e.pack), e.type].some((x) => String(x ?? "").toLowerCase().includes(text))); };
+    const fav = favourites(); const localIds = new Set(this.local.keys()); const context = { favourites: fav, local: localIds, packLabel };
     const byUpdated = (a, b) => String(b.updated ?? "").localeCompare(String(a.updated ?? ""));
 
     switch (this.area) {
@@ -100,8 +101,25 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
         break;
       }
       case "browse": {
-        out.filter = { text: this.filter.text, packs: [{ key: "", label: L("filter.allCategories") }, ...SHARED_PACKS.map((p) => ({ key: p.key, label: p.label.replace(/^Shared /, "") }))].map((p) => ({ ...p, selected: p.key === this.filter.pack })), statuses: ["", "here", "notHere", "deprecated", "archived"].map((k) => ({ key: k, label: L(`filter.status.${k || "any"}`), selected: k === this.filter.status })) };
-        const found = all.filter(matches).filter((e) => this.filter.status === "archived" || e.status !== "archived").sort((a, b) => a.name.localeCompare(b.name));
+        const q = this.filter; const a = available(live, q.kind); const saved = getSetting("savedSearches") ?? [];
+        const sel = (name, value, options, any) => ({ name, value, options: [{ key: "", label: any }, ...options].map((o) => ({ ...o, selected: String(o.key) === String(value ?? "") })) });
+        const plain = (values) => values.map((v) => ({ key: v, label: v }));
+        // Only filters with something to choose between are offered.
+        const general = [
+          sel("q.pack", q.pack, SHARED_PACKS.filter((p) => live.some((e) => e.pack === p.key)).map((p) => ({ key: p.key, label: p.label.replace(/^Shared /, "") })), L("filter.allCategories")),
+          sel("q.status", q.status, ["here", "notHere", "variant", "deprecated", "archived"].map((k) => ({ key: k, label: L(`filter.status.${k}`) })), L("filter.status.any")),
+          a.general.authors.length > 1 ? sel("q.author", q.author, plain(a.general.authors), L("filter.anyAuthor")) : null,
+          a.general.sources.length ? sel("q.source", q.source, plain(a.general.sources), L("filter.anySource")) : null,
+          a.general.tags.length ? sel("q.tag", q.tag, plain(a.general.tags), L("filter.anyTag")) : null,
+          a.general.requires.length ? sel("q.requires", q.requires, a.general.requires.map((id) => ({ key: id, label: game.modules.get(id)?.title ?? id })), L("filter.anyModule")) : null,
+          a.general.validation.length > 1 || q.validation ? sel("q.validation", q.validation, a.general.validation.map((v) => ({ key: v, label: v === "none" ? L("filter.notValidated") : game.i18n.localize(`TRGSL.validation.severity.${v}`) })), L("filter.anyValidation")) : null,
+          a.kinds.length ? sel("q.kind", q.kind, a.kinds.map((k) => ({ key: k, label: L(`filter.kind.${k}`) })), L("filter.anyKind")) : null
+        ].filter(Boolean);
+        const facets = a.facets.map((f) => { const cur = q.facets[f.key] ?? {}; return { ...f, isNumber: f.type === "number", isList: f.type === "list", isText: f.type === "text", isFlag: f.type === "flag", minValue: cur.min ?? "", maxValue: cur.max ?? "", value: cur.value ?? "", hint: f.type === "number" ? `${f.min}–${f.max}` : "", options: f.type === "list" ? [{ key: "", label: L("filter.any") }, ...f.options.map((o) => ({ key: o, label: o }))].map((o) => ({ ...o, selected: o.key === (cur.value ?? "") })) : f.type === "flag" ? [["", L("filter.any")], ["yes", L("filter.yes")], ["no", L("filter.no")]].map(([key, label]) => ({ key, label, selected: key === (cur.value ?? "") })) : [] }; });
+        out.filter = { text: q.text, general, facets, favourite: q.favourite, from: q.from, to: q.to, active: isActive(q),
+          sorts: SORTS.map((k) => ({ key: k, label: L(`filter.sort.${k}`), selected: k === q.sort })), desc: q.dir === "desc",
+          saved: saved.map((x) => ({ name: x.name, selected: x.name === this.savedName })), hasSaved: saved.length > 0, savedName: this.savedName };
+        const found = search(all, q, context);
         out.tables.push({ title: L("table.found", { n: found.length, total: live.length }), columns: this.#entryColumns, rows: found.slice(0, 300).map((e) => this.#entryRow(e)), empty: L("empty.search") });
         break;
       }
@@ -210,11 +228,12 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender?.(context, options);
     if (this.element.dataset.trgslBound) return;
     this.element.dataset.trgslBound = "true";
-    this.element.addEventListener("input", (event) => { const t = event.target; if (t?.name !== "filter.text") return; this.filter.text = t.value; clearTimeout(this.typing); this.typing = setTimeout(async () => { await this.render(); const box = this.element.querySelector('[name="filter.text"]'); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }, 250); });
+    this.element.addEventListener("input", (event) => { const t = event.target; if (t?.name !== "q.text") return; this.filter.text = t.value; clearTimeout(this.typing); this.typing = setTimeout(async () => { await this.render(); const box = this.element.querySelector('[name="q.text"]'); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }, 250); });
     this.element.addEventListener("change", async (event) => {
       const t = event.target; if (!t?.name) return;
-      if (t.name === "filter.pack") { this.filter.pack = t.value; this.render(); }
-      else if (t.name === "filter.status") { this.filter.status = t.value; this.render(); }
+      if (t.name === "q.saved") { const q = loadSearch(getSetting("savedSearches") ?? [], t.value); this.savedName = q ? t.value : ""; if (q) this.filter = q; this.render(); }
+      else if (t.name.startsWith("q.f.")) { const [, , key, part] = t.name.split("."); const f = { ...(this.filter.facets[key] ?? {}) }; f[part] = t.value; if (!f.min && !f.max && !f.value) delete this.filter.facets[key]; else this.filter.facets[key] = f; this.render(); }
+      else if (t.name.startsWith("q.")) { const key = t.name.slice(2); if (key === "text") return; this.filter[key] = t.type === "checkbox" ? t.checked : t.value; if (key === "kind") this.filter.facets = {}; this.render(); }
       else if (t.name.startsWith("setting.")) { const key = t.name.slice(8); const def = SETTINGS.find((x) => x.key === key); const value = def.type === "Number" ? Math.min(def.range?.max ?? 1e9, Math.max(def.range?.min ?? 0, Number(t.value) || def.default)) : t.checked; await setSetting(key, value); ui.notifications.info(L("settingSaved", { name: game.i18n.localize(`TRGSL.setting.${key}.name`) })); }
     });
   }
@@ -227,6 +246,13 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
       if (key === "syncAll") { await runSync({ includeHeld: true, kind: "manual" }); await this.reload({ force: true }); }
       else if (key === "check") { await this.reload({ force: true }); if (!services().state.lastCheck?.plan) ui.notifications.warn(game.i18n.localize("TRGSL.library.cannotCheck")); }
       else if (key === "cancel") cancelSync();
+      else if (key === "clearFilters") { this.filter = emptyQuery(); this.savedName = ""; this.render(); }
+      else if (key === "sortDir") { this.filter.dir = this.filter.dir === "desc" ? "asc" : "desc"; this.render(); }
+      else if (key === "deleteSearch") { if (this.savedName) { await setSetting("savedSearches", dropSearch(getSetting("savedSearches") ?? [], this.savedName)); this.savedName = ""; this.render(); } }
+      else if (key === "saveSearch") {
+        const name = await foundry.applications.api.DialogV2.prompt({ window: { title: L("filter.saveTitle") }, classes: ["trgsl", "trgsl-dialog"], content: `<label>${L("filter.saveName")} <input type="text" name="name" maxlength="60" value="${foundry.utils.escapeHTML(this.savedName)}" autofocus></label>`, ok: { label: L("filter.save"), callback: (ev, button) => String(button.form.elements.name.value ?? "").trim() }, rejectClose: false });
+        if (name) { await setSetting("savedSearches", saveSearch(getSetting("savedSearches") ?? [], name, this.filter)); this.savedName = name; this.render(); }
+      }
       else if (key === "retryQueue") { const s = services(); for (const q of s.queue.list()) if (q.needsReview) await s.queue.add({ ...q, needsReview: false }); await processQueue(); await this.reload({ force: true }); }
       else if (key === "addContributor") { if (await (await A()).editContributor(null)) await this.reload({ force: true }); }
       else if (key === "runTest") { this.test = await testConnection(library().github); this.status = await connectionStatus({ probe: true }); this.render(); }
@@ -243,7 +269,7 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
     const world = async () => fromUuid(id).catch(() => null);
     try {
       switch (key) {
-        case "open": (await shared())?.sheet.render({ force: true }); break;
+        case "open": (await import("./preview-window.mjs")).openPreview(id); break;
         case "download": await runSync({ filter: { ids: [id] }, includeHeld: true, kind: "manual" }); await this.reload(); break;
         case "recheck": await runSync({ filter: { ids: [id], force: true }, includeHeld: true, kind: "manual" }); await this.reload(); break;
         case "import": { const doc = await shared(); if (doc) await A.runAction("import", doc); break; }

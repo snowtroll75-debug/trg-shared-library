@@ -2,7 +2,7 @@
   "id": "trg-shared-library",
   "title": "TRG Prime – Shared Library",
   "description": "A private GitHub library through which authorised Gamesmasters share TRG Prime actors, items, journals and roll tables between independent Foundry installations.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "compatibility": { "minimum": "14", "verified": "14.367" },
   "authors": [{ "name": "Traris Games", "url": "https://trarisgames.co.uk" }],
   "relationships": {
@@ -13,5 +13,5 @@
   "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
   "url": "https://github.com/snowtroll75-debug/trg-shared-library",
   "manifest": "https://raw.githubusercontent.com/snowtroll75-debug/trg-shared-library/main/module.json",
-  "download": "https://github.com/snowtroll75-debug/trg-shared-library/releases/download/v0.5.0/trg-shared-library.zip"
+  "download": "https://github.com/snowtroll75-debug/trg-shared-library/releases/download/v0.6.0/trg-shared-library.zip"
 }

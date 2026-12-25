@@ -39,6 +39,7 @@ export const SETTINGS = Object.freeze([
   { key: "syncHistory", scope: "world", type: "Array", default: [], config: false },
   // --- this Gamesmaster's own: favourites, and which proposal decisions they have already been told about ---
   { key: "favourites", scope: "client", type: "Array", default: [], config: false },
+  { key: "savedSearches", scope: "client", type: "Array", default: [], config: false },
   { key: "proposalsSeen", scope: "client", type: "Object", default: {}, config: false }
 ]);
 

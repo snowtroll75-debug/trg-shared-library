@@ -2,6 +2,15 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  // --- Stage 4b: search and preview ---
+  ["module/search.mjs", 'if (q.status !== "archived" && row.status === "archived") return false;', '', "archived entries appear in every search"],
+  ["module/search.mjs", 'if (!words.every((w) => hay.includes(w))) return false;', 'if (!words.some((w) => hay.includes(w))) return false;', "any word matches instead of every word"],
+  ["module/search.mjs", 'if (typeof value !== "number") return false; if (has(f.min) && value < Number(f.min)) return false;', 'if (has(f.min) && value < Number(f.min)) return false;', "an entry without the fact passes a range filter"],
+  ["module/search.mjs", 'if (x === null) return 1; if (y === null) return -1;', '', "entries without a value are sorted among the rest"],
+  ["module/search.mjs", 'const values = of.map((r) => r.facets[key]).filter(has); if (!values.length) continue;', 'const values = of.map((r) => r.facets[key]).filter(has);', "filters with no data are offered"],
+  ["module/search.mjs", 'if (q.favourite && !favourites.has(row.id)) return false;', '', "the favourites filter does nothing"],
+  ["module/facets.mjs", 'x && x !== "-" && x !== "–"', 'x', "a dash is recorded as a trait"],
+  ["module/publish.mjs", ' facets: facetsOf(entry.documentType, entry.type, entry.document),', '', "facts are not recorded in the index"],
   // --- Stage 4a: mechanical validation ---
   ["module/validation.mjs", 'const ack = canAcknowledge(f) ? acks.get(f.id) ?? null : null;', 'const ack = acks.get(f.id) ?? null;', "a Critical finding can be marked as intended"],
   ["module/validation.mjs", 'usable: counts.critical === 0,', 'usable: true,', "unusable content is called usable"],
