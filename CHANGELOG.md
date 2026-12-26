@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.0 (first release, 26 December 2026: for the two-installation acceptance test)
+- The same module as 0.8.1, published so that it can be installed and updated from its manifest address. 1.0.0 is kept for when two Gamesmasters on separate installations have passed the acceptance test.
+
 ## 0.8.1 (regression pass, interface review and guides; not released)
 - **Synchronisation is quicker on a large first download:** up to four entry files are on request from GitHub at once. Entries are still checked and stored one at a time, in order; one that cannot be fetched fails alone.
 - **Fixed: the Shared Library window could stay on "Checking…"** when it had nothing to wait for (opened within a minute of the last check, or with GitHub refusing at once). It now draws what it has.

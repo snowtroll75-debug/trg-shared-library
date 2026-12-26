@@ -15,7 +15,7 @@ A push to `main` of the **module** repository publishes a release. Keep work on 
 
 ## Installation
 - **From a release:** Foundry setup → Add-on Modules → Install Module → Manifest URL `https://raw.githubusercontent.com/snowtroll75-debug/trg-shared-library/main/module.json`.
-- **From a zip (before a release):** unzip into `Data/modules/` so that `Data/modules/trg-shared-library/module.json` exists.
+- **From a zip:** unzip into `Data/modules/` so that `Data/modules/trg-shared-library/module.json` exists.
 
 Enable it in a world, then Settings → **Shared Library** runs the wizard. The connection details are built in; sign in with GitHub when asked. The first administrator is whoever initialises an empty library, and is recorded in its `manifest.json`.
 

@@ -1,6 +1,6 @@
 # Joining my TRG Prime Shared Library
 
-Lewi, this takes about ten minutes. It is written for module 0.8.x. *Step 3 has two versions: use the first until I tell you a release exists.*
+Lewi, this takes about ten minutes. It is written for module 0.9.
 
 The Shared Library lets the two of us pass creatures, characters, items, spells, journals, tables, scenes and macros between our campaigns. Everything we share lives in one private place on GitHub that only you and I can open. You need your free GitHub account (**Lewi-88**) and nothing else from GitHub: no programs, no commands.
 
@@ -11,15 +11,12 @@ I will invite **Lewi-88** to a repository of mine called `trg-shared-library-dat
 You need Foundry VTT version 14 and the TRG Prime system, which you already use. Have the same sourcebook modules switched on that my creatures use (Fiends & Fables and so on); if one is missing, the library tells you which.
 
 ## 3. Install the module
-**Until a release exists:** I will send you `trg-shared-library.zip`.
-1. Close Foundry.
-2. Find your Foundry user data folder (Foundry's setup screen shows it under **Configuration** → **User Data Path**).
-3. Unzip the file into `Data/modules/` inside it. You should end up with `Data/modules/trg-shared-library/module.json`. If you have `trg-shared-library/trg-shared-library/module.json`, move the inner folder up one level.
-4. Start Foundry.
-
-**Once I have released it:** Foundry setup screen → **Add-on Modules** → **Install Module** → paste this into **Manifest URL** → **Install**:
+1. On Foundry's setup screen (before you open a world) choose **Add-on Modules** → **Install Module**.
+2. Paste this into the **Manifest URL** box at the bottom and choose **Install**:
 
 `https://raw.githubusercontent.com/snowtroll75-debug/trg-shared-library/main/module.json`
+
+It is the same way you installed my other modules. When I publish an update, Foundry's **Update** button fetches it; nothing you have downloaded or imported is lost.
 
 ## 4. Turn it on
 Open your world as Gamesmaster → **Settings** tab → **Manage Modules** → tick **TRG Prime – Shared Library** → **Save Module Settings**. The world reloads.
