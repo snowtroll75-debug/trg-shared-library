@@ -79,7 +79,7 @@ export class PreviewWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const here = Boolean(doc); const archived = row?.status === "archived"; const mine = String(row?.owner ?? "").toLowerCase() === this.view?.me;
     const act = (key, icon, extra = {}) => ({ key, icon, label: L(`act.${key}`), ...extra });
     const actions = here ? [
-      act("import", "fa-file-import"), act("dependencies", "fa-diagram-project"), act("validate", "fa-clipboard-check"), act("history", "fa-clock-rotate-left"),
+      act("import", "fa-file-import"), act("dependencies", "fa-diagram-project"), act("validate", "fa-clipboard-check"), ["Actor", "Item"].includes(doc.documentName) && game.user.isGM ? act("automation", "fa-vial-circle-check") : null, act("history", "fa-clock-rotate-left"),
       world ? act("compare", "fa-code-compare") : null,
       allowed("variant") ? act("variant", "fa-code-branch") : null,
       !mine && allowed("propose", row) ? act("propose", "fa-paper-plane") : null

@@ -60,6 +60,8 @@ export const ACTIONS = {
 
   /** Mechanical validation: structure, automation, references, the system's calculations and the Codex's Design Points. Changes nothing. */
   async validate(doc) { return (await import("./validation-window.mjs")).openValidation(doc); },
+  /** Exercise the document through the system's own workflows, in a sandbox. Runs only when the Gamesmaster presses the button in the window. */
+  async automation(doc) { return (await import("./automation-window.mjs")).openAutomation(doc); },
 
   /** Revisions of an entry: what changed in each, import any of them, compare, or restore one as a new revision. */
   async history(doc) {

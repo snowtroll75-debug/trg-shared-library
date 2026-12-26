@@ -6,15 +6,15 @@ const M = "trg-shared-library"; const gm = { isGM: true, login: "gm-a" };
 const doc = (flags = {}, pack = null) => ({ name: "X", pack, flags: { [M]: flags } });
 
 test("menus: each action appears only where it applies", () => {
-  assert.deepEqual(actionsFor(doc(), gm), ["publish", "dependencies", "validate"]);
-  assert.deepEqual(actionsFor(doc({ link: { id: "a", role: "source", author: "gm-a" } }), gm), ["update", "updateLocal", "variant", "view", "compare", "dependencies", "validate", "history", "disconnect"]);
+  assert.deepEqual(actionsFor(doc(), gm), ["publish", "dependencies", "validate", "automation"]);
+  assert.deepEqual(actionsFor(doc({ link: { id: "a", role: "source", author: "gm-a" } }), gm), ["update", "updateLocal", "variant", "view", "compare", "dependencies", "validate", "automation", "history", "disconnect"]);
   const copy = actionsFor(doc({ link: { id: "a", role: "copy", author: "gm-b" } }), gm);
   assert.ok(!copy.includes("update") && copy.includes("variant") && copy.includes("propose") && copy.includes("updateLocal") && !copy.includes("publish"), "an imported copy of someone else's entry can be updated locally, become a variant or a proposal, never an update of the original");
   assert.ok(!actionsFor(doc({ link: { id: "a", role: "source", author: "gm-b" } }), gm).includes("update"));
   assert.ok(!actionsFor(doc({ link: { id: "a", role: "copy", author: "gm-a" } }), gm).includes("update"), "even a copy of your own entry is a copy: update from the document you published");
   assert.deepEqual(actionsFor(doc({ entry: { id: "a" } }, "world.shared-bestiary"), gm), ["import", "history", "dependencies", "favourite", "syncEntry"], "a shared compendium entry is read-only");
-  assert.deepEqual(actionsFor(doc({}, "trg-prime.spells"), gm), ["publish", "dependencies", "validate"], "an ordinary compendium entry can be published");
-  assert.deepEqual(actionsFor(doc(), { isGM: true, login: "v", canPublish: false }), ["dependencies", "validate"], "a viewer is offered nothing that uploads");
+  assert.deepEqual(actionsFor(doc({}, "trg-prime.spells"), gm), ["publish", "dependencies", "validate", "automation"], "an ordinary compendium entry can be published");
+  assert.deepEqual(actionsFor(doc(), { isGM: true, login: "v", canPublish: false }), ["dependencies", "validate", "automation"], "a viewer is offered nothing that uploads");
   assert.deepEqual(actionsFor(doc(), { isGM: false }), [], "players get no actions"); assert.deepEqual(actionsFor(null, gm), []);
   assert.equal(new Set(["publish", "update", "variant", "view", "compare", "dependencies", "validate", "history", "disconnect"].filter((a) => ALL_ACTIONS.includes(a))).size, 9, "the nine actions of the brief");
 });
@@ -34,10 +34,10 @@ test("text: every key used in code and templates has wording; state settings hol
   for (const f of [...dir("module"), ...dir("scripts"), ...dir("templates")]) {
     const src = fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     for (const m of src.matchAll(/TRGSL\.[A-Za-z0-9_.]+[A-Za-z0-9]/g)) keys.add(m[0]);
-    const prefix = f.endsWith("actions.mjs") ? "TRGSL." : f.endsWith("dashboard.mjs") ? "TRGSL.dash." : f.endsWith("merge-window.mjs") ? "TRGSL.merge." : f.endsWith("validation-window.mjs") ? "TRGSL.validation." : f.endsWith("preview-window.mjs") ? "TRGSL.preview." : null;
+    const prefix = f.endsWith("actions.mjs") ? "TRGSL." : f.endsWith("dashboard.mjs") ? "TRGSL.dash." : f.endsWith("merge-window.mjs") ? "TRGSL.merge." : f.endsWith("validation-window.mjs") ? "TRGSL.validation." : f.endsWith("preview-window.mjs") ? "TRGSL.preview." : f.endsWith("automation-window.mjs") ? "TRGSL.automation." : null;
     if (prefix) for (const m of src.matchAll(/\bL\("([A-Za-z0-9_.]+)"/g)) keys.add(`${prefix}${m[1]}`);
   }
-  const prefixes = ["TRGSL.library.job", "TRGSL.library.kind", "TRGSL.library.state", "TRGSL.menu", "TRGSL.publish.bump", "TRGSL.publish.contents", "TRGSL.publish.mode", "TRGSL.publish.option", "TRGSL.setting", "TRGSL.status", "TRGSL.wizard.step", "TRGSL.bulk.mode", "TRGSL.dash", "TRGSL.merge", "TRGSL.role", "TRGSL.proposal.status", "TRGSL.proposal.notice", "TRGSL.dash.kind", "TRGSL.merge.kind", "TRGSL.validation", "TRGSL.validation.severity", "TRGSL.validation.area", "TRGSL.preview", "TRGSL.preview.stat", "TRGSL.preview.act", "TRGSL.dash.badge", "TRGSL.dash.filter.kind", "TRGSL.dash.filter.sort", "TRGSL.dash.filter.status"];
+  const prefixes = ["TRGSL.library.job", "TRGSL.library.kind", "TRGSL.library.state", "TRGSL.menu", "TRGSL.publish.bump", "TRGSL.publish.contents", "TRGSL.publish.mode", "TRGSL.publish.option", "TRGSL.setting", "TRGSL.status", "TRGSL.wizard.step", "TRGSL.bulk.mode", "TRGSL.dash", "TRGSL.merge", "TRGSL.role", "TRGSL.proposal.status", "TRGSL.proposal.notice", "TRGSL.dash.kind", "TRGSL.merge.kind", "TRGSL.validation", "TRGSL.validation.severity", "TRGSL.validation.area", "TRGSL.automation", "TRGSL.automation.status", "TRGSL.automation.verdict", "TRGSL.automation.area", "TRGSL.preview", "TRGSL.preview.stat", "TRGSL.preview.act", "TRGSL.dash.badge", "TRGSL.dash.filter.kind", "TRGSL.dash.filter.sort", "TRGSL.dash.filter.status"];
   for (const s of ["passed", "information", "unverified", "warning", "error", "critical"]) assert.ok(lang[`TRGSL.validation.severity.${s}`], s);
   for (const a of ["structure", "automation", "references", "statistics", "codex", "publication"]) assert.ok(lang[`TRGSL.validation.area.${a}`], a);
   for (const group of ["area", "intro"]) for (const a of ["dashboard", "browse", "mine", "recent", "favourites", "updates", "pending", "proposals", "conflicts", "dependencies", "history", "contributors", "diagnostics", "settings"]) assert.ok(lang[`TRGSL.dash.${group}.${a}`], `${group}.${a}`);

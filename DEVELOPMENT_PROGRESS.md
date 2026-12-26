@@ -67,15 +67,14 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 - [x] 28 Results: six severities, summary, finding detail (location, current, expected, why, correction, reference), Retest, mark as intended, gates on publish and import
 - [ ] 26, in the brief but not possible honestly: the long lists of fields to "check" for creatures, items, spells and feats have no rules engine behind them (K40, K42, K43). They are listed in every report as not checked.
 - [x] Part 2 (29 search and filters, 30 preview): built as 0.6.0; passed live on ONE installation 25 Dec 2026. Not offered: filters with no field behind them (K47)
-- [ ] Part 3 (31 automation verification): not started
+- [x] Part 3 (31 automation verification): built as 0.7.0; passed live on ONE installation 26 Dec 2026. Covers attacks, damage and defences, healing, two conditions, Active Effects, equipment. Not attempted and reported Untested: K51, K52
 - [ ] Part 4 (32 sourcebook promotion, 33 playtesting and feedback): not started
 - [ ] Stage 4 acceptance, including the repeat with optional sourcebooks disabled: not started
 ## Regression, documentation (four guides), release: not started
 
 ## Working notes for the next session
-- Source: branch `stage4-search-preview` (from `stage4-validation`), module 0.6.0. `main` stays empty: a push to `main` publishes a release.
-- Tests: `npm test` (116); `node tools/mutate.mjs` (98, about 7 minutes with `TRGSL_FAST=1`); `npm run lint` (needs network)
-- TO DO at the start of the next session: copy `module/preview-window.mjs` and `module.json` (0.6.0) to the Test world's module folder; the PC was unreachable when they were ready. Then check the preview's title bar shows the entry's name.
+- Source: branch `stage4-automation` (from `stage4-search-preview`), module 0.7.0. `main` stays empty: a push to `main` publishes a release.
+- Tests: `npm test` (124); `node tools/mutate.mjs` (108, about 8 minutes with `TRGSL_FAST=1`; never import the file, it starts a run); `npm run lint` (needs network)
 - Search test data left in place (25 Dec): world items "ZZ SL Test Pick", "ZZ SL Test Fire Line", "ZZ SL Test Feat" and their library entries (tag zz-test); a third "ZZ SL Val Goblin" (imported from the preview); saved search "ZZ test things" for Testing Dude.
 - Validation test data left in place (25 Dec): world actors "ZZ SL Val Goblin" (source, recorded DP set to 150) and its imported copy; library entry actors/creatures/2oBpxPSr2pN4cFXr; marks on "ZZ SL Captain Veyra" and its Ashen variant.
 - Calibration method worth repeating after any change to validate-live.mjs: run `validateData` over every official compendium document in the Test world and expect no validator failures and no new findings (25 Dec: 5,788 documents, 2 flagged, both real).; build: `node tools/build-zip.mjs`.

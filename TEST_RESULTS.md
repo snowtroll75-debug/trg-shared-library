@@ -244,3 +244,21 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 ### Not checked
 - K49. Also: a non-administrator, a second installation, performance with a large library (search is a filter over the index rows in memory; not measured).
 - State of the Test world at the end of this part: every 0.6.0 file is installed except two written last, which could not be copied because the PC stopped answering: `module/preview-window.mjs` with the title-bar fix (so that fix is untested live) and `module.json` (the world still reports 0.5.0). Both are in the zip and on the branch.
+
+## Stage 4, part 3: automation tests — 26 December 2026, module 0.7.0 (unreleased), branch `stage4-automation`
+### Start of session
+- The two 0.6.0 files left uninstalled on 25 Dec were copied to the Test world. The preview's title-bar fix was not looked at again.
+### Automated
+- `npm test`: **124 of 124** (8 new in `tests/automation.test.mjs`). `TRGSL_FAST=1 node tools/mutate.mjs`: **108 of 108** (10 new). `npm run lint`: clean.
+### Live, Test world, Foundry 14.367, TRG Prime 3.721.99, administrator, one installation
+- First attempt at a Strike by hand showed the system opens a dialog ("Shortsword — Versatile"); pressing its default button gave a real attack card (`flags.trg-prime.check.type = "attack"`, total 27). The run does the same and reports it.
+- Run on "ZZ SL Val Goblin" (4.9 s): four attacks Verified with d20 and total; "10 damage with defences ignored removed 10 hit points"; healing 79 to 84; racial and heritage Active Effects Verified with the values that moved; "Humanoid: Death State" Partially verified (nothing moved); Shield (Defence 20 → 21, armour check penalty 0 → 1) and Chest Armour (Armour DR 0 → 1) Verified; nine items Untested with reasons. Before and after the run: actors 34/34, folders 8/8, chat messages 3354/3354, chat mode public/public, the goblin's hit points 21/21 and its data the same length.
+- Through the window: four lines of explanation before anything runs; Run; verdict "Partially verified", 12 Verified, 1 Partially verified, 9 Untested; the result stored against the entry (revision 2).
+- **Calibration on official creatures** (Fiends & Fables): 5, then 12, then 43 creatures (every seventh, plus Marilith). The 43: 27 Verified, 15 Partially verified, 1 Failed; 531 checks Verified, 15 Partially verified, 470 Untested; world counts unchanged afterwards; no sandbox folder or actor left; no dialog left open.
+- Three faults in the tests were found this way and fixed, each of which would have been a false "Failed":
+  1. Frightened was used for the condition test; the system reports it applied but the actor does not hold it outside an encounter (K55). Now Prone and Sickened 1.
+  2. Marilith's weakness "cold iron" was dealt as cold damage. An entry is now a damage type only when it is exactly one.
+  3. Shade Wraith's weakness to electricity met its immunity to non-magical attacks. Such a blow is now retried as magical, and reported Untested if still stopped. Re-run: "10 electricity damage removed 15 hit points (10 Electricity; weakness +50% -> 15)", cold "resistance halves -> 5", poison and subdual "immune — no damage".
+- A probe actor made by hand during this work ("ZZ SL sandbox probe") and its cards were deleted.
+### Not checked
+- K51, K52, K56. The 43-creature calibration was run before fault 3 was fixed and not repeated in full afterwards (Shade Wraith and Marilith were re-run). No test was made with a player connected, so "roll cards go to the Gamesmaster only" rests on the chat mode being set, not on a player's screen being watched.

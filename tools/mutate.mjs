@@ -2,6 +2,17 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  // --- Stage 4c: automation verification ---
+  ["module/automation.mjs", 'if (t.blocked) { out.push(untested(', 'if (false) { out.push(untested(', "a weakness stopped by another immunity is reported as failed"],
+  ["module/automation.mjs", 'if (!observation || !String(observation).trim()) throw new Error("A test cannot be Verified without an observation.");', '', "Verified can be claimed with nothing seen"],
+  ["module/automation.mjs", 'if (card && card.type === "attack" && n(card.total) !== null) return verified(', 'if (true) return verified(', "an attack is Verified without a card"],
+  ["module/automation.mjs", 'if (error) return failed("rolls", title,', 'if (false) return failed("rolls", title,', "an error during a Strike is not a failure"],
+  ["module/automation.mjs", 't.list === "immunities" ? t.hpLost === 0 : t.list === "resistances" ? t.hpLost < amount : t.hpLost > amount', 'true', "any hit point change verifies a defence"],
+  ["module/automation.mjs", 'if (held && !heldAfterRemoval) return verified(', 'if (held) return verified(', "a condition that cannot be removed is Verified"],
+  ["module/automation.mjs", 'if (changed.length) return verified("effects", title,', 'if (true) return verified("effects", title,', "an effect that changes nothing is Verified"],
+  ["module/automation.mjs", 'const status = counts.failed ? "failed" :', 'const status = false ? "failed" :', "a failed test does not fail the verdict"],
+  ["module/automation.mjs", 'counts.verified && !counts.partial ? "verified"', 'counts.verified ? "verified"', "half-seen results still give Verified"],
+  ["module/automation.mjs", 'entry === k || new RegExp(', 'entry.startsWith(k) || new RegExp(', "cold iron is dealt as cold"],
   // --- Stage 4b: search and preview ---
   ["module/search.mjs", 'if (q.status !== "archived" && row.status === "archived") return false;', '', "archived entries appear in every search"],
   ["module/search.mjs", 'if (!words.every((w) => hay.includes(w))) return false;', 'if (!words.some((w) => hay.includes(w))) return false;', "any word matches instead of every word"],

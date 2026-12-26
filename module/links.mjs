@@ -7,7 +7,7 @@ export const linkOf = (doc) => { const l = doc?.flags?.[MODULE_ID]?.link; return
 export const entryOf = (doc) => { const e = doc?.flags?.[MODULE_ID]?.entry; return e?.id ? e : null; };
 export const isSharedPackDoc = (doc) => typeof doc?.pack === "string" && doc.pack.startsWith("world.shared-");
 
-export const ACTION_ICONS = Object.freeze({ publish: "fa-cloud-arrow-up", update: "fa-arrows-rotate", variant: "fa-code-branch", propose: "fa-paper-plane", updateLocal: "fa-file-arrow-down", import: "fa-file-import", favourite: "fa-star", view: "fa-book-open", compare: "fa-code-compare", dependencies: "fa-diagram-project", validate: "fa-clipboard-check", history: "fa-clock-rotate-left", disconnect: "fa-link-slash", syncEntry: "fa-rotate" });
+export const ACTION_ICONS = Object.freeze({ publish: "fa-cloud-arrow-up", update: "fa-arrows-rotate", variant: "fa-code-branch", propose: "fa-paper-plane", updateLocal: "fa-file-arrow-down", import: "fa-file-import", favourite: "fa-star", view: "fa-book-open", compare: "fa-code-compare", dependencies: "fa-diagram-project", validate: "fa-clipboard-check", automation: "fa-vial-circle-check", history: "fa-clock-rotate-left", disconnect: "fa-link-slash", syncEntry: "fa-rotate" });
 export const ALL_ACTIONS = Object.freeze(Object.keys(ACTION_ICONS));
 
 /**
@@ -22,9 +22,9 @@ export function actionsFor(doc, { isGM, login = null, canPublish = true } = {}) 
   if (!isGM || !doc) return [];
   if (isSharedPackDoc(doc)) return ["import", "history", "dependencies", "favourite", "syncEntry"];
   const link = linkOf(doc);
-  if (!link) return [...(canPublish ? ["publish"] : []), "dependencies", "validate"];
+  if (!link) return [...(canPublish ? ["publish"] : []), "dependencies", "validate", "automation"];
   const mine = link.role !== "copy" && (!link.author || !login || link.author === login);
-  return [...(mine && canPublish ? ["update"] : []), "updateLocal", ...(canPublish ? ["variant"] : []), ...(!mine && canPublish ? ["propose"] : []), "view", "compare", "dependencies", "validate", "history", "disconnect"];
+  return [...(mine && canPublish ? ["update"] : []), "updateLocal", ...(canPublish ? ["variant"] : []), ...(!mine && canPublish ? ["propose"] : []), "view", "compare", "dependencies", "validate", "automation", "history", "disconnect"];
 }
 
 /** Stamp put on a document created from a shared compendium entry: it becomes an independent local copy that remembers where it came from. */

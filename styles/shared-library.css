@@ -198,3 +198,7 @@
 .trgsl .trgsl-preview-footer button.on i { color: #c58f00; }
 .trgsl .trgsl-drag { cursor: grab; border: 1px dashed var(--sl-burgundy); border-radius: 4px; padding: 3px 10px; color: var(--sl-burgundy); background: #fffaf0; }
 .trgsl .trgsl-pad { padding: 10px 14px; }
+
+/* Automation tests (0.7.0) */
+.trgsl ul.trgsl-plain { margin: 4px 0 4px 18px; padding: 0; color: #2b1a10; }
+.trgsl ul.trgsl-plain li { margin: 4px 0; }

@@ -1,0 +1,34 @@
+<div class="trgsl-validation-body">
+  <header class="trgsl-validation-head">
+    {{#if error}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{error}}</p>{{/if}}
+    {{#if busy}}<p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.automation.running'}} <span data-step>{{step}}</span></p>{{/if}}
+    {{#if status}}
+    <p class="trgsl-verdict trgsl-sev-{{tone}}"><i class="fa-solid {{statusIcon}}" inert></i> <strong>{{statusLabel}}</strong> {{verdict}}</p>
+    <p class="trgsl-validation-counts">{{#each counts}}<span class="trgsl-sev-{{tone}}"><i class="fa-solid {{icon}}" inert></i> {{n}} {{label}}</span>{{/each}}</p>
+    <p class="trgsl-muted">{{stamp}}</p>
+    {{/if}}
+  </header>
+  <section class="trgsl-validation-rows">
+    {{#unless ran}}<h3>{{localize 'TRGSL.automation.before'}}</h3><ul class="trgsl-plain">{{#each intro}}<li>{{this}}</li>{{/each}}</ul>{{/unless}}
+    {{#each groups}}
+    <h3>{{label}}</h3>
+    {{#each rows}}
+    <article class="trgsl-finding trgsl-sev-{{tone}}">
+      <p class="trgsl-finding-title"><i class="fa-solid {{icon}}" inert></i> <span class="trgsl-sev-label">{{statusLabel}}</span> {{title}}</p>
+      <dl>
+        {{#if evidence}}<dt>{{localize 'TRGSL.automation.seen'}}</dt><dd>{{evidence}}</dd>{{/if}}
+        {{#if detail}}<dt>{{localize 'TRGSL.automation.why'}}</dt><dd>{{detail}}</dd>{{/if}}
+        {{#if asked}}<dt>{{localize 'TRGSL.automation.answered'}}</dt><dd>{{asked}}</dd>{{/if}}
+      </dl>
+    </article>
+    {{/each}}
+    {{/each}}
+  </section>
+  <footer class="trgsl-footer">
+    <button type="button" data-action="close">{{localize 'TRGSL.action.close'}}</button>
+    <span class="trgsl-footer-right">
+      <button type="button" data-action="copy" {{#unless ran}}disabled{{/unless}}>{{localize 'TRGSL.validation.copy'}}</button>
+      <button type="button" class="trgsl-primary" data-action="run" {{#unless canRun}}disabled{{/unless}}><i class="fa-solid fa-vial" inert></i> {{#if ran}}{{localize 'TRGSL.automation.again'}}{{else}}{{localize 'TRGSL.automation.run'}}{{/if}}</button>
+    </span>
+  </footer>
+</div>
