@@ -81,6 +81,7 @@ export class PreviewWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const actions = here ? [
       act("import", "fa-file-import"), act("dependencies", "fa-diagram-project"), act("validate", "fa-clipboard-check"), ["Actor", "Item"].includes(doc.documentName) && game.user.isGM ? act("automation", "fa-vial-circle-check") : null, act("history", "fa-clock-rotate-left"),
       world ? act("compare", "fa-code-compare") : null,
+      act("feedback", "fa-comments"), this.view?.role === "administrator" ? act("review", "fa-book-open") : null,
       allowed("variant") ? act("variant", "fa-code-branch") : null,
       !mine && allowed("propose", row) ? act("propose", "fa-paper-plane") : null
     ].filter(Boolean) : [];
@@ -100,6 +101,7 @@ export class PreviewWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #act(event, target) {
     const key = target.dataset.key; const A = await import("./actions.mjs");
     try {
+      if (key === "feedback" || key === "review") { (await import("./review-window.mjs")).openReview(this.entryId, { tab: key === "review" ? "promotion" : "feedback" }); return; }
       if (key === "compare") { const world = linkedWorldDocuments().find((x) => x.link?.id === this.entryId)?.doc; if (world) await A.runAction("compare", world); return; }
       await A.runAction(key, this.doc);
     } catch (error) { ui.notifications.error(redact(error.message)); }

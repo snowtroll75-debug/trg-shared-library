@@ -20,6 +20,8 @@ const FilePickerClass = () => foundry.applications.apps.FilePicker.implementatio
 const COLLECTIONS = ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"];
 
 let view = null; const proposalCache = new Map();
+/** Feedback and review records by blob SHA: a record is read once and again only when it changes. */
+const recordCache = new Map();
 /** The library as it stands, cached for the dashboard. `force` reads it again. Never throws: `error` says why it could not be read. */
 export async function remoteView({ force = false } = {}) {
   const s = services();
@@ -33,10 +35,16 @@ export async function remoteView({ force = false } = {}) {
       if (!proposalCache.has(p.sha)) { const full = await s.github.json(p.path, remote.head).catch(() => null); if (full) proposalCache.set(p.sha, { id: full.id, entry: full.entry, name: full.name, by: full.by, byName: full.byName ?? full.by, date: full.date, status: full.status, notes: full.notes ?? "", baseRevision: full.baseRevision, changes: full.changes ?? null, decidedBy: full.decidedBy ?? null, decidedAt: full.decidedAt ?? null, reason: full.reason ?? "" }); }
       if (proposalCache.has(p.sha)) proposals.push(proposalCache.get(p.sha));
     }
-    view = { ok: true, at: Date.now(), head: remote.head, index: remote.index, role: remote.role, me: remote.me, manifest: remote.manifest, contributors: remote.contributors, administrators: administratorsOf(remote.manifest), proposals, archived: remote.archived, entries: remote.entries, assets: remote.assets, byPath: remote.byPath, snapshots: remote.snapshots };
+    const feedback = []; const reviews = new Map();
+    for (const f of [...remote.feedback, ...remote.reviews]) {
+      if (!recordCache.has(f.sha)) { const full = await s.github.json(f.path, remote.head).catch(() => null); if (full) recordCache.set(f.sha, full); }
+      const full = recordCache.get(f.sha); if (!full) continue;
+      if (f.id) feedback.push(full); else reviews.set(f.entry, full);
+    }
+    view = { ok: true, at: Date.now(), head: remote.head, index: remote.index, feedback, reviews, role: remote.role, me: remote.me, manifest: remote.manifest, contributors: remote.contributors, administrators: administratorsOf(remote.manifest), proposals, archived: remote.archived, entries: remote.entries, assets: remote.assets, byPath: remote.byPath, snapshots: remote.snapshots };
   } catch (error) {
     log.debug(`library not read: ${error.message}`);
-    view = { ok: false, at: Date.now(), error: error.message, recovery: error.recovery ?? "", index: view?.index ?? { entries: {}, assets: {} }, role: view?.role ?? "viewer", me: String(s.auth.session().login ?? "").toLowerCase(), contributors: view?.contributors ?? new Map(), administrators: view?.administrators ?? [], proposals: view?.proposals ?? [], archived: view?.archived ?? new Map(), entries: view?.entries ?? new Map(), stale: Boolean(view?.ok || view?.stale) };
+    view = { ok: false, at: Date.now(), error: error.message, feedback: view?.feedback ?? [], reviews: view?.reviews ?? new Map(), recovery: error.recovery ?? "", index: view?.index ?? { entries: {}, assets: {} }, role: view?.role ?? "viewer", me: String(s.auth.session().login ?? "").toLowerCase(), contributors: view?.contributors ?? new Map(), administrators: view?.administrators ?? [], proposals: view?.proposals ?? [], archived: view?.archived ?? new Map(), entries: view?.entries ?? new Map(), stale: Boolean(view?.ok || view?.stale) };
   }
   return view;
 }

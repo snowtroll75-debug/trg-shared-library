@@ -77,3 +77,10 @@ The rules for who may change what are `module/roles.mjs` (`can` for the module, 
 - Saved searches are in the client setting `savedSearches` (`[{ name, query }]`); they never leave the PC.
 - Code: `module/facets.mjs`, `module/search.mjs` (both pure), `module/preview-window.mjs`.
 
+## Added in 0.8.0: feedback and review records
+- `feedback/<entry id>/<feedback id>.json`: `{ format: "trg-shared-feedback", id, entry, name, revision, version, by, byName, at, status: open | reviewed | withdrawn, notes, encounter, balance, issues, suggestions, automation, recommendedEL, recommendation: none | approve | changes | reject, reviewedBy?, reviewedAt?, reviewNote?, withdrawnAt? }`. `revision` is the entry's revision when it was written and never changes.
+- `reviews/<entry id>.json`: `{ format: "trg-shared-review", entry, name, stage, destination, permissions: { confirmed, note }, updated, updatedBy, history: [{ stage, destination, revision, by, at, note }], packages: [{ at, by, revision, version }] }`. `stage` is one of `shared, underReview, playtesting, approved, candidate, official`.
+- Neither is part of an entry, the index or a checksum. A module older than 0.8.0 ignores both folders.
+- Guard rules (`roles.mjs`): feedback is added as `open` under the pusher's own account by a Contributor or above; changed or withdrawn only by its author; marked reviewed, changed once reviewed, or deleted only by an Administrator; its author and revision never change. Review files are an Administrator's.
+- Export package: `format: "trg-shared-export"`; see `module/promotion.mjs` `exportPackage`.
+

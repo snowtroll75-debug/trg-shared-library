@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (Stage 4, part 4: playtest feedback and sourcebook review; passed live on one installation, not released)
+- **Playtest feedback** on any entry (from its preview, or Dashboard → Review and Feedback): notes, encounter performance, balance, mechanical issues, suggested improvements, automation problems, a recommended Effective Level and a recommendation. Any Contributor may record it. It is stored in its own file beside the entry, against the revision that was played; the entry and its revision number do not change. Its author may withdraw it; an Administrator marks it reviewed with a note. Nothing is deleted.
+- **Review status** for each entry: Shared, Under Review, Playtesting, Approved, Sourcebook Candidate, Official (with Draft, Deprecated and Archived, which the library already had). Set by an Administrator, with a destination sourcebook and a dated history.
+- **Sourcebook review** (Administrators): a checklist built from the entry as it stands: destination chosen; contributors' permission recorded; validation; automation tests; dependencies; contributor artwork; official documents with the same name; feedback. Each line is OK, To decide or Blocked. An entry cannot be set to Approved or beyond while a line is Blocked.
+- **Export package and integration proposal**: two downloaded files, a JSON package (the document exactly as shared, its credits, review, feedback and artwork list) and a written proposal in Markdown with suggested integration steps.
+- **Official content is never touched.** The module does not modify, commit to, publish or release any official repository, module or compendium. Both files say so; integration is done by hand under separate authorisation.
+- The guard's rules cover the two new kinds of file (`feedback/`, `reviews/`); the copy in the data repository was updated.
+
 ## 0.7.0 (Stage 4, part 3: automation tests; passed live on one installation, not released)
 - **Run Automation Tests** (right-click → Shared Library…, or from the preview) for a creature or an item. The window first says exactly what a run does; nothing happens until the Gamesmaster presses Run.
 - **What a run does**, through the system's own workflows: makes each attack (up to eight); deals damage with defences ignored, then damage of each type the creature lists as an immunity, resistance or weakness; heals; applies and removes Prone and Sickened; switches each Active Effect off and on; unequips and equips armour and shields. Each result quotes what was seen: the attack card's d20 and total, hit points before and after with the system's own steps ("resistance halves -> 5"), the statistics that moved.

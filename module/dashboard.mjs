@@ -13,6 +13,7 @@ import { ROLE_LABEL } from "./roles.mjs";
 import { services, runSync, cancelSync, checkForChanges, processQueue, onStateChange, sharedPack, linkOf } from "./foundry.mjs";
 import { remoteView, allowed, favourites, toggleFavourite, linkedWorldDocuments, importRevision, packLabel } from "./local.mjs";
 import { log, redact } from "./log.mjs";
+import { statusOf } from "./promotion.mjs";
 import { available, dropSearch, emptyQuery, isActive, loadSearch, saveSearch, search, SORTS } from "./search.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -21,13 +22,13 @@ const when = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: "shor
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString() : "–");
 export const AREAS = Object.freeze([
   { group: "content", keys: ["dashboard", "browse", "mine", "recent", "favourites"] },
-  { group: "review", keys: ["updates", "pending", "proposals", "conflicts", "dependencies"] },
+  { group: "review", keys: ["updates", "pending", "proposals", "conflicts", "dependencies", "sourcebook"] },
   { group: "operations", keys: ["history", "contributors", "diagnostics", "settings"] }
 ]);
-const ICONS = { dashboard: "fa-gauge", browse: "fa-magnifying-glass", mine: "fa-user-pen", recent: "fa-clock", favourites: "fa-star", updates: "fa-arrows-rotate", pending: "fa-hourglass-half", proposals: "fa-paper-plane", conflicts: "fa-code-compare", dependencies: "fa-diagram-project", history: "fa-clock-rotate-left", contributors: "fa-users", diagnostics: "fa-stethoscope", settings: "fa-gear" };
+const ICONS = { sourcebook: "fa-book-open", dashboard: "fa-gauge", browse: "fa-magnifying-glass", mine: "fa-user-pen", recent: "fa-clock", favourites: "fa-star", updates: "fa-arrows-rotate", pending: "fa-hourglass-half", proposals: "fa-paper-plane", conflicts: "fa-code-compare", dependencies: "fa-diagram-project", history: "fa-clock-rotate-left", contributors: "fa-users", diagnostics: "fa-stethoscope", settings: "fa-gear" };
 const SETTING_KEYS = ["autoSync", "syncMinutes", "downloadNew", "applyApprovedUpdates", "downloadArtwork", "dependencyChecks", "validation", "localDeletion", "includeGmNotes", "loginCheck", "notifications", "debug"];
 const op = (key, id, extra = {}) => ({ op: key, id, label: L(`op.${key}`), icon: OP_ICONS[key] ?? "fa-circle", ...extra });
-const OP_ICONS = { open: "fa-book-open", import: "fa-file-import", favourite: "fa-star", history: "fa-clock-rotate-left", download: "fa-cloud-arrow-down", update: "fa-arrows-rotate", updateLocal: "fa-file-arrow-down", resolve: "fa-code-compare", archive: "fa-box-archive", deprecate: "fa-ban", reinstate: "fa-rotate-left", restoreArchived: "fa-box-open", deleteForever: "fa-trash", review: "fa-eye", dropQueued: "fa-trash", publishDraft: "fa-cloud-arrow-up", discardDraft: "fa-eraser", editContributor: "fa-user-pen", openDoc: "fa-up-right-from-square", recheck: "fa-rotate" };
+const OP_ICONS = { feedback: "fa-comments", promote: "fa-book-open", open: "fa-eye", import: "fa-file-import", favourite: "fa-star", history: "fa-clock-rotate-left", download: "fa-cloud-arrow-down", update: "fa-arrows-rotate", updateLocal: "fa-file-arrow-down", resolve: "fa-code-compare", archive: "fa-box-archive", deprecate: "fa-ban", reinstate: "fa-rotate-left", restoreArchived: "fa-box-open", deleteForever: "fa-trash", review: "fa-eye", dropQueued: "fa-trash", publishDraft: "fa-cloud-arrow-up", discardDraft: "fa-eraser", editContributor: "fa-user-pen", openDoc: "fa-up-right-from-square", recheck: "fa-rotate" };
 
 export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -156,6 +157,14 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
         out.tables.push({ title: L("table.drafts"), columns: [L("col.name"), L("col.category"), L("col.saved")], empty: L("empty.drafts"), rows: linked.filter((x) => x.draft).map(({ doc, draft }) => ({ id: doc.uuid, cells: [doc.name, packLabel(draft.pack), when(draft.savedAt)], ops: [op("publishDraft", doc.uuid), op("discardDraft", doc.uuid)] })) });
         break;
       }
+      case "sourcebook": {
+        // Where each entry stands on the way to a sourcebook. Everyone sees it; only an Administrator can change a status.
+        const reviews = v.reviews ?? new Map(); const fb = v.feedback ?? []; const admin = v.role === "administrator";
+        const rows = live.filter((e) => reviews.has(e.id) || fb.some((f) => f.entry === e.id)).sort((a, b) => a.name.localeCompare(b.name)).map((e) => { const r = reviews.get(e.id); const mine = fb.filter((f) => f.entry === e.id && f.status !== "withdrawn");
+          return { id: e.id, cells: [e.name, packLabel(e.pack), game.i18n.localize(`TRGSL.review.stage.${statusOf(e, r)}`), r?.destination ?? "", `${mine.filter((f) => f.status === "open").length} / ${mine.length}`], ops: [op("open", e.id), op("feedback", e.id), admin ? op("promote", e.id) : null].filter(Boolean) }; });
+        out.tables.push({ title: L("table.sourcebook"), columns: [L("col.name"), L("col.category"), L("col.stage"), L("col.destination"), L("col.feedback")], rows, empty: L("empty.sourcebook") });
+        break;
+      }
       case "proposals": {
         const row = (p) => ({ id: `${p.entry}/${p.id}`, bad: p.status === "rejected", cells: [p.name, p.byName, when(p.date), game.i18n.localize(`TRGSL.proposal.status.${p.status}`), p.notes || p.reason || ""], ops: [op("review", `${p.entry}/${p.id}`)] });
         const cols = [L("col.entry"), L("col.by"), L("col.when"), L("col.status"), L("col.notes")];
@@ -274,6 +283,8 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
         case "recheck": await runSync({ filter: { ids: [id], force: true }, includeHeld: true, kind: "manual" }); await this.reload(); break;
         case "import": { const doc = await shared(); if (doc) await A.runAction("import", doc); break; }
         case "favourite": await toggleFavourite(id); this.render(); break;
+        case "feedback": (await import("./review-window.mjs")).openReview(id, { tab: "feedback" }); break;
+        case "promote": (await import("./review-window.mjs")).openReview(id, { tab: "promotion" }); break;
         case "history": { const doc = await shared(); if (doc) await A.runAction("history", doc); else if (row) { const full = await services().publisher.revision(id, null); await A.showHistory({ id, name: full.name, revisions: full.revisions, authorName: full.author.name ?? full.author.login, owner: full.owner }); } await this.reload({ force: true }); break; }
         case "update": { const doc = linkedWorldDocuments().find((x) => x.link?.id === id && x.link.role !== "copy")?.doc; if (doc) A.runAction("update", doc); break; }
         case "updateLocal": { const doc = await world(); if (doc) A.runAction("updateLocal", doc); break; }

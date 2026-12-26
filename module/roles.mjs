@@ -36,11 +36,11 @@ export function roleOf(login, contributors, manifest) {
 export function can(role, action, { owner = false } = {}) {
   switch (action) {
     case "sync": return true;
-    case "publish": case "variant": case "propose": return atLeast(role, "contributor");
+    case "publish": case "variant": case "propose": case "feedback": return atLeast(role, "contributor");
     case "withdrawProposal": return owner && atLeast(role, "contributor");
     case "updateEntry": case "restoreRevision": case "deprecate": case "archive": case "restoreArchived": case "decideProposal":
       return atLeast(role, "editor") || (owner && atLeast(role, "contributor"));
-    case "transferOwnership": case "deleteForever": case "manageContributors": return role === "administrator";
+    case "transferOwnership": case "deleteForever": case "manageContributors": case "manageReview": case "reviewFeedback": return role === "administrator";
     default: return false;
   }
 }
@@ -52,20 +52,27 @@ export const REFUSAL = Object.freeze({
   archive: "Only the entry's owner, an Editor or an Administrator may archive it.",
   deleteForever: "Only an Administrator may delete permanently.",
   manageContributors: "Only an Administrator may change who has access and in what role.",
-  decideProposal: "Only the entry's owner, an Editor or an Administrator may approve or reject a proposal."
+  decideProposal: "Only the entry's owner, an Editor or an Administrator may approve or reject a proposal.",
+  feedback: "Your role in this library is Viewer: recording feedback needs an administrator to make you a Contributor.",
+  manageReview: "Only an Administrator may change an entry's review status or prepare it for a sourcebook.",
+  reviewFeedback: "Only an Administrator may mark feedback as reviewed."
 });
 
 const ENTRY_RE = /^(?:(?:actors|items)\/[a-z-]+|journals|tables|scenes|macros)\/([A-Za-z0-9]{16})\.json$/;
 const ARCHIVED_RE = /^archive\/entries\/([A-Za-z0-9]{16})\.json$/;
 const SNAPSHOT_RE = /^archive\/revisions\/([A-Za-z0-9]{16})\/(\d+)\.json$/;
 const PROPOSAL_RE = /^proposals\/([A-Za-z0-9]{16})\/([A-Za-z0-9]{16})\.json$/;
+const FEEDBACK_RE = /^feedback\/([A-Za-z0-9]{16})\/([A-Za-z0-9]{16})\.json$/;
+const REVIEW_RE = /^reviews\/([A-Za-z0-9]{16})\.json$/;
 const CONTRIBUTOR_RE = /^contributors\/([A-Za-z0-9-]+)\.json$/;
 const ASSET_RE = /^assets\/[a-z]+\/[0-9a-f]{64}\.[a-z0-9]+$/;
 export const PATHS = Object.freeze({
   archived: (id) => `archive/entries/${id}.json`,
   snapshot: (id, revision) => `archive/revisions/${id}/${revision}.json`,
   proposal: (entryId, id) => `proposals/${entryId}/${id}.json`,
-  contributor: (login) => `contributors/${String(login).toLowerCase()}.json`
+  contributor: (login) => `contributors/${String(login).toLowerCase()}.json`,
+  feedback: (entryId, id) => `feedback/${entryId}/${id}.json`,
+  review: (entryId) => `reviews/${entryId}.json`
 });
 export const parsePath = (path) => {
   let m;
@@ -73,6 +80,8 @@ export const parsePath = (path) => {
   if ((m = ARCHIVED_RE.exec(path))) return { kind: "archived", id: m[1] };
   if ((m = SNAPSHOT_RE.exec(path))) return { kind: "snapshot", id: m[1], revision: Number(m[2]) };
   if ((m = PROPOSAL_RE.exec(path))) return { kind: "proposal", entry: m[1], id: m[2] };
+  if ((m = FEEDBACK_RE.exec(path))) return { kind: "feedback", entry: m[1], id: m[2] };
+  if ((m = REVIEW_RE.exec(path))) return { kind: "review", entry: m[1] };
   if ((m = CONTRIBUTOR_RE.exec(path))) return { kind: "contributor", login: m[1].toLowerCase() };
   if (ASSET_RE.test(path)) return { kind: "asset" };
   if (path === "manifest.json") return { kind: "manifest" };
@@ -173,7 +182,20 @@ export function judgePush({ actor, before, after }) {
       if (proposal && old && String(proposal.by ?? "").toLowerCase() !== String(old.by ?? "").toLowerCase()) bad(path, "A proposal's author may not be changed.");
       continue;
     }
-    if (!admin) bad(path, p.kind === "contributor" ? "Only an Administrator may change contributors and roles." : p.kind === "manifest" ? "Only an Administrator may change the library's manifest." : "Only an Administrator may change this file.");
+    if (p.kind === "feedback") {
+      // Feedback is kept apart from the mechanics: any Contributor may add their own; only its author may change or withdraw it; only an Administrator may mark it reviewed or remove it.
+      const fb = parse(now ?? ""); const old = parse(was ?? "");
+      if (now === undefined) { if (!admin) bad(path, "Only an Administrator may delete feedback."); continue; }
+      if (!fb || fb.entry !== p.entry || fb.id !== p.id) { bad(path, "A feedback record must name its own entry and ID."); continue; }
+      if (was === undefined) { if (!atLeast(role, "contributor") || String(fb.by ?? "").toLowerCase() !== me || fb.status !== "open") bad(path, "Feedback must be recorded as open under the account that pushed it, by a Contributor or above."); continue; }
+      if (old && String(fb.by ?? "").toLowerCase() !== String(old.by ?? "").toLowerCase()) bad(path, "Feedback's author may not be changed.");
+      if (old && fb.revision !== old.revision) bad(path, "Feedback stays with the revision it was written about.");
+      const mine = String(old?.by ?? "").toLowerCase() === me;
+      if (fb.status === "reviewed" || old?.status === "reviewed") { if (!admin) bad(path, "Only an Administrator may mark feedback as reviewed or change reviewed feedback."); }
+      else if (!mine && !admin) bad(path, "Only its author may change or withdraw feedback.");
+      continue;
+    }
+    if (!admin) bad(path, p.kind === "contributor" ? "Only an Administrator may change contributors and roles." : p.kind === "manifest" ? "Only an Administrator may change the library's manifest." : p.kind === "review" ? "Only an Administrator may change an entry's review status." : "Only an Administrator may change this file.");
   }
   return { ok: violations.length === 0, role, violations };
 }

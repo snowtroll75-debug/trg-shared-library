@@ -262,3 +262,21 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 - A probe actor made by hand during this work ("ZZ SL sandbox probe") and its cards were deleted.
 ### Not checked
 - K51, K52, K56. The 43-creature calibration was run before fault 3 was fixed and not repeated in full afterwards (Shade Wraith and Marilith were re-run). No test was made with a player connected, so "roll cards go to the Gamesmaster only" rests on the chat mode being set, not on a player's screen being watched.
+
+## Stage 4, part 4: feedback and sourcebook review — 26 December 2026, module 0.8.0 (unreleased), branch `stage4-review`
+### Automated
+- `npm test`: **133 of 133** (9 new in `tests/review.test.mjs`). `npm run lint`: clean.
+- Mutation check, full run: 117 of 119. The two not caught: (1) "the guard lets anyone add feedback in any name" SURVIVED, because the test only tried accounts the guard refuses anyway; a test with a Contributor forging another's name was added. (2) an older mutation's anchor line had been edited; the anchor was updated. Both were then run singly: caught, caught. A full run after those two fixes was not repeated.
+### Live, Test world, one installation, administrator
+- Guard rules for the new files pushed to the data repository (`003814a`); guard run on it: success. The three commits made by the tests below (feedback, feedback reviewed, review status) ran through the guard without being undone.
+- Feedback window on the test goblin: the form's six text fields, recommended Effective Level and recommendation; saved; the record shows revision 2, Open, "Approve after changes". The entry's revision stayed 2.
+- Mark reviewed with a note: status Reviewed, by snowtroll75-debug, note kept.
+- Sourcebook review tab: eight checklist lines; before any decision "5 item(s) need your decision" (no destination, no permission, automation partial, 2 contributor pictures, 1 feedback not reviewed). After setting Playtesting, Fiends & Fables II, permission recorded and marking the feedback reviewed: "2 item(s) need your decision" (automation partial; artwork).
+- Export package and proposal generated from the live data without triggering the download: package 55,837 characters, format trg-shared-export, the goblin with its 22 items, 1 feedback record, 2 artwork references, the checklist; the proposal carries the "Nothing has been changed in any official repository" statement, destination, permission, review table, requirements (TRG Prime 3.721.99, Fiends & Fables Prime 0.50.6), duplicates, feedback and integration steps.
+- Duplicate check against the installed official compendia: "power attack" as a feat finds Power Attack in `trg-prime.feats`; the goblin's own name finds nothing.
+- Dashboard → Review and Feedback lists the goblin: Playtesting, Fiends & Fables II, feedback 0 open / 1.
+- Found and fixed live: the two tabs did not switch (the action name "tab" is taken by Foundry's own tab handling).
+### Stage 4 acceptance with optional modules disabled
+- Test world reloaded with the Codex and Eldritch Arts switched off, then switched back on and confirmed active. With them off: signed in; validation of the goblin "Unverified: Design Points and Effective Level were not checked" with everything else checked; automation tests 12 verified, 1 partial, 9 untested as before; search by creature facts found it; preview opened with its nine sections and its name in the title bar (which also confirms the 0.6.0 title fix); the review checklist built (validation "to decide"); synchronisation ok.
+### Not checked
+- K61, K62; a second installation; a non-administrator.

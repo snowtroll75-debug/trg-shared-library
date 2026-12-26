@@ -2,6 +2,18 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  // --- Stage 4d: feedback and sourcebook review ---
+  ["module/publish.mjs", 'this.#require(remote, "feedback");', '', "a Viewer may record feedback"],
+  ["module/publish.mjs", 'this.#require(remote, "manageReview");', '', "anyone may change a review status"],
+  ["module/publish.mjs", 'if (status === "reviewed" || old.status === "reviewed") this.#require(remote, "reviewFeedback");', '', "anyone may mark feedback reviewed"],
+  ["module/publish.mjs", 'revision: row.revision, version: row.version, by: this.author.login, byName', 'revision: 1, version: row.version, by: this.author.login, byName', "feedback is not tied to the revision played"],
+  ["module/roles.mjs", 'if (!atLeast(role, "contributor") || String(fb.by ?? "").toLowerCase() !== me || fb.status !== "open") bad(', 'if (false) bad(', "the guard lets anyone add feedback in any name"],
+  ["module/roles.mjs", 'if (now === undefined) { if (!admin) bad(path, "Only an Administrator may delete feedback."); continue; }', 'if (now === undefined) continue;', "the guard lets anyone delete feedback"],
+  ["module/promotion.mjs", 'if (row?.status === "archived") return "archived";', '', "an archived entry shows its review stage"],
+  ["module/promotion.mjs", 'if (["approved", "candidate", "official"].includes(stage) && check.blocked)', 'if (false)', "a blocked entry can be approved"],
+  ["module/promotion.mjs", 'validation.status === "critical" || validation.status === "error" ? "blocked"', 'false ? "blocked"', "a validation error does not block promotion"],
+  ["module/promotion.mjs", 'official.filter((o) => o.documentType === entry.documentType && norm(o.name) === key)', 'official.filter((o) => norm(o.name) === key)', "duplicates are matched across kinds of document"],
+  ["module/promotion.mjs", 'feedback: feedback.filter((f) => f.status !== "withdrawn").map(', 'feedback: feedback.map(', "withdrawn feedback goes into the export package"],
   // --- Stage 4c: automation verification ---
   ["module/automation.mjs", 'if (t.blocked) { out.push(untested(', 'if (false) { out.push(untested(', "a weakness stopped by another immunity is reported as failed"],
   ["module/automation.mjs", 'if (!observation || !String(observation).trim()) throw new Error("A test cannot be Verified without an observation.");', '', "Verified can be claimed with nothing seen"],
@@ -106,7 +118,7 @@ const MUTATIONS = [
   ["module/roles.mjs", 'if (!(editor || ownerOf(old) === me)) bad(now.path, "Only the owner, an Editor or an Administrator may update this entry.");', "", "guard: anyone may update any entry"],
   ["module/roles.mjs", "if (after.get(PATHS.snapshot(id, old.revision)) !== was.text) bad(", "if (false) bad(", "guard: history may be dropped"],
   ["module/roles.mjs", 'if (kept === undefined) { if (!admin) bad(', "if (kept === undefined) { if (false) bad(", "guard: anyone may delete an entry"],
-  ["module/roles.mjs", 'case "transferOwnership": case "deleteForever": case "manageContributors": return role === "administrator";', 'case "transferOwnership": case "deleteForever": case "manageContributors": return atLeast(role, "editor");', "an Editor has an Administrator's powers"],
+  ["module/roles.mjs", 'case "transferOwnership": case "deleteForever": case "manageContributors": case "manageReview": case "reviewFeedback": return role === "administrator";', 'case "transferOwnership": case "deleteForever": case "manageContributors": case "manageReview": case "reviewFeedback": return atLeast(role, "editor");', "an Editor has an Administrator's powers"],
   ["module/roles.mjs", 'if (!record || record.active === false || !ROLES.includes(record.role)) return "viewer";', 'if (!record || !ROLES.includes(record.role)) return "viewer";', "a deactivated contributor keeps their role"],
   ["module/roles.mjs", "if (entry.revision !== old.revision + 1) bad(", "if (false) bad(", "guard: revisions may be skipped or rewound"],
   ["module/diff.mjs", 'if (r.kind === "remote") return r.structural ? "undecided" : "remote";', 'if (r.kind === "remote") return "remote";', "structural changes merged silently"],

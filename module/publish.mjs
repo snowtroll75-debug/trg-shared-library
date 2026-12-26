@@ -128,6 +128,18 @@ export function reviseFrom(previous, source, { by, notes, bump = "patch", now, m
   return entry;
 }
 
+/** The stages an entry moves through on the way to a sourcebook. "shared" is where every published entry starts. */
+export const REVIEW_STAGES = Object.freeze(["shared", "underReview", "playtesting", "approved", "candidate", "official"]);
+export const FEEDBACK_FIELDS = Object.freeze(["notes", "encounter", "balance", "issues", "suggestions", "automation"]);
+export const RECOMMENDATIONS = Object.freeze(["none", "approve", "changes", "reject"]);
+export function cleanFeedback(f = {}) {
+  const out = {}; for (const key of FEEDBACK_FIELDS) out[key] = String(f[key] ?? "").trim().slice(0, 4000);
+  const el = Number(f.recommendedEL); out.recommendedEL = f.recommendedEL !== "" && f.recommendedEL !== null && f.recommendedEL !== undefined && Number.isFinite(el) && el >= 0 && el <= 40 ? el : null;
+  out.recommendation = RECOMMENDATIONS.includes(f.recommendation) ? f.recommendation : "none";
+  return out;
+}
+export const hasFeedback = (f) => FEEDBACK_FIELDS.some((k) => f[k]) || f.recommendedEL !== null || f.recommendation !== "none";
+
 /** Which findings were marked as intended. A new mark, or one withdrawn, is a change worth publishing even when the document is the same. */
 const ackIds = (entry) => (entry?.validation?.acknowledged ?? []).map((a) => a.id).sort();
 
@@ -161,20 +173,22 @@ export class Publisher {
     if (!check.ok) throw new LibraryError("data.manifest", check.reason);
     let index = byPath.has(INDEX_PATH) ? await this.github.json(INDEX_PATH, head).catch(() => null) : null;
     if (!index || typeof index.entries !== "object") index = { schemaVersion: SCHEMA_VERSION, entries: {}, assets: {} };
-    const assets = new Map(); const entries = new Map(); const archived = new Map(); const proposals = []; const contributors = new Map(); const snapshots = new Map();
+    const assets = new Map(); const entries = new Map(); const archived = new Map(); const proposals = []; const contributors = new Map(); const snapshots = new Map(); const feedback = []; const reviews = [];
     for (const f of tree.files) {
       const a = parseAssetPath(f.path); if (a) { assets.set(a.sha256, f.path); continue; }
       const e = parseEntryPath(f.path); if (e) { entries.set(e.id, { ...e, path: f.path, sha: f.sha }); continue; }
       const p = parsePath(f.path);
       if (p.kind === "archived") archived.set(p.id, { id: p.id, path: f.path, sha: f.sha });
       else if (p.kind === "proposal") proposals.push({ entry: p.entry, id: p.id, path: f.path, sha: f.sha });
+      else if (p.kind === "feedback") feedback.push({ entry: p.entry, id: p.id, path: f.path, sha: f.sha });
+      else if (p.kind === "review") reviews.push({ entry: p.entry, path: f.path, sha: f.sha });
       else if (p.kind === "snapshot") snapshots.set(`${p.id}:${p.revision}`, f.path);
       else if (p.kind === "contributor") contributors.set(p.login, await this.github.json(f.path, head).catch(() => null));
     }
     for (const [k, v] of contributors) if (!v) contributors.delete(k);
     // Before the first publication there is nothing to administer: whoever initialises the library is its administrator.
     const role = manifest ? roleOf(this.author.login, contributors, manifest) : "administrator";
-    return { head, byPath, manifest, index, assets, entries, archived, proposals, contributors, snapshots, role, me: String(this.author.login ?? "").toLowerCase() };
+    return { head, byPath, manifest, index, assets, entries, archived, proposals, contributors, snapshots, feedback, reviews, role, me: String(this.author.login ?? "").toLowerCase() };
   }
 
   #require(remote, action, entry = null) {
@@ -414,6 +428,51 @@ export class Publisher {
       const verb = { approved: "Approve", rejected: "Reject", withdrawn: "Withdraw" }[decision];
       if (!verb) throw new LibraryError("proposal.decision", "Unknown decision.");
       return { files, index, message: `${verb} a proposal for ${proposal.name} (${this.author.login})`, result };
+    });
+  }
+
+  /**
+   * Record playtest feedback against the entry's current revision. Stored in its own file, never in the entry:
+   * the mechanics are not touched and the entry's revision does not change.
+   */
+  addFeedback(entryId, fields) {
+    return this.transact(async (remote) => {
+      this.#require(remote, "feedback");
+      const row = remote.index.entries?.[entryId]; if (!row || !remote.entries.has(entryId)) throw new LibraryError("feedback.entry", "That entry is not in the library.");
+      const record = cleanFeedback(fields); if (!hasFeedback(record)) throw new LibraryError("feedback.empty", "Write something before saving feedback.");
+      const id = newSharedId(new Set(remote.feedback.map((f) => f.id)));
+      const full = { format: "trg-shared-feedback", schemaVersion: SCHEMA_VERSION, id, entry: entryId, name: row.name, revision: row.revision, version: row.version, by: this.author.login, byName: this.author.name ?? this.author.login, at: this.now(), status: "open", ...record };
+      const path = PATHS.feedback(entryId, id);
+      return { files: new Map([[path, { path, text: `${JSON.stringify(full, null, 1)}\n` }]]), message: `Feedback on ${row.name} (${this.author.login})`, result: { feedback: full } };
+    });
+  }
+  /** Withdraw your own feedback, or (Administrator) mark it reviewed with a note. The record is kept either way. */
+  setFeedbackStatus(entryId, id, { status, note = "" }) {
+    return this.transact(async (remote) => {
+      const where = remote.feedback.find((f) => f.entry === entryId && f.id === id); if (!where) throw new LibraryError("feedback.gone", "That feedback is no longer in the library.");
+      const old = await this.github.json(where.path, remote.head); const mine = String(old.by ?? "").toLowerCase() === remote.me;
+      if (status === "reviewed" || old.status === "reviewed") this.#require(remote, "reviewFeedback");
+      else if (status === "withdrawn") { if (!mine && remote.role !== "administrator") throw new LibraryError("feedback.notYours", "Only its author may withdraw feedback."); }
+      else throw new LibraryError("feedback.status", "Feedback can be withdrawn or marked reviewed.");
+      const full = { ...old, status, ...(status === "reviewed" ? { reviewedBy: this.author.login, reviewedAt: this.now(), reviewNote: String(note ?? "").slice(0, 2000) } : { withdrawnAt: this.now() }) };
+      return { files: new Map([[where.path, { path: where.path, text: `${JSON.stringify(full, null, 1)}\n` }]]), message: `Feedback on ${old.name} ${status} (${this.author.login})`, result: { feedback: full } };
+    });
+  }
+  /**
+   * Set an entry's review stage, its destination sourcebook and the permissions note. Administrators only.
+   * Kept in its own file with its history; the entry is not changed. Nothing here touches an official repository.
+   */
+  setReview(entryId, { stage, destination = "", permissions = null, note = "", packaged = false }) {
+    return this.transact(async (remote) => {
+      this.#require(remote, "manageReview");
+      const row = remote.index.entries?.[entryId]; if (!row) throw new LibraryError("review.entry", "That entry is not in the library.");
+      if (!REVIEW_STAGES.includes(stage)) throw new LibraryError("review.stage", "That is not a review status.");
+      const where = remote.reviews.find((r) => r.entry === entryId); const old = where ? await this.github.json(where.path, remote.head).catch(() => null) : null;
+      const now = this.now(); const by = this.author.login;
+      const record = { format: "trg-shared-review", schemaVersion: SCHEMA_VERSION, entry: entryId, name: row.name, stage, destination: String(destination ?? "").slice(0, 80), permissions: permissions ?? old?.permissions ?? { confirmed: false, note: "" }, updated: now, updatedBy: by,
+        history: [...(old?.history ?? []), { stage, destination: String(destination ?? "").slice(0, 80), revision: row.revision, by, at: now, note: String(note ?? "").slice(0, 2000) }], packages: [...(old?.packages ?? []), ...(packaged ? [{ at: now, by, revision: row.revision, version: row.version }] : [])] };
+      const path = PATHS.review(entryId);
+      return { files: new Map([[path, { path, text: `${JSON.stringify(record, null, 1)}\n` }]]), message: `Review: ${row.name} is ${stage}${destination ? ` for ${destination}` : ""} (${by})`, result: { review: record } };
     });
   }
 

@@ -1,0 +1,68 @@
+<div class="trgsl-validation-body">
+  <header class="trgsl-validation-head">
+    {{#if loading}}<p><i class="fa-solid fa-spinner fa-spin" inert></i> {{localize 'TRGSL.preview.loading'}}</p>{{/if}}
+    {{#if error}}<p class="trgsl-bad"><i class="fa-solid fa-triangle-exclamation" inert></i> {{error}}</p>{{/if}}
+    {{#if name}}
+    <p><strong>{{name}}</strong> <span class="trgsl-badge">{{stageLabel}}</span>{{#if destination}} <span class="trgsl-badge">{{destination}}</span>{{/if}}</p>
+    <p class="trgsl-muted">{{meta}}</p>
+    <nav class="trgsl-tabs">
+      <a data-action="showTab" data-tab="feedback" class="{{#if isFeedback}}active{{/if}}"><i class="fa-solid fa-comments" inert></i> {{localize 'TRGSL.review.tab.feedback'}} ({{feedbackCount}})</a>
+      {{#if admin}}<a data-action="showTab" data-tab="promotion" class="{{#if isPromotion}}active{{/if}}"><i class="fa-solid fa-book-open" inert></i> {{localize 'TRGSL.review.tab.promotion'}}</a>{{/if}}
+    </nav>
+    {{/if}}
+  </header>
+  <section class="trgsl-validation-rows">
+    {{#if isFeedback}}
+      {{#if canFeedback}}
+      <h3>{{localize 'TRGSL.review.add'}}</h3>
+      <p class="trgsl-muted">{{localize 'TRGSL.review.addHint'}}</p>
+      <div class="trgsl-form-grid">
+        {{#each fields}}<label><span>{{label}}</span><textarea name="fb.{{key}}" rows="2" placeholder="{{hint}}"></textarea></label>{{/each}}
+        <label><span>{{localize 'TRGSL.review.field.recommendedEL'}}</span><input type="number" name="fb.recommendedEL" min="0" max="40" step="1"></label>
+        <label><span>{{localize 'TRGSL.review.field.recommendation'}}</span><select name="fb.recommendation">{{#each recs}}<option value="{{key}}">{{label}}</option>{{/each}}</select></label>
+      </div>
+      <p><button type="button" class="trgsl-primary trgsl-auto" data-action="addFeedback"><i class="fa-solid fa-floppy-disk" inert></i> {{localize 'TRGSL.review.save'}}</button></p>
+      {{else}}<p class="trgsl-note">{{localize 'TRGSL.review.viewerOnly'}}</p>{{/if}}
+      <h3>{{localize 'TRGSL.review.recorded'}}</h3>
+      {{#unless hasFeedback}}<p class="trgsl-muted">{{localize 'TRGSL.review.none'}}</p>{{/unless}}
+      {{#each feedback}}
+      <article class="trgsl-finding trgsl-sev-information">
+        <p class="trgsl-finding-title">{{byName}} · {{when}} · {{localize 'TRGSL.review.revision'}} {{revision}}{{#if stale}} <span class="trgsl-badge">{{localize 'TRGSL.review.earlier'}}</span>{{/if}} <span class="trgsl-badge">{{statusLabel}}</span>{{#if recLabel}} <span class="trgsl-badge">{{recLabel}}</span>{{/if}}</p>
+        <dl>
+          {{#each fields}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}
+          {{#if recommendedEL}}<dt>{{localize 'TRGSL.review.field.recommendedEL'}}</dt><dd>{{recommendedEL}}</dd>{{/if}}
+          {{#if reviewed}}<dt>{{localize 'TRGSL.review.fstatus.reviewed'}}</dt><dd>{{reviewed}}</dd>{{/if}}
+        </dl>
+        {{#if canWithdraw}}<button type="button" class="trgsl-small" data-action="withdraw" data-id="{{id}}">{{localize 'TRGSL.review.withdraw'}}</button>{{/if}}
+        {{#if canReview}}<button type="button" class="trgsl-small" data-action="markReviewed" data-id="{{id}}">{{localize 'TRGSL.review.markReviewed'}}</button>{{/if}}
+      </article>
+      {{/each}}
+    {{/if}}
+    {{#if isPromotion}}{{#if promo}}
+      <p class="trgsl-note">{{localize 'TRGSL.review.promoIntro'}}</p>
+      {{#if promo.notDownloaded}}<p class="trgsl-bad">{{localize 'TRGSL.review.notDownloaded'}}</p>{{/if}}
+      <h3>{{localize 'TRGSL.review.checklist'}}</h3>
+      <p class="trgsl-verdict trgsl-sev-{{promo.tone}}">{{promo.summary}}</p>
+      {{#each promo.items}}
+      <article class="trgsl-finding trgsl-sev-{{tone}}"><p class="trgsl-finding-title"><i class="fa-solid {{icon}}" inert></i> <span class="trgsl-sev-label">{{stateLabel}}</span> {{title}}</p>{{#if detail}}<dl><dt></dt><dd>{{detail}}</dd></dl>{{/if}}</article>
+      {{/each}}
+      <h3>{{localize 'TRGSL.review.decision'}}</h3>
+      <div class="trgsl-form-grid">
+        <label><span>{{localize 'TRGSL.review.status'}}</span><select name="rv.stage">{{#each promo.stages}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span>{{localize 'TRGSL.review.destinationLabel'}}</span><select name="rv.destination">{{#each promo.destinations}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label class="trgsl-wide trgsl-inline"><input type="checkbox" name="rv.permConfirmed" {{#if promo.permConfirmed}}checked{{/if}}> {{localize 'TRGSL.review.permConfirmed'}}</label>
+        <label class="trgsl-wide"><span>{{localize 'TRGSL.review.permNote'}}</span><input type="text" name="rv.permNote" value="{{promo.permNote}}" maxlength="500"></label>
+        <label class="trgsl-wide"><span>{{localize 'TRGSL.review.note'}}</span><input type="text" name="rv.note" maxlength="500"></label>
+      </div>
+      <p><button type="button" class="trgsl-primary trgsl-auto" data-action="saveReview"><i class="fa-solid fa-floppy-disk" inert></i> {{localize 'TRGSL.review.saveReview'}}</button>
+         <button type="button" class="trgsl-auto" data-action="package"><i class="fa-solid fa-box-archive" inert></i> {{localize 'TRGSL.review.package'}}</button></p>
+      {{#each promo.packages}}<p class="trgsl-muted">{{this}}</p>{{/each}}
+      {{#if promo.history.length}}<h3>{{localize 'TRGSL.review.history'}}</h3>
+      <table class="trgsl-table"><tbody>{{#each promo.history}}<tr><td>{{when}}</td><td>{{stageLabel}}</td><td>{{destination}}</td><td>{{by}}</td><td>{{note}}</td></tr>{{/each}}</tbody></table>{{/if}}
+    {{/if}}{{/if}}
+  </section>
+  <footer class="trgsl-footer">
+    <button type="button" data-action="close">{{localize 'TRGSL.action.close'}}</button>
+    <span class="trgsl-footer-right"><button type="button" data-action="refresh"><i class="fa-solid fa-rotate" inert></i> {{localize 'TRGSL.review.refresh'}}</button></span>
+  </footer>
+</div>
