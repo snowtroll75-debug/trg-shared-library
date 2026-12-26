@@ -2,6 +2,10 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  // --- Regression: read-ahead during synchronisation ---
+  ["module/sync.mjs", 'k < Math.min(jobs.length, i + READ_AHEAD)', 'k < jobs.length', "every entry is requested from GitHub at once"],
+  ["module/sync.mjs", 'export const READ_AHEAD = 4;', 'export const READ_AHEAD = 1;', "entries are fetched one at a time again"],
+  ["module/sync.mjs", 'if (got.error) throw got.error;', 'if (got.error) { result.ok = false; break; }', "one unreachable entry stops the whole synchronisation"],
   // --- Stage 4d: feedback and sourcebook review ---
   ["module/publish.mjs", 'this.#require(remote, "feedback");', '', "a Viewer may record feedback"],
   ["module/publish.mjs", 'this.#require(remote, "manageReview");', '', "anyone may change a review status"],

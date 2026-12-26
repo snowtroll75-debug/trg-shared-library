@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1 (regression pass, interface review and guides; not released)
+- **Synchronisation is quicker on a large first download:** up to four entry files are on request from GitHub at once. Entries are still checked and stored one at a time, in order; one that cannot be fetched fails alone.
+- **Fixed: the Shared Library window could stay on "Checking…"** when it had nothing to wait for (opened within a minute of the last check, or with GitHub refusing at once). It now draws what it has.
+- **Fixed: the window did not refresh while Foundry was in a background tab.**
+- **The connection label says Offline** after a synchronisation that could not reach GitHub, instead of Connected.
+- **Buttons are readable:** plain buttons in this module's windows use TRG Prime's parchment style instead of Foundry's dark translucent default. The warning colour is darker (contrast 4.1 to 1 raised to 6 to 1).
+- New: Administrator, Gamesmaster and Developer guides; the joining handout brought up to date; `docs/IMPLEMENTATION_AUDIT.md`; `tools/perf.mjs`.
+
 ## 0.8.0 (Stage 4, part 4: playtest feedback and sourcebook review; passed live on one installation, not released)
 - **Playtest feedback** on any entry (from its preview, or Dashboard → Review and Feedback): notes, encounter performance, balance, mechanical issues, suggested improvements, automation problems, a recommended Effective Level and a recommendation. Any Contributor may record it. It is stored in its own file beside the entry, against the revision that was played; the entry and its revision number do not change. Its author may withdraw it; an Administrator marks it reviewed with a note. Nothing is deleted.
 - **Review status** for each entry: Shared, Under Review, Playtesting, Approved, Sourcebook Candidate, Official (with Draft, Deprecated and Archived, which the library already had). Set by an Administrator, with a destination sourcebook and a dated history.

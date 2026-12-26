@@ -140,7 +140,7 @@
 .trgsl .trgsl-sev-passed { --sev: var(--sl-green); }
 .trgsl .trgsl-sev-information { --sev: #2f5d8a; }
 .trgsl .trgsl-sev-unverified { --sev: var(--sl-muted); }
-.trgsl .trgsl-sev-warning { --sev: #9a6a00; }
+.trgsl .trgsl-sev-warning { --sev: #7a5200; }
 .trgsl .trgsl-sev-error { --sev: var(--sl-red); }
 .trgsl .trgsl-sev-critical { --sev: #7a0012; }
 .trgsl-validation .trgsl-validation-body { display: flex; flex-direction: column; height: 100%; min-height: 0; }
@@ -214,3 +214,9 @@
 .trgsl .trgsl-form-grid textarea, .trgsl .trgsl-form-grid input[type="text"], .trgsl .trgsl-form-grid input[type="number"], .trgsl .trgsl-form-grid select { background: #fffaf0; color: #2b1a10; border: 1px solid var(--sl-line); width: 100%; }
 .trgsl .trgsl-form-grid textarea { resize: vertical; min-height: 44px; font-family: inherit; }
 .trgsl button.trgsl-auto { width: auto; display: inline-flex; }
+/* Plain buttons follow TRG Prime's own (parchment, ink, thin border) instead of Foundry's dark translucent default, which is hard to read on parchment.
+   :where() keeps these weaker than every more specific button rule above. Scoped to this module's own windows and dialogs. */
+:where(.trgsl .window-content, .trgsl-dialog .window-content) button { background: var(--sl-panel, #e9dcc0); color: var(--sl-ink, #261b17); border: 1px solid var(--trg-parchment-dark, #c9b184); box-shadow: none; }
+:where(.trgsl .window-content, .trgsl-dialog .window-content) button:hover:not(:disabled) { background: var(--trg-parchment-dark, #c9b184); }
+:where(.trgsl .window-content, .trgsl-dialog .window-content) button:disabled { opacity: .55; cursor: default; }
+

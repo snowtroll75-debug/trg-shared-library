@@ -70,11 +70,19 @@ Brief: `TRG_Prime_Shared_Library_Claude_Prompt.docx`. Assessment: project doc `c
 - [x] Part 3 (31 automation verification): built as 0.7.0; passed live on ONE installation 26 Dec 2026. Covers attacks, damage and defences, healing, two conditions, Active Effects, equipment. Not attempted and reported Untested: K51, K52
 - [x] Part 4 (32 sourcebook promotion, 33 playtesting and feedback): built as 0.8.0; passed live on ONE installation 26 Dec 2026
 - [~] Stage 4 acceptance: every part exercised live on one installation as an administrator; the repeat with optional modules disabled done with the Codex and Eldritch Arts off (K62). NOT done: a second installation, a non-administrator, the items under K45, K49, K56, K61
-## Regression, documentation (four guides), release: not started
+## Regression, interface review, guides (brief 34 to 38): done as 0.8.1 on 26 Dec 2026, as far as one installation allows
+- [x] 34 Interface: measured at 1366 x 768; three faults found and fixed (unreadable plain buttons, warning colour contrast, window stuck on "Checking…"). Not re-measured: K68
+- [x] 35 Safety: module switched off (imported actors, pictures and Shared compendia all still usable); fails safely with GitHub unreachable; no downloaded code is run (by design, unchanged)
+- [x] 36 Automated: 136 tests; mutation 119 of 119 on the full run plus 3 new, each caught; lint clean; 1,000 synthetic entries measured (`tools/perf.mjs`)
+- [x] 36 Live: module off; Fiends & Fables off; GitHub unreachable in a running session; forced re-download. Not run: K67
+- [x] 37 Release preparation: workflow, manifest, zip builder and changelog in place and checked by reading. **No release made; `main` untouched. Needs Graham's authorisation**
+- [x] 38 Four guides written: `docs/ADMINISTRATOR_GUIDE.md`, `GAMESMASTER_GUIDE.md`, `DEVELOPER_GUIDE.md`, `FRIEND_HANDOUT.md`
+- [x] 40 `docs/IMPLEMENTATION_AUDIT.md`: every section of the brief against what exists and how it was proven
+- [ ] 41 Definition of completion (two Gamesmasters on separate installations): NOT met. Needs Lewi-88 invited, set as Contributor and installed
 
 ## Working notes for the next session
-- Source: branch `stage4-review` (from `stage4-automation`), module 0.8.0. Stage 4's four parts are built. Next: section 34 onward (interface polish, regression, the four guides, release), which need Graham's go-ahead for the release. `main` stays empty: a push to `main` publishes a release.
-- Tests: `npm test` (133); `node tools/mutate.mjs` (119, about 11 minutes: run it in the background, it outlasts a 10-minute command with `TRGSL_FAST=1`; never import the file, it starts a run); `npm run lint` (needs network)
+- Source: branch `regression-guides` (from `stage4-review`), module 0.8.1. Stage 4's four parts are built. Next: section 34 onward (interface polish, regression, the four guides, release), which need Graham's go-ahead for the release. `main` stays empty: a push to `main` publishes a release.
+- Tests: `npm test` (136); `node tools/mutate.mjs` (122, about 11 minutes: run it in the background, it outlasts a 10-minute command with `TRGSL_FAST=1`; never import the file, it starts a run); `npm run lint` (needs network)
 - Review test data left in place (26 Dec): `feedback/2oBpxPSr2pN4cFXr/…` (one record, reviewed) and `reviews/2oBpxPSr2pN4cFXr.json` (Playtesting, Fiends & Fables II) for the test goblin.
 - Search test data left in place (25 Dec): world items "ZZ SL Test Pick", "ZZ SL Test Fire Line", "ZZ SL Test Feat" and their library entries (tag zz-test); a third "ZZ SL Val Goblin" (imported from the preview); saved search "ZZ test things" for Testing Dude.
 - Validation test data left in place (25 Dec): world actors "ZZ SL Val Goblin" (source, recorded DP set to 150) and its imported copy; library entry actors/creatures/2oBpxPSr2pN4cFXr; marks on "ZZ SL Captain Veyra" and its Ashen variant.

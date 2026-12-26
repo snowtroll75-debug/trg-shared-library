@@ -280,3 +280,36 @@ Commands and what they returned (data repository `snowtroll75-debug/trg-shared-l
 - Test world reloaded with the Codex and Eldritch Arts switched off, then switched back on and confirmed active. With them off: signed in; validation of the goblin "Unverified: Design Points and Effective Level were not checked" with everything else checked; automation tests 12 verified, 1 partial, 9 untested as before; search by creature facts found it; preview opened with its nine sections and its name in the title bar (which also confirms the 0.6.0 title fix); the review checklist built (validation "to decide"); synchronisation ok.
 ### Not checked
 - K61, K62; a second installation; a non-administrator.
+
+## Regression pass, interface review — 26 December 2026, module 0.8.1 (unreleased), branch `regression-guides`
+Kinds of evidence are kept apart, as the brief asks.
+### Automated (Node, no Foundry, no network)
+- `npm test`: **136 of 136** (3 new in `tests/regression.test.mjs`: read-ahead overlaps but never exceeds 4 and stores in order; one unreachable entry fails alone and is fetched next time; cancel stores nothing further).
+- `npm run lint`: clean.
+- Mutation check, full run of the 119 mutations as they stood at 0.8.0: **119 of 119 caught** (this is the full re-run that was owed after the two fixes on 26 Dec). The 3 new read-ahead mutations were each run singly: caught, caught, caught. (A first attempt at the single runs used a wrong test command that fails whatever the code; it was noticed because the unmutated code also "failed", corrected, and re-run.)
+### Simulation: 1,000 synthetic creatures (`node --expose-gc tools/perf.mjs 1000`)
+The real publisher, synchroniser and search against the in-memory stand-in for GitHub. This measures the module's own work only: not GitHub's response time, not Foundry, not a browser.
+| Measure | Result |
+|---|---|
+| Publish 1,000 (20 batches of 50) | 7.4 s, 1,200 requests |
+| Repository afterwards | 1,005 files, 52 MB, `index.json` 1.1 MB |
+| Duplicate artwork | 1,000 entries using one picture stored it once |
+| First synchronisation on a second installation | 1,000 added, 0 failed, 1,003 requests, 3.5 s |
+| Synchronisation with nothing changed | 2 requests, 3 ms |
+| Synchronisation with one new entry | 3 requests, 8 ms |
+| Search over 1,001 rows | text 2.4 ms; tag with sort 0.4 ms; building the filter lists 0.5 ms |
+| Memory | Node heap 164 MB holding both installations and the fake GitHub (not Foundry's memory) |
+Not measured: Foundry start-up, Foundry memory, compendium write time at 1,000 (K66).
+### Live, Test world, one installation, administrator
+- **Forced re-download with read-ahead:** 8 entries, 10 requests, 2.0 s, 9 pictures reused, 0 failed.
+- **Module switched off** (world reloaded): no module API, no stylesheet. The imported goblin still has its 22 items and 89 hit points, its sheet opens, its portrait and token pictures load (HTTP 200 from `trg-shared-library/assets/`, outside the module folder), its link flag is kept. All 23 Shared compendia still exist, locked, with their content; a creature imported from one arrives with 22 items and its four weapons. No console errors. The temporary import was deleted. Module switched back on.
+- **Fiends & Fables switched off:** re-download of the goblin succeeds and reports 1 unresolved requirement; the Dependencies area lists "Fiends & Fables Prime: Installed but not enabled in this world. Needed for: automation data, content copied from its compendia." Switched back on; re-download reports 0 unresolved.
+- **GitHub and the relay made unreachable in the running session** (the page's network calls to them refused): synchronisation stops with "GitHub could not be reached" and its recovery text; the window shows Offline, "Showing what was read last time", and the 8 cached rows; the Shared compendium is still readable. Calls restored: synchronisation ok, Connected, 8 rows. This is not an offline start-up (K67).
+- **Found and fixed here:** the window stayed on "Checking…" with no rows when its data was ready before its first draw (reproduced, fixed, re-run: "Checking…" then "Connected" with 8 rows). The Connected label during an outage (now Offline).
+- A test artefact worth recording: animation frames do not fire in the hidden browser pane used for these tests, so the window appeared not to refresh. The refresh now uses a timer, which also covers a Foundry tab left in the background.
+### Interface, measured at 1366 x 768
+- Central window, all 15 areas: no sideways scrolling; only History scrolls down; no text outside the window; no text under 11 px; no text below 4.5 to 1 contrast. (The contrast measure was checked against a known pair first: grey #777 on white gave 4.48.)
+- Preview, Review, Validation, Automation windows: fit the screen at their opening size; at 560 x 420 nothing is clipped and nothing scrolls sideways.
+- Faults found: warning text at 4.1 to 1; plain buttons (Close, Copy report, Show passed checks, Mark as intended) dark-on-grey or pale-on-grey from Foundry's default; a disabled button black. Fixed in the stylesheet, scoped to this module's windows; re-measured: none below 4.5 to 1; seen on a screenshot.
+### State left in the Test world
+- All modules as they were (Shared Library, Fiends & Fables, Codex, Eldritch Arts confirmed active). No new documents. Module files in `Data/modules/trg-shared-library` are 0.8.1.

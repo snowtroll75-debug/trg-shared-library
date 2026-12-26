@@ -78,6 +78,8 @@ export class JobLock {
   async release() { if (this.read()?.owner === this.owner) await this.write(null); this.held = false; }
 }
 
+/** How many entry files may be on request from GitHub at once during a synchronisation. */
+export const READ_AHEAD = 4;
 export class SyncEngine {
   /**
    * @param {object} o
@@ -134,10 +136,17 @@ export class SyncEngine {
       let done = 0;
       const tick = (label) => onProgress({ done, total, label });
       tick("");
-      for (const job of jobs) {
+      // Read-ahead: the next few entry files are requested while the current one is being stored. Entries are still
+      // validated and written one at a time and in order; only the waiting on GitHub overlaps.
+      const ahead = new Map();
+      const request = (i) => { for (let k = i; k < Math.min(jobs.length, i + READ_AHEAD); k += 1) if (!ahead.has(k)) ahead.set(k, this.github.blob(jobs[k].sha).then((blob) => ({ blob }), (error) => ({ error }))); };
+      for (const [i, job] of jobs.entries()) {
         if (signal?.aborted) { result.cancelled = true; break; }
         try {
-          const entry = await this.#fetchEntry(job);
+          request(i);
+          const got = await ahead.get(i); ahead.delete(i);
+          if (got.error) throw got.error;
+          const entry = await this.#fetchEntry(job, got.blob);
           const missingArt = [];
           for (const asset of entry.assets) {
             if (localAssets.has(asset.sha256)) { result.artwork.reused += 1; continue; }
@@ -186,8 +195,7 @@ export class SyncEngine {
     }
   }
 
-  async #fetchEntry(job) {
-    const blob = await this.github.blob(job.sha);
+  async #fetchEntry(job, blob) {
     const text = new TextDecoder().decode(base64ToBytes(blob.content));
     let entry;
     try { entry = JSON.parse(text); } catch (cause) { throw new LibraryError("data.badJson", `The shared file ${job.path} is not valid JSON, so it was not used.`, { cause }); }

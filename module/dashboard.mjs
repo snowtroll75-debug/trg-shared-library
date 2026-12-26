@@ -38,10 +38,12 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
   };
   static PARTS = { body: { template: `modules/${MODULE_ID}/templates/dashboard.hbs`, scrollable: [".trgsl-dash-main", ".trgsl-dash-nav"] } };
 
-  area = "dashboard"; status = null; local = new Map(); view = null; filter = emptyQuery(); savedName = ""; test = null; #stop = null; #pending = false; #reloading = false;
+  area = "dashboard"; status = null; local = new Map(); view = null; filter = emptyQuery(); savedName = ""; test = null; #stop = null; #pending = false; #reloading = false; #late = false;
 
   async _preFirstRender(context, options) { await super._preFirstRender?.(context, options); this.#stop = onStateChange(() => { const st = services().state; if (st.remoteStale && !st.progress && !this.#reloading) this.reload(); else this.refresh(); }); this.reload(); }
-  refresh() { if (this.#pending || !this.rendered) return; this.#pending = true; requestAnimationFrame(() => { this.#pending = false; if (this.rendered) this.render(); }); }
+  /** The library may finish loading before the window has finished opening (a cached view, or GitHub refusing at once): draw it once it has. */
+  async _onFirstRender(context, options) { await super._onFirstRender?.(context, options); if (this.#late) { this.#late = false; setTimeout(() => { if (this.element?.isConnected) this.render(); }, 0); } }
+  refresh() { if (!this.rendered) { this.#late = true; return; } if (this.#pending) return; this.#pending = true; setTimeout(() => { this.#pending = false; if (this.rendered) this.render(); }, 30); } // a timer, not an animation frame: frames stop while the window is in the background
   /** Read the connection, this world's shared compendia and the library again. */
   async reload({ force = false } = {}) {
     if (this.#reloading) return; this.#reloading = true;
@@ -52,6 +54,8 @@ export class Dashboard extends HandlebarsApplicationMixin(ApplicationV2) {
     this.status = await connectionStatus({ probe: false }).catch(() => ({ state: "offline" }));
     this.local = await services().packs.localIndex().catch(() => new Map());
     this.view = await remoteView({ force });
+    // The last synchronisation could not reach GitHub although the browser thinks it is online: say so rather than "Connected".
+    if (this.status.state === "connected" && services().state.lastResult?.stoppedCode === "github.offline") this.status = { ...this.status, state: "offline" };
     if (this.status.state === "connected" && !this.view.ok) this.status = { ...this.status, state: /reached/.test(this.view.error ?? "") ? "offline" : "problem" };
     if (this.view.ok) await checkForChanges();
   }
