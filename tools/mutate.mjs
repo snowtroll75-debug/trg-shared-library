@@ -2,6 +2,11 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  // --- 0.10.0: publish from a sheet ---
+  ["module/serialise.mjs", 'if (documentType === "Item" && live.carried) takeOffCarrier(doc, report);', '', "an item is shared with its carrier's quantity and wear"],
+  ["module/serialise.mjs", 'delete flags.grantedBy;', '', "a shared item says it was granted by a feature it does not have"],
+  ["module/links.mjs", 'all.filter((key) => !NOT_CARRIED.includes(key))', 'all', "Update Local Copy is offered on a carried item"],
+  ["module/links.mjs", 'if (doc?.parent && !isCarried(doc)) return [];', '', "an item inside a compendium's actor is offered"],
   // --- Regression: read-ahead during synchronisation ---
   ["module/sync.mjs", 'k < Math.min(jobs.length, i + READ_AHEAD)', 'k < jobs.length', "every entry is requested from GitHub at once"],
   ["module/sync.mjs", 'export const READ_AHEAD = 4;', 'export const READ_AHEAD = 1;', "entries are fetched one at a time again"],

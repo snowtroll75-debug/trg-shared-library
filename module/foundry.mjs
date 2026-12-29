@@ -10,7 +10,7 @@ import { Publisher, PublishQueue, isOfflineError } from "./publish.mjs";
 import { SyncEngine, JobLock, describeChanges } from "./sync.mjs";
 import { sha256Hex } from "./ids.mjs";
 import { LibraryError, log, redact } from "./log.mjs";
-import { linkOf, entryOf, isSharedPackDoc } from "./links.mjs";
+import { linkOf, entryOf, isSharedPackDoc, isCarried } from "./links.mjs";
 export { linkOf, entryOf, isSharedPackDoc };
 
 const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", avif: "image/avif" };
@@ -174,7 +174,9 @@ function sourceOf(doc) { const data = doc.toObject(); data._id = doc.id; return 
 export function liveState(doc) {
   const r = doc.system?.resources ?? {}; const maxima = {};
   for (const key of ["hp", "pp", "ap", "reactions", "conviction"]) if (Number.isFinite(Number(r[key]?.max))) maxima[key] = Number(r[key].max);
-  return { maxima, hasPlayerOwner: Boolean(doc.hasPlayerOwner) };
+  // A carried item is shared as the thing itself, so who carries it does not matter.
+  const carried = isCarried(doc);
+  return { maxima, carried, hasPlayerOwner: !carried && Boolean(doc.hasPlayerOwner) };
 }
 /** What only the live document knows: its derived level. */
 export function liveMeta(doc) {

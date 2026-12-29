@@ -49,3 +49,14 @@ test("text: every key used in code and templates has wording; state settings hol
   const css = fs.readFileSync(new URL("../styles/shared-library.css", import.meta.url), "utf8");
   for (const rule of css.split("}").map((r) => r.split("{")[0].trim()).filter((r) => r && !r.startsWith("/*"))) for (const sel of rule.replace(/\/\*[\s\S]*?\*\//g, "").split(",")) assert.ok(/\.trgsl/.test(sel), `selector not scoped to the module: ${sel.trim()}`);
 });
+
+test("an item an actor carries can be published, but not overwritten from the library or test-driven", () => {
+  const actor = { documentName: "Actor" };
+  const carried = (flags = {}, extra = {}) => ({ documentName: "Item", parent: actor, pack: null, flags: { "trg-shared-library": flags }, ...extra });
+  const gm = { isGM: true, login: "gm-a" };
+  assert.deepEqual(actionsFor(carried(), gm), ["publish", "dependencies", "validate"]);
+  assert.deepEqual(actionsFor(carried({ link: { id: "a", role: "source", author: "gm-a" } }), gm), ["update", "variant", "view", "compare", "dependencies", "validate", "history", "disconnect"]);
+  assert.deepEqual(actionsFor(carried(), { isGM: false }), [], "players get no actions");
+  assert.deepEqual(actionsFor(carried({}, { pack: "world.shared-bestiary" }), gm), [], "an item inside a shared creature is that creature's");
+  assert.deepEqual(actionsFor({ documentName: "ActiveEffect", parent: actor, flags: {} }, gm), [], "nothing else that is embedded");
+});

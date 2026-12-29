@@ -4,7 +4,7 @@
  * imports nothing heavy: the actions themselves load when one is chosen.
  */
 import { MODULE_ID } from "./constants.mjs";
-import { ACTION_ICONS, actionsFor, linkOf } from "./links.mjs";
+import { ACTION_ICONS, actionsFor, isCarried, linkOf } from "./links.mjs";
 
 const DOCUMENTS = ["Actor", "Item", "JournalEntry", "RollTable", "Scene", "Macro"];
 const setting = (key) => { try { return game.settings.get(MODULE_ID, key); } catch { return false; } };
@@ -62,13 +62,34 @@ function addFolderOptions(app, options) {
 function addHeaderControl(app, controls) {
   try {
     const doc = app?.document;
-    if (!usable() || !doc || !DOCUMENTS.includes(doc.documentName) || doc.parent || !Array.isArray(controls) || controls.some((c) => c.action === "trgslActions")) return;
+    if (!usable() || !doc || !DOCUMENTS.includes(doc.documentName) || (doc.parent && !isCarried(doc)) || !Array.isArray(controls) || controls.some((c) => c.action === "trgslActions")) return;
     if (!actionsFor(doc, who()).length) return;
     controls.push({ action: "trgslActions", icon: "fa-solid fa-book-atlas", label: linkOf(doc) ? "TRGSL.menu.sheetLinked" : "TRGSL.menu.sheet", onClick: async () => (await actions()).chooseAction(doc), visible: true });
   } catch { /* a sheet without a document */ }
 }
 
+/**
+ * An item row on a TRG Prime actor sheet (the core's hook, from 3.721.122): the same entries, for the item as it is carried.
+ * On an older core the hook never fires, and the item's own sheet still has its Shared Library button.
+ */
+function addCarriedOptions(sheet, options) {
+  if (!Array.isArray(options) || options.some((o) => o.trgSharedLibrary)) return;
+  const itemOf = (li) => { const el = li?.[0] ?? li; return sheet?.document?.items?.get(el?.closest?.("[data-item-id]")?.dataset?.itemId) ?? null; };
+  const applies = (li) => { try { return usable() ? actionsFor(itemOf(li), who()) : []; } catch { return []; } };
+  for (const key of DIRECT) options.push({
+    label: `TRGSL.menu.${key}`, icon: `<i class="fa-solid ${ACTION_ICONS[key]}"></i>`, trgSharedLibrary: key,
+    visible: (li) => applies(li).includes(key),
+    onClick: async (event, li) => { const doc = itemOf(li); if (doc) (await actions()).runAction(key, doc); }
+  });
+  options.push({
+    label: "TRGSL.menu.more", icon: '<i class="fa-solid fa-book-atlas"></i>', trgSharedLibrary: "more",
+    visible: (li) => applies(li).some((k) => !DIRECT.includes(k)),
+    onClick: async (event, li) => { const doc = itemOf(li); if (doc) (await actions()).chooseAction(doc); }
+  });
+}
+
 export function registerMenus() {
+  Hooks.on("getTRGActorItemContextOptions", addCarriedOptions);
   for (const name of DOCUMENTS) Hooks.on(`get${name}ContextOptions`, (app, options) => addEntryOptions(name, app, options));
   Hooks.on("getFolderContextOptions", addFolderOptions);
   Hooks.on("getHeaderControlsApplicationV2", addHeaderControl);

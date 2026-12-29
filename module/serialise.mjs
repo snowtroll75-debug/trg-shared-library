@@ -89,6 +89,24 @@ function restoreItem(item, report) {
 }
 
 /**
+ * An item published from a character's or creature's sheet leaves behind what belongs to its carrier:
+ * how many, whether it is in use, its wear and spent charge, and what granted it. Applied whatever
+ * "restored" says, because none of it is the item.
+ */
+function takeOffCarrier(item, report) {
+  const s = item.system ?? {};
+  const set = (holder, key, value, label) => { if (holder && key in holder && holder[key] !== value) { report.reset.push({ what: label, from: holder[key], to: value }); holder[key] = value; } };
+  set(s, "quantity", item.type === "ammunition" && Number(s.batchSize) > 1 ? Number(s.batchSize) : 1, "Quantity");
+  for (const [key, label] of [["equipped", "Equipped"], ["invested", "Invested"], ["stowed", "Stowed"], ["twoHandedGrip", "Two-handed grip"]]) set(s, key, false, label);
+  if (Number(s.hp?.max) > 0) set(s.hp, "value", s.hp.max, "Item hit points");
+  const flags = item.flags?.[SYSTEM_ID];
+  const charge = Number(flags?.chargedItem?.maximumPP);
+  if (flags?.chargedItem && Number.isFinite(charge)) set(s, "uses", charge, "Charge");
+  else if (s.uses && typeof s.uses === "object" && Number(s.uses.max) > 0) set(s.uses, "value", s.uses.max, "Uses");
+  if (flags) { delete flags.grantedBy; delete flags.rechargeBlockedUntil; }
+  for (const e of item.effects ?? []) if (typeof e.origin === "string" && /^(Actor|Item)\./.test(e.origin)) e.origin = null;
+}
+/**
  * A scene keeps its map, levels, walls, lights, tiles, drawings, notes, sounds and regions.
  * It loses what belongs to the world it was in: tokens, whether it is active or in the navigation
  * bar, its playlist and journal, who drew a drawing, and any region behaviour that runs code.
@@ -131,7 +149,7 @@ function cleanScene(doc, keep, report) {
  * @param {string[]} [o.keepFlagScopes]       further module flag scopes to keep (active TRG modules)
  * @param {(type:string,id:string)=>({pack:string,id:string}|null)} [o.sharedFor]  a world document's shared entry, if it has one
  * @param {{pack:string,id:string}} [o.self]  this document's own shared entry
- * @param {{maxima?:object, hasPlayerOwner?:boolean}} [o.live]  what only the live document knows: calculated maximums, and whether a player owns it
+ * @param {{maxima?:object, hasPlayerOwner?:boolean, carried?:boolean}} [o.live]  what only the live document knows: calculated maximums, whether a player owns it, and whether an actor carries it (an item on a sheet)
  */
 export function sanitise(source, { documentType, state = "restored", gmNotes = false, effects = true, embeddedItems = true, keepFlagScopes: extra = [], sharedFor = () => null, self = null, live = {} } = {}) {
   const doc = clone(source);
@@ -148,6 +166,7 @@ export function sanitise(source, { documentType, state = "restored", gmNotes = f
     if (state === "restored") restoreActor(doc, report, live.maxima ?? {});
     if (doc.prototypeToken) { cleanFlags(doc.prototypeToken, keep, report, "token"); doc.prototypeToken.actorLink = doc.type === "character" ? Boolean(doc.prototypeToken.actorLink) : false; }
   }
+  if (documentType === "Item" && live.carried) takeOffCarrier(doc, report);
   if (documentType === "Item" && state === "restored") restoreItem(doc, report);
   if (documentType === "JournalEntry") for (const page of doc.pages ?? []) { delete page.ownership; cleanFlags(page, keep, report, page.name); cleanStats(page); }
   if (documentType === "Macro") {

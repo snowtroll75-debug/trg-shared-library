@@ -42,7 +42,7 @@ Carry on through the wizard and let it synchronise at the end. New compendia who
 - To look before you take: Settings → **Shared Library** → **Browse Library** → the eye icon.
 
 ## Publishing: sharing something of yours with me
-1. Right-click it in your Actors, Items, Journal, Roll Tables, Scenes or Macros list → **Publish to Shared Library**.
+1. Right-click it in your Actors, Items, Journal, Roll Tables, Scenes or Macros list → **Publish to Shared Library**. For an item on a sheet, right-click its row there instead.
 2. Check the preview. Your own pictures go with it automatically.
 3. Write a line saying what it is → **Publish**.
 

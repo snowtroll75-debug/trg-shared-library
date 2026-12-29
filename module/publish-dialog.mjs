@@ -8,6 +8,7 @@ import { classifyDependencies, STATUS_LABEL } from "./dependencies.mjs";
 import { services, environment, linkOf, liveMeta, liveState, publishDocuments, proposeUpdate, readLocalFile } from "./foundry.mjs";
 import { sha256Hex } from "./ids.mjs";
 import { log, redact } from "./log.mjs";
+import { isCarried } from "./links.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const OPTION_KEYS = ["portrait", "token", "icons", "otherArt", "embeddedItems", "effects", "spells", "abilities", "associated", "gmNotes", "dependencies"];
@@ -131,7 +132,7 @@ export class PublishDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const o = this.values.options; const isActor = this.doc.documentName === "Actor"; const plain = ["Scene", "Macro"].includes(this.doc.documentName);
     return {
-      name: this.doc.name, mode: this.mode, isUpdate: this.mode === "update" || this.mode === "propose", isPropose: this.mode === "propose", isVariant: this.mode === "variant", isActor, plain, offerPropose: offer === "propose", offerResolve: offer === "resolve", role: role ? game.i18n.localize(`TRGSL.role.${role}`) : "",
+      name: this.doc.name, mode: this.mode, isUpdate: this.mode === "update" || this.mode === "propose", isPropose: this.mode === "propose", isVariant: this.mode === "variant", isActor, plain, offerPropose: offer === "propose", offerResolve: offer === "resolve" && !isCarried(this.doc), role: role ? game.i18n.localize(`TRGSL.role.${role}`) : "",
       author: getSetting("contributorName") || session.name || session.login, login: session.login,
       packs: this.packs.map((x) => ({ key: x.key, label: x.label.replace(/^Shared /, ""), selected: x.key === this.values.pack })),
       version: p?.entry.version ?? (this.mode === "update" && this.previous ? bumpVersion(this.previous.version, this.values.bump) : "1.0.0"), previousVersion: this.previous?.version ?? null,

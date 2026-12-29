@@ -2,6 +2,10 @@
 
 Kinds of evidence are kept apart: **automated** (Node, against a simulated GitHub and relay), **static**, **simulation**, **Foundry runtime**, **cross-installation**, **pending**.
 
+## 0.10.0 — publish an item from a sheet, 29 December 2026
+- **Automated:** 138 of 138 pass, 2 of them new (carried items' actions; what is left behind). The 4 new mutations are caught; the other mutations were not re-run in full.
+- **Foundry runtime:** pending.
+
 ## Stage 1 — 24 December 2026, module 0.1.0 (unreleased)
 
 ### Automated (run: `npm test`) — 34 of 34 pass

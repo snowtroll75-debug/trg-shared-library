@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 (29 December 2026: publish an item from a sheet)
+- **Publish an item straight from an actor's sheet.** Right-click its row (TRG Prime 3.721.122 or later), or use the Shared Library button in the item's own title bar (any version). It need not be in the Items list or a compendium first.
+- **What belongs to its carrier stays behind:** quantity, equipped, invested, stowed, wear, spent charge and uses, and what granted it. The preview lists what was reset. The item on the sheet is not changed, apart from the note of which entry it became.
+- Update Shared Entry, Publish as Variant, Propose Update, Compare, Dependencies, Validate and History work on it too. Update Local Copy and Run Automation Tests are not offered on a carried item: import a copy for those.
+
 ## 0.9.0 (first release, 26 December 2026: for the two-installation acceptance test)
 - The same module as 0.8.1, published so that it can be installed and updated from its manifest address. 1.0.0 is kept for when two Gamesmasters on separate installations have passed the acceptance test.
 

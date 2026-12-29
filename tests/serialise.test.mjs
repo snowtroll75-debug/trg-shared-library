@@ -213,3 +213,23 @@ test("validation: a damaged, renamed, private or too-new entry is refused before
   await refused(await base({ system: { id: "dnd5e" } }), "data.system"); await refused({ hello: 1 }, "data.notEntry");
   let n = 0; walk(document, () => { n += 1; }); assert.ok(n > 500);
 });
+
+test("an item published from a sheet leaves its carrier's state behind; one from the Items list is as it was", () => {
+  const source = { _id: "abcdefghijklmnop", name: "Wand", type: "gear", img: "icons/svg/item-bag.svg",
+    system: { quantity: 3, equipped: true, invested: true, stowed: true, hp: { value: 2, max: 9 }, uses: 1 },
+    flags: { "trg-prime": { chargedItem: { kind: "wand", maximumPP: 6, spells: [] }, grantedBy: { sourceName: "Feat" }, rechargeBlockedUntil: 50 } },
+    effects: [{ _id: "aaaaaaaaaaaaaaaa", name: "Glow", origin: "Actor.bbbbbbbbbbbbbbbb.Item.abcdefghijklmnop" }] };
+  const out = sanitise(source, { documentType: "Item", live: { carried: true } });
+  const s = out.document.system;
+  assert.deepEqual([s.quantity, s.equipped, s.invested, s.stowed, s.hp.value, s.uses], [1, false, false, false, 9, 6]);
+  assert.deepEqual(Object.keys(out.document.flags["trg-prime"]), ["chargedItem"]);
+  assert.equal(out.document.effects[0].origin, null); assert.equal(out.report.worldLinks.length, 0);
+  assert.ok(out.report.reset.some((r) => r.what === "Charge" && r.from === 1 && r.to === 6), "the preview can say so");
+  assert.equal(source.system.quantity, 3, "the item on the sheet is not touched");
+  const plain = sanitise(source, { documentType: "Item", live: {} }).document.system;
+  assert.deepEqual([plain.quantity, plain.equipped, plain.uses], [3, true, 1]);
+  const kit = sanitise({ name: "Kit", type: "consumable", system: { quantity: 2, uses: { value: 1, max: 10 } }, flags: {}, effects: [] }, { documentType: "Item", live: { carried: true } }).document.system;
+  assert.deepEqual([kit.quantity, kit.uses], [1, { value: 10, max: 10 }]);
+  const arrows = sanitise({ name: "Arrows", type: "ammunition", system: { quantity: 7, batchSize: 20 }, flags: {}, effects: [] }, { documentType: "Item", live: { carried: true } }).document.system;
+  assert.equal(arrows.quantity, 20, "ammunition is shared by its batch");
+});

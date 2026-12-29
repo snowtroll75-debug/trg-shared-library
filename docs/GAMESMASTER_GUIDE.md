@@ -26,6 +26,7 @@ Nothing in your campaign changes because someone else published something.
 
 Before it is sent, the document is checked (see Validation). An error stops publication until you have looked at it.
 
+- **An item on a character's or creature's sheet:** right-click its row → **Publish to Shared Library**, or open the item and use the title bar's **Shared Library** button. It is shared as new: one of it, unused and fully charged.
 - **A whole folder:** right-click the folder → **Publish Folder to Shared Library**.
 - **Offline:** the publication is queued and sent when the connection returns. It is checked again before it is sent.
 - **What is never sent:** current hit points and other play state (the entry is published fully restored), ownership, your world's folders, and anything about your players.

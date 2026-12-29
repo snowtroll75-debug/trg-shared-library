@@ -2,7 +2,7 @@
 
 A Foundry VTT 14 module for the TRG Prime system. Authorised Gamesmasters share actors, items, spells, journals, roll tables, scenes and macros through a private GitHub repository; each installation runs independently, and nothing in a campaign changes unless its Gamesmaster chooses it.
 
-**Status: 0.9.0, released for the two-installation acceptance test.** All four stages of the brief are built and proven on one installation; the two-installation acceptance test is outstanding. See `docs/IMPLEMENTATION_AUDIT.md`.
+**Status: 0.10.0, released for the two-installation acceptance test.** All four stages of the brief are built and proven on one installation; the two-installation acceptance test is outstanding. See `docs/IMPLEMENTATION_AUDIT.md`.
 
 Manifest: `https://raw.githubusercontent.com/snowtroll75-debug/trg-shared-library/main/module.json`
 
