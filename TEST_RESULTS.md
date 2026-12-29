@@ -4,7 +4,7 @@ Kinds of evidence are kept apart: **automated** (Node, against a simulated GitHu
 
 ## 0.10.0 — publish an item from a sheet, 29 December 2026
 - **Automated:** 138 of 138 pass, 2 of them new (carried items' actions; what is left behind). The 4 new mutations are caught; the other mutations were not re-run in full.
-- **Foundry runtime:** pending.
+- **Foundry runtime** (Test world, core 3.721.122): a worn wand with 5 of 12 PP on a character was published from its row; the preview listed Equipped and Charge as restored; the shared entry came out unequipped with 12 PP and the wand on the sheet was unchanged. Its menu then offered Update and Publish as Variant, and its own window had the Shared Library button. A player saw neither entry. The test entry was deleted from the library.
 
 ## Stage 1 — 24 December 2026, module 0.1.0 (unreleased)
 
