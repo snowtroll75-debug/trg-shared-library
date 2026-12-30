@@ -325,3 +325,4 @@ Not measured: Foundry start-up, Foundry memory, compendium write time at 1,000 (
   - A throwaway character: the publishing window offered PCs (selected) and NPCs. Published under NPCs; then Update Shared Entry with the category changed to PCs: revision 2, present only in Shared PCs, both compendia locked again. Imported from Shared PCs: type character, 12 items, 38 hit points, as the original.
   - The dashboard counts PCs. The entry was deleted from the library afterwards and the actor removed. The guard accepted the publish and the move; its run on the deletion was still queued when read.
 - Not done: a second installation; a computer still on 0.10.1 seeing an entry in PCs (by reading the code it ignores it and keeps its index row).
+- Released as 0.11.0 on 30 December 2026 on Graham's word; the workflow succeeded and the released zip carries the change. Throngar Redtusk moved from NPCs to PCs in the library (revision 2, document identical to revision 1).
