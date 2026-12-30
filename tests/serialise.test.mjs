@@ -217,7 +217,7 @@ test("validation: a damaged, renamed, private or too-new entry is refused before
 test("an item published from a sheet leaves its carrier's state behind; one from the Items list is as it was", () => {
   const source = { _id: "abcdefghijklmnop", name: "Wand", type: "gear", img: "icons/svg/item-bag.svg",
     system: { quantity: 3, equipped: true, invested: true, stowed: true, hp: { value: 2, max: 9 }, uses: 1 },
-    flags: { "trg-prime": { chargedItem: { kind: "wand", maximumPP: 6, spells: [] }, grantedBy: { sourceName: "Feat" }, rechargeBlockedUntil: 50 } },
+    flags: { "trg-prime": { chargedItem: { kind: "wand", maximumPP: 6, spells: [] }, grantedBy: { sourceName: "Feat" }, rechargeBlockedUntil: 50, inside: "bag" } },
     effects: [{ _id: "aaaaaaaaaaaaaaaa", name: "Glow", origin: "Actor.bbbbbbbbbbbbbbbb.Item.abcdefghijklmnop" }] };
   const out = sanitise(source, { documentType: "Item", live: { carried: true } });
   const s = out.document.system;

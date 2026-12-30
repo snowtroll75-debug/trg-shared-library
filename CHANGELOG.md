@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.1 (30 December 2026: containers)
+- **An item published from a sheet leaves behind which bag it was in** (TRG Prime 3.721.131 or later). It arrived loose either way; the entry no longer carries the note.
+
 ## 0.10.0 (29 December 2026: publish an item from a sheet)
 - **Publish an item straight from an actor's sheet.** Right-click its row (TRG Prime 3.721.122 or later), or use the Shared Library button in the item's own title bar (any version). It need not be in the Items list or a compendium first.
 - **What belongs to its carrier stays behind:** quantity, equipped, invested, stowed, wear, spent charge and uses, and what granted it. The preview lists what was reset. The item on the sheet is not changed, apart from the note of which entry it became.

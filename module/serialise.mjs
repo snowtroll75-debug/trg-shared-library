@@ -103,7 +103,7 @@ function takeOffCarrier(item, report) {
   const charge = Number(flags?.chargedItem?.maximumPP);
   if (flags?.chargedItem && Number.isFinite(charge)) set(s, "uses", charge, "Charge");
   else if (s.uses && typeof s.uses === "object" && Number(s.uses.max) > 0) set(s.uses, "value", s.uses.max, "Uses");
-  if (flags) { delete flags.grantedBy; delete flags.rechargeBlockedUntil; }
+  if (flags) { delete flags.grantedBy; delete flags.rechargeBlockedUntil; delete flags.inside; }
   for (const e of item.effects ?? []) if (typeof e.origin === "string" && /^(Actor|Item)\./.test(e.origin)) e.origin = null;
 }
 /**
