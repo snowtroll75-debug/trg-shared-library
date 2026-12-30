@@ -7,11 +7,11 @@ import { redact, log, LibraryError } from "../module/log.mjs";
 
 test("pack table: every pack the brief names, unique keys and repository folders", () => {
   const labels = SHARED_PACKS.map((p) => p.label.replace(/^Shared /, ""));
-  for (const name of ["NPCs", "Bestiary", "Merchants", "Weapons", "Armour", "Shields", "Equipment", "Consumables", "Magical Items", "Runes", "Spells", "Feats", "Abilities", "Backgrounds", "Races", "Heritages", "Classes", "Archetypes", "Formulas", "Journals", "Roll Tables"]) assert.ok(labels.includes(name), name);
+  for (const name of ["PCs", "NPCs", "Bestiary", "Merchants", "Weapons", "Armour", "Shields", "Equipment", "Consumables", "Magical Items", "Runes", "Spells", "Feats", "Abilities", "Backgrounds", "Races", "Heritages", "Classes", "Archetypes", "Formulas", "Journals", "Roll Tables"]) assert.ok(labels.includes(name), name);
   assert.ok(SHARED_PACKS.every((p) => p.label.startsWith("Shared ")));
   assert.equal(new Set(SHARED_PACKS.map((p) => p.key)).size, SHARED_PACKS.length);
   assert.equal(new Set(SHARED_PACKS.map((p) => p.repo)).size, SHARED_PACKS.length);
-  assert.equal(SHARED_PACKS.filter((p) => p.type === "Actor").length, 3);
+  assert.equal(SHARED_PACKS.filter((p) => p.type === "Actor").length, 4);
 });
 
 test("pack table: item sub-types are the system's real ones, and every one has a home", () => {

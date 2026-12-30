@@ -37,6 +37,8 @@ export const PACK_FOLDER_COLOUR = "#4b1019";
  * so those packs hold the actual equivalents (see docs/DEVELOPER_GUIDE.md).
  */
 export const SHARED_PACKS = Object.freeze([
+  // Before NPCs, so a character is offered this first. NPCs still accepts characters: entries filed there before 0.11.0, or an NPC built on a character sheet.
+  { key: "pcs", label: "Shared PCs", type: "Actor", repo: "actors/pcs", types: ["character"] },
   { key: "npcs", label: "Shared NPCs", type: "Actor", repo: "actors/npcs", types: ["npc", "character", "companion", "familiar"] },
   { key: "bestiary", label: "Shared Bestiary", type: "Actor", repo: "actors/creatures", types: ["npc"], tag: "creature" },
   { key: "merchants", label: "Shared Merchants", type: "Actor", repo: "actors/merchants", types: ["npc"], tag: "merchant" },

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 (30 December 2026: Shared PCs)
+- **New compendium: Shared PCs**, for player characters. A character sheet is filed there by default; the publishing window still offers NPCs, for an NPC built on a character sheet. NPCs, companions and familiars go to Shared NPCs as before.
+- The compendium is made by itself the next time a Gamesmaster opens a world that is already set up.
+- The Shared Library window counts PCs separately.
+- **A character already shared under NPCs stays there until you move it:** Update Shared Entry, change the category to PCs, Publish. The other installations move their copy when they synchronise.
+- Every Gamesmaster needs 0.11.0 to receive entries in Shared PCs. An older version ignores them and does no harm.
+
 ## 0.10.1 (30 December 2026: containers)
 - **An item published from a sheet leaves behind which bag it was in** (TRG Prime 3.721.131 or later). It arrived loose either way; the entry no longer carries the note.
 

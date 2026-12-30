@@ -4,6 +4,7 @@
   "system": "trg-prime",
   "layout": {
     "actors": [
+      "pcs",
       "npcs",
       "creatures",
       "merchants",

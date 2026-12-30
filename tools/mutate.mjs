@@ -2,6 +2,9 @@
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const MUTATIONS = [
+  // --- 0.11.0: Shared PCs ---
+  ["module/constants.mjs", 'repo: "actors/pcs", types: ["character"]', 'repo: "actors/pcs", types: ["character", "npc"]', "an NPC is offered Shared PCs"],
+  ["module/constants.mjs", 'types: ["npc", "character", "companion", "familiar"]', 'types: ["npc", "companion", "familiar"]', "a character filed under NPCs before 0.11.0 is refused"],
   // --- 0.10.0: publish from a sheet ---
   ["module/serialise.mjs", 'if (documentType === "Item" && live.carried) takeOffCarrier(doc, report);', '', "an item is shared with its carrier's quantity and wear"],
   ["module/serialise.mjs", 'delete flags.grantedBy;', '', "a shared item says it was granted by a feature it does not have"],

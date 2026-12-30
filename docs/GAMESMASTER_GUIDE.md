@@ -28,6 +28,7 @@ Before it is sent, the document is checked (see Validation). An error stops publ
 
 - **An item on a character's or creature's sheet:** right-click its row → **Publish to Shared Library**, or open the item and use the title bar's **Shared Library** button. It is shared as new: one of it, unused and fully charged.
 - **A whole folder:** right-click the folder → **Publish Folder to Shared Library**.
+- **Player characters** go to Shared PCs. If you built an NPC on a character sheet, change the category to NPCs in the publishing window.
 - **Offline:** the publication is queued and sent when the connection returns. It is checked again before it is sent.
 - **What is never sent:** current hit points and other play state (the entry is published fully restored), ownership, your world's folders, and anything about your players.
 - **Scenes** go without their tokens, fog or anything that runs by itself. **Macros** go with their code untouched and a warning to whoever imports them: read a script macro before you run it.

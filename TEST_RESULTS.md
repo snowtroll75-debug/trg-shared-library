@@ -317,3 +317,11 @@ Not measured: Foundry start-up, Foundry memory, compendium write time at 1,000 (
 - Faults found: warning text at 4.1 to 1; plain buttons (Close, Copy report, Show passed checks, Mark as intended) dark-on-grey or pale-on-grey from Foundry's default; a disabled button black. Fixed in the stylesheet, scoped to this module's windows; re-measured: none below 4.5 to 1; seen on a screenshot.
 ### State left in the Test world
 - All modules as they were (Shared Library, Fiends & Fables, Codex, Eldritch Arts confirmed active). No new documents. Module files in `Data/modules/trg-shared-library` are 0.8.1.
+
+## 0.11.0: Shared PCs — 30 December 2026, branch `feature/shared-pcs`
+- Automated: 141 of 141 (3 new in `tests/pcs.test.mjs`); lint clean; 2 new mutations run singly, both caught. The older mutations were not re-run.
+- Live, Test world, core 3.721.133, administrator, one installation:
+  - On joining, Shared PCs was created by itself (24 compendia): locked, in the module's folder, no access for players.
+  - A throwaway character: the publishing window offered PCs (selected) and NPCs. Published under NPCs; then Update Shared Entry with the category changed to PCs: revision 2, present only in Shared PCs, both compendia locked again. Imported from Shared PCs: type character, 12 items, 38 hit points, as the original.
+  - The dashboard counts PCs. The entry was deleted from the library afterwards and the actor removed. The guard accepted the publish and the move; its run on the deletion was still queued when read.
+- Not done: a second installation; a computer still on 0.10.1 seeing an entry in PCs (by reading the code it ignores it and keeps its index row).

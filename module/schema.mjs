@@ -48,7 +48,7 @@ export function newManifest({ by, date }) {
     library: "TRG Prime – Shared Library", schemaVersion: SCHEMA_VERSION, system: SYSTEM_ID,
     created: { by, date },
     layout: {
-      actors: ["npcs", "creatures", "merchants", "templates"],
+      actors: ["pcs", "npcs", "creatures", "merchants", "templates"],
       items: ["weapons", "armour", "shields", "equipment", "consumables", "magical-items", "spells", "feats", "abilities", "backgrounds", "races", "heritages", "classes", "archetypes", "runes", "formulas"],
       assets: [...ASSET_KINDS], other: ["journals", "tables", "scenes", "macros", "contributors", "schemas", "archive"]
     }

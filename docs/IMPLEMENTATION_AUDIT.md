@@ -18,7 +18,7 @@ Nothing here has been proven on a second installation or by a second person. Det
 | 6 | Module creation: manifest, settings, localisation, logging, migration | Done | A, L1 | |
 | 7 | Authentication and security | Done: GitHub App device sign-in through a relay that holds no secret; pasted token as fallback; nothing logged or stored in a world | A, L1 | Token renewal after 8 hours seen only in tests. Revoked access: A only |
 | 8 | Setup wizard | Done, ten steps, connection details built in | L1 | Not run by a second person |
-| 9 | Shared compendia | Done: 23 locked world compendia, hidden from players | L1 | |
+| 9 | Shared compendia | Done: 24 locked world compendia, hidden from players | L1 | |
 | 10 | Settings | Done, with the brief's defaults | L1 | |
 | — | **Stage 1 acceptance** | Passed | L1 | |
 | 11 | Context menus | Done: directories, compendium entries, sheet header, folders | L1 | Directory menu shows the main actions plus "Shared Library…", because Foundry clips a long menu (agreed) |

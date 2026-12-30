@@ -14,7 +14,7 @@ Module `trg-shared-library`, Foundry VTT 14, system `trg-prime`. Plain ES module
 module.json                      manifest
 scripts/shared-library.mjs       entry: hooks, settings, menus, the public api, import gate
 module/
-  constants.mjs                  ids, pack list (23), built-in connection details
+  constants.mjs                  ids, pack list (24), built-in connection details
   settings.mjs  log.mjs  compat.mjs  ids.mjs
   auth.mjs                       device sign-in through the relay, renewal, pasted token      [pure + fetch]
   github.mjs                     REST client: conditional requests, rate limits, atomic commit [pure + fetch]
